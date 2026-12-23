@@ -712,9 +712,25 @@ body[data-view=map] .hero{display:none}
  .hrows a{position:relative;align-items:flex-start;gap:4px;min-height:50px;padding:5px 8px 5px 14px;border:1px solid var(--line);background:var(--card)}
  .hrows .mp{position:absolute;left:0;top:0;bottom:0;width:5px;height:auto}.hrows a svg,.hrows .hx{display:none}
  .hrows b{font-size:15.5px;line-height:1.3;white-space:nowrap}.hrows small{font-size:13px}.hrows em{position:absolute;right:8px;top:5px;font-size:14.5px;line-height:20px}
- .sbox.wide,.sbox:not(.ses):nth-child(n+4){display:none}
+ html:not(.tall) :is(.sbox.wide,.sbox:not(.ses):nth-child(n+4)){display:none}
  .hero{min-height:calc(100svh - var(--barh,66px))}
- .hin{padding-bottom:calc(var(--tabh,58px) + 28px)}
+ /* fill the phone's own height (owner 2026-12-23): html.tall (fitHero) shows four sessions where they fit, then the parts share what is left. svh does not change while scrolling */
+ .hin{flex:1 0 auto;padding-bottom:calc(var(--tabh,58px) + 24px)}
+ .hero.fit .hin{flex:none}
+ .crt{display:flex;flex:5 0 auto;max-height:460px}
+ .crtin{flex:1;min-width:0;grid-template-rows:auto;grid-auto-rows:1fr}
+ .hrows{flex:2 0 auto;max-height:160px}
+ .hrows li{display:flex}.hrows li a{flex:1;min-width:0;align-items:center}
+ .hrows em{top:calc(50% - 20px)}
+ .harea{flex:1 0 auto;max-height:52px}
+ /* html.big (fitHero): room to spare, so the session cards use larger type */
+ .big .sbox{padding-top:11px;padding-bottom:16px}
+ .big .sbox i,.big .sbox small{font-size:14px}
+ .big .sbox.ses b{margin-top:2px;font-size:31px}
+ .big .sbox span{margin-top:6px;font-size:min(16px,3.75vw)}
+ .big .sbox small{margin-top:2px}
+ .big .sbox em{padding:3px 9px;font-size:14.5px}
+ .big .hrows b{font-size:16.5px}
 }
 @media(min-width:1001px){
  .fside h2{font-size:15px}
@@ -1560,7 +1576,11 @@ split.addEventListener('pointerdown',e=>{if(!pcq.matches||e.button!==0)return;e.
 split.addEventListener('dblclick',()=>setLW(null,true));
 split.addEventListener('keydown',e=>{const k=e.key==='ArrowLeft'?-24:e.key==='ArrowRight'?24:0;if(e.key==='Home'||e.key==='Escape'){setLW(null,true);return}if(!k)return;e.preventDefault();setLW($('.side').offsetWidth+k,true)});
 addEventListener('resize',()=>{if(wrapEl.style.getPropertyValue('--listw'))setLW(parseFloat(wrapEl.style.getPropertyValue('--listw')),false)});
-const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');const tb=$('.tabbar');r.setProperty('--tabh',(tb&&tb.offsetHeight||58)+'px');map.fix()};
+const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');const tb=$('.tabbar');r.setProperty('--tabh',(tb&&tb.offsetHeight||58)+'px');map.fix();fitHero()};
+/* phones: four sessions on the first screen when they fit above the tab bar, two when they do not, larger type when there is still room. Measured, so it follows any phone and text size */
+function fitHero(){const h=$('.hero'),c=document.documentElement.classList;if(!mq.matches||!h.offsetHeight)return;
+  const max=parseFloat(getComputedStyle(h).minHeight),tryOn=k=>{c.add(k);if(h.firstElementChild.offsetHeight>max)c.remove(k)};
+  c.remove('big');h.classList.add('fit');tryOn('tall');tryOn('big');h.classList.remove('fit')}
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
 mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true;mHide('f');mHide('d')}sizes();render()});
 
@@ -1584,7 +1604,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
       const off=new Set(cs.filter(c=>c.paused).map(c=>c.court_id)); /* the court has stopped sign-ups for now */
       const {ph,all}=choose(a.filter(s=>s.status==='open'&&!off.has(s.court_id)&&Date.parse(s.play_date+'T'+s.start_time+'+09:00')>Date.now()&&s.confirmed+s.waiting<s.capacity+s.wait_max)),f=[...box.querySelectorAll('.sbox')];
       f.forEach((x,i)=>{if(i>=4-all.length)x.remove();else if(i>=2-ph.length)x.classList.add('wide')}); /* fixed boxes fill what is left */
-      box.querySelector('.ktc').insertAdjacentHTML('afterend',all.map(s=>sbox(s,ph.includes(s))).join(''))}).catch(()=>{}).then(()=>box.classList.remove('wait'))}
+      box.querySelector('.ktc').insertAdjacentHTML('afterend',all.map(s=>sbox(s,ph.includes(s))).join(''))}).catch(()=>{}).then(()=>{box.classList.remove('wait');fitHero()})}
   /* guests: the part of the day coming up, with the areas that have the most */
   const HOL=['01-01','03-01','05-05','06-06','08-15','10-03','10-09','12-25']; /* fixed-date public holidays only; Lunar New Year, Chuseok and substitute days are not in here */
   const kd=new Date(Date.now()+324e5),now=kd.getUTCHours()*60+kd.getUTCMinutes(),KS=Object.keys(TMS),ends={am:600,pm:960,eve:1230},order=[...KS.filter(k=>now<ends[k]).map(k=>[t0,k]),...KS.map(k=>[t1,k])];

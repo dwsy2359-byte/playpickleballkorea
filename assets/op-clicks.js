@@ -9,7 +9,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function iso(d) { return d.toISOString().slice(0, 10); }
   function md(s) { return +s.slice(5, 7) + '월 ' + +s.slice(8) + '일'; }
-  var today = iso(new Date(Date.now() + 9 * 36e5)), y = +today.slice(0, 4), m = +today.slice(5, 7), tab = 'openplay', D = null, since = null, seq = 0;
+  var today = iso(new Date(Date.now() + 9 * 36e5)), y = +today.slice(0, 4), m = +today.slice(5, 7), tab = 'openplay', D = null, since = null, seq = 0, off0 = null;
   function range() { return [iso(new Date(Date.UTC(y, m - 1, 1))), iso(new Date(Date.UTC(y, m, 0)))]; }
   function rpc(fn, body) {
     var h = { 'Content-Type': 'application/json', apikey: C.key };
@@ -36,6 +36,7 @@
     return period() + ' 피클볼 지도 pickle_lab(playpickleballkorea.com)에서 "' + o.name + '" 연결 버튼이 ' + o.n + '번 눌렸어요' +
       (o.ch.length ? ' (' + o.ch.map(function (c) { return c[0] + ' ' + c[1] + '번'; }).join(', ') + ')' : '') + '.' + (o.map ? ' 지도 버튼은 따로 ' + o.map + '번이에요.' : ''); }
   function draw() {
+    if (off0 === null) { try { if (localStorage.getItem('pl_noclick') === null) localStorage.setItem('pl_noclick', '1'); } catch (e) { /* 저장소를 못 쓰는 브라우저 */ } off0 = 1; }   // 이 화면을 연 기기는 내 기기: 처음 한 번 자동으로 켠다. 직접 끄면('0') 다시 켜지 않는다
     var sum = function (g) { return D.reduce(function (s, o) { return s + (o.g === g ? o.n : 0); }, 0); }, cur = today.slice(0, 7), ym = range()[0].slice(0, 7), L = D.filter(function (o) { return o.g === tab; }), off = false;
     try { off = localStorage.getItem('pl_noclick') === '1'; } catch (e) { /* 저장소를 못 쓰는 브라우저 */ }
     M.innerHTML = '<div class="opa-who">SY 전용 화면 | 이 주소를 다른 사람에게 보내지 마세요.</div>' +
@@ -46,12 +47,14 @@
           '<button type="button" class="btn sm ghost" data-copy="' + i + '">제안용 문장 복사</button></li>'; }).join('') + '</ol>'
         : '<p class="ck-e">이 달에는 아직 누른 기록이 없어요.</p>') +
       '<ul class="small ck-n"><li>버튼을 누른 횟수예요. 실제로 신청한 사람 수는 아니에요.</li><li>같은 사람이 같은 버튼을 이어서 여러 번 누르면 한 번만 세요. 그래서 GA4 숫자와 조금 다를 수 있어요.</li><li>지도 버튼은 큰 숫자에 넣지 않고 따로 적었어요.</li>' + (since ? '<li>' + since.slice(0, 4) + '년 ' + md(since) + '부터 센 기록이에요.</li>' : '') + '</ul>' +
-      '<label class="ck-o"><input type="checkbox" id="ck-off"' + (off ? ' checked' : '') + '> 이 기기에서 내가 누른 건 세지 않기</label>';
+      '<label class="ck-o"><input type="checkbox" id="ck-off"' + (off ? ' checked' : '') + '> 이 기기의 내 방문과 클릭은 세지 않기</label><p class="small" id="ck-s"></p>';
     M.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { m += +b.dataset.m; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } load(); }; });
     M.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { tab = b.dataset.g; draw(); var n = M.querySelector('[data-g=' + tab + ']'); if (n) n.focus(); }; });
     M.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { var t = line(L[+b.dataset.copy]);
       navigator.clipboard.writeText(t).then(function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '제안용 문장 복사'; }, 1600); }, function () { window.prompt('아래 문장을 복사하세요', t); }); }; });
-    document.getElementById('ck-off').onchange = function () { try { if (this.checked) localStorage.setItem('pl_noclick', '1'); else localStorage.removeItem('pl_noclick'); } catch (e) { /* 저장소를 못 쓰는 브라우저 */ } };
+    var box = document.getElementById('ck-off'), say = function () { document.getElementById('ck-s').textContent = box.checked ? '켜져 있어요. 이 브라우저에서는 이 화면, GA4, 방문자 수에 모두 안 들어가요. 휴대폰과 컴퓨터, 카카오톡 안의 화면은 각각 이 주소를 한 번씩 열어 주세요.' : '꺼져 있어요. 이 브라우저에서 내가 보고 누른 것도 함께 세어져요.'; };
+    say();
+    box.onchange = function () { try { localStorage.setItem('pl_noclick', box.checked ? '1' : '0'); } catch (e) { box.checked = false; } say(); };
   }
   if (!KEY || !C.url) { M.innerHTML = '<p>전용 링크로 들어와야 보여요. 처음 받은 링크 전체를 눌러 주세요.</p>'; return; }
   load();

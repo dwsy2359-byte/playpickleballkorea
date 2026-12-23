@@ -5,7 +5,7 @@
   try { KEY = decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { KEY = ''; }
   addEventListener('hashchange', function () { location.reload(); });
   var G = [['openplay', '오픈플레이'], ['court', '다른 코트'], ['club', '클럽'], ['event', '대회/클래스']], MAP = ['네이버 지도', '구글 지도'];
-  var ERR = { bad_key: '링크가 맞지 않아요. 링크를 잃어버렸으면 Claude에게 "클릭 화면 링크 다시 만들기"라고 말해 주세요.' };
+  var ERR = { bad_key: '링크가 맞지 않아요. 관리자에게 문의해 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function iso(d) { return d.toISOString().slice(0, 10); }
   function md(s) { return +s.slice(5, 7) + '월 ' + +s.slice(8) + '일'; }

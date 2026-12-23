@@ -224,6 +224,10 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-msg{font-size:15px;margin:8px 0}
 .op-msg.bad{color:light-dark(#b00020,#ff8a8a)}
 .op-link{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:18px 0 0}.op-link summary{cursor:pointer;font-weight:700}.op-link[open] summary{margin-bottom:6px}.op-link .btn{margin-top:4px}
+.op-shall{display:flex;width:100%;justify-content:center;min-height:46px;margin:14px 0 0;font:inherit;font-weight:700;cursor:pointer}.op-shall[hidden]{display:none}
+.op-slot{position:relative}.op-t{padding-right:62px}
+.op-sh{position:absolute;top:0;right:0;min-width:62px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.op-toast{position:fixed;z-index:1300;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:11px 18px;background:#14213d;color:#fff;font-size:15px;font-weight:600}.op-toast[hidden]{display:none}
 .op-share{font:inherit;font-size:14px;margin-top:6px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .op-bar{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line)}
 .op-bar .btn{width:100%;justify-content:center}

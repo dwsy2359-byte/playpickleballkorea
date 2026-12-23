@@ -27,6 +27,8 @@
     payTitle: '참가비 입금 안내', confFor: '확정된 모임', lateFor: '늦은 취소한 모임', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
     copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, mineEmpty: '',
+    sh: '공유', shHead: function (n) { return n + ' 오픈플레이'; }, shAll: function (n) { return n + ' 오픈플레이 일정'; }, shN: function (n, c) { return n + '/' + c + '명 모임'; }, shZero: '첫 신청 받는 중', shWait: '대기 신청', shLink: '신청: ', shAt: function (t) { return '인원은 ' + t + ' 기준'; },
+    shCopied: '복사했어요. 단톡방에 붙여 넣으세요.', shManual: '아래 글을 복사해 주세요',
     hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; }, holdUntilAcct: function (t) { return t + '까지 입금 후 "입금했어요"를 눌러 주세요.'; }, holdUntilBoth: function (t) { return t + '까지 아래 방법 중 하나로 결제하고 "결제했어요"를 눌러 주세요.'; },
     payGo: '결제하러 가기', payGoNaver: '네이버 예약에서 결제하기', orAcct: '또는 아래 계좌로 입금', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
     askReport: '결제를 마쳤나요? 누른 순서대로 순번이 정해져요.', askReportAcct: '입금을 마쳤나요? 누른 순서대로 순번이 정해져요.',
@@ -59,6 +61,8 @@
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, mineEmpty: '',
+    sh: 'Share', shHead: function (n) { return n + ' open play'; }, shAll: function (n) { return n + ' open play schedule'; }, shN: function (n, c) { return n + '/' + c + ' signed up'; }, shZero: 'be the first', shWait: 'waitlist open', shLink: 'Sign up: ', shAt: function (t) { return 'Numbers as of ' + t; },
+    shCopied: 'Copied. Paste it into your chat.', shManual: 'Please copy this text',
     hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; }, holdUntilAcct: function (t) { return 'Transfer by ' + t + ', then tap "I transferred".'; }, holdUntilBoth: function (t) { return 'Pay by ' + t + ' in one of the ways below, then tap "I paid".'; },
     payGo: 'Go to payment', payGoNaver: 'Pay on Naver Booking', orAcct: 'Or transfer to this account', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
     askReport: 'Have you paid? Places go in the order people tap "I paid".', askReportAcct: 'Have you transferred? Places go in the order people tap "I transferred".',
@@ -294,6 +298,52 @@
     if (!mn || mn > s.capacity || st === 'cancelled' || st === 'started') return '';
     return s.confirmed < mn ? '<span class="op-min need">' + esc(T.minNeed(mn, mn - s.confirmed)) + '</span>' : '<span class="op-min ok">' + esc(T.minOk(mn)) + '</span>';
   }
+  // ---------- 공유 (2026-12-23 소유자 요청): 모임 하나 또는 이 코트의 신청 받는 모임 전부를 글로 보낸다. 신청자 이름과 계좌는 절대 넣지 않는다 ----------
+  function canShare(s) { return /^(open|wait|full)$/.test(state(s)) && !document.querySelector('.op-demo'); }   // 예시 화면은 진짜 일정처럼 퍼지지 않게 공유를 끔
+  function shDay(ds) { var d = new Date(ds + 'T00:00:00'), w = T.wd[(d.getDay() + 6) % 7], md = (d.getMonth() + 1) + '/' + d.getDate(); return ko ? md + '(' + w + ')' : w + ' ' + md; }
+  function shInfo(s) {
+    var st = state(s);
+    return [lv(s.level), s.fee_won != null ? T.won(s.fee_won) : '', st === 'full' ? T.full : st === 'wait' ? T.shWait : s.confirmed ? T.shN(s.confirmed, s.capacity) : T.shZero].filter(Boolean).join(', ');
+  }
+  function shTime(s) { return s.start_time.slice(0, 5) + '~' + s.end_time.slice(0, 5); }
+  function shUrl() { return location.origin + location.pathname; }
+  function shOne(s) { return T.shHead(C.name) + '\n' + shDay(s.play_date) + ' ' + shTime(s) + '\n' + shInfo(s) + '\n\n' + T.shLink + shUrl() + '#s' + s.session_id; }
+  function shAllTxt() {
+    var day = '', out = [T.shAll(C.name)];
+    D.sessions.filter(canShare).sort(function (a, b) { return startOf(a) - startOf(b); }).forEach(function (s) {
+      if (s.play_date !== day) { day = s.play_date; out.push('', shDay(day)); }
+      out.push(shTime(s) + ' ' + shInfo(s));
+    });
+    var n = new Date(Date.now() + 9 * 3600000);
+    out.push('', T.shAt((n.getUTCMonth() + 1) + '/' + n.getUTCDate() + ' ' + hm(new Date().toISOString())), T.shLink + shUrl());
+    return out.join('\n');
+  }
+  function shToast(t) {
+    var b = $('op-toast'); if (!b) { b = document.createElement('p'); b.id = 'op-toast'; b.className = 'op-toast'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+    b.textContent = t; b.hidden = false; clearTimeout(b.tm); b.tm = setTimeout(function () { b.hidden = true; }, 2600);
+  }
+  function shCopy(text) {   // 카카오톡 안 브라우저처럼 공유 창이 없는 곳: 복사하고, 그것도 막히면 글을 띄워 줌
+    var old = function () {
+      var a = document.createElement('textarea'), ok = false; a.value = text; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select();
+      try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
+      if (ok) shToast(T.shCopied); else window.prompt(T.shManual, text);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { shToast(T.shCopied); }, old); else old();
+  }
+  function share(text, kind) {
+    ga('openplay_share', { court_id: C.court, kind: kind });
+    if (navigator.share && window.matchMedia('(pointer:coarse)').matches) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shCopy(text); });   // 주소를 글 안에 넣어야 앱마다 글이 빠지지 않음
+    else shCopy(text);
+  }
+  var hashDone = false;
+  function openHash() {   // 공유받은 모임 주소(#s번호): 그 모임으로 내려가고, 신청할 수 있으면 골라 둠
+    if (hashDone) return; hashDone = true;
+    var m = /^#s(\d+)$/.exec(location.hash), s = m && D.sessions.filter(function (x) { return x.session_id === +m[1]; })[0], b = s && document.querySelector('[data-sid="' + s.session_id + '"]');
+    if (!b) return;
+    if (!b.disabled) { b.checked = true; sel[s.session_id] = 1; b.closest('.op-slot').classList.add('on'); button(); }
+    var go = function () { var x = document.querySelector('[data-sid="' + s.session_id + '"]'); if (x) x.closest('.op-slot').scrollIntoView({ block: 'center' }); };
+    go(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+  }
   function slotHtml(s) {
     var st = state(s), m = mineFor(s.session_id), mine = live(m);
     var pct = Math.min(100, Math.round(100 * s.confirmed / s.capacity));
@@ -306,7 +356,7 @@
       '<label' + (can ? '' : ' class="dis"') + '><input type="checkbox" data-sid="' + s.session_id + '"' + (sel[s.session_id] ? ' checked' : '') + (can ? '' : ' disabled') + '>' +
       '<span class="op-t"><b>' + slotTitle(s) + '</b>' + (s.fee_won != null ? ' <small>' + esc(T.won(s.fee_won)) + '</small>' : '') + '</span>' +
       '<span class="op-c"><b>' + s.confirmed + '/' + s.capacity + T.ppl + '</b> <small>' + T.male + ' ' + s.male + ' ' + T.female + ' ' + s.female + (s.holding ? ' (' + T.holdN(s.holding) + ')' : '') + '</small>' + (badge ? ' <em>' + esc(badge) + '</em>' : '') + '</span>' +
-      '<span class="op-bar-g"><i style="width:' + pct + '%"></i></span>' + minLine(s, st) + '</label>' + mineLabel(m, s) + list + '</div>';
+      '<span class="op-bar-g"><i style="width:' + pct + '%"></i></span>' + minLine(s, st) + '</label>' + (canShare(s) ? '<button type="button" class="op-sh" data-shs="' + s.session_id + '" aria-label="' + esc(slotName(s) + ' ' + T.sh) + '">' + T.sh + '</button>' : '') + mineLabel(m, s) + list + '</div>';
   }
   function weekIdx(s) {   // 0 이번 주, 1 다음 주, 2 다다음 주 (월요일 시작, 한국 날짜 기준. 15일치라 최대 2)
     var t = new Date(D.today + 'T00:00:00'), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
@@ -331,6 +381,7 @@
     $('op-slots0').innerHTML = w[0].map(slotHtml).join('');
     $('op-slots1').innerHTML = w[1].map(slotHtml).join('');
     $('op-slots2').innerHTML = w[2].map(slotHtml).join('');
+    var sa = $('op-shall'); if (sa) sa.hidden = !D.sessions.some(canShare);
     $('op-week').hidden = !w[0].length; $('op-next').hidden = !w[1].length; $('op-next2').hidden = !w[2].length;
     var lvSel = $('op-level'), cur = lvSel.value || (prof().level || '');
     lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lvOpt(x)) + '</option>'; }).join('');
@@ -370,7 +421,7 @@
   }
   function msg(t, bad) { var m = $('op-msg'); m.textContent = t; m.className = 'op-msg' + (bad ? ' bad' : ''); }
   function load() {
-    return api('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; $('op-loading').hidden = true; render(); });
+    return api('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; $('op-loading').hidden = true; render(); openHash(); });
   }
   function down() { $('op-loading').hidden = true; $('op-down').hidden = false; }
 
@@ -388,6 +439,8 @@
     });
     document.addEventListener('click', function (ev) {
       var t = ev.target;
+      if (t.dataset && t.dataset.shs) { var ss = D.sessions.filter(function (x) { return x.session_id === +t.dataset.shs; })[0]; if (ss) share(shOne(ss), 'session'); }
+      if (t.closest && t.closest('#op-shall')) share(shAllTxt(), 'court');
       if (t.dataset && t.dataset.g) { setG(t.dataset.g); }
       if (t.dataset && t.dataset.cancel) cancel(+t.dataset.cancel);
       if (t.dataset && t.dataset.report) report(+t.dataset.report);

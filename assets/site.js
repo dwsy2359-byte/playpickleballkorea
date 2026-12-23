@@ -85,7 +85,18 @@ if(lf){
 
 /* schedule page: the next three tournaments that have not ended */
 var nxt=document.querySelector('.nxt');
-if(nxt){var nk=0;nxt.querySelectorAll('li').forEach(function(l){l.hidden=l.dataset.e<today||++nk>3});nxt.hidden=!nk}
+if(nxt){var nk=0;nxt.querySelectorAll('li').forEach(function(l){l.hidden=l.dataset.e<today||++nk>3;
+  var d=l.querySelector('.dd'),n=d&&Math.round((Date.parse(d.dataset.s)-Date.parse(today))/864e5);if(d)d.insertAdjacentHTML('afterbegin','<em>'+(n>0?'D-'+n:n===0?'D-DAY':ko?'진행 중':'On now')+'</em>')});nxt.hidden=!nk}
+
+/* schedule page: show all tournaments or only those taking sign-ups now */
+var evf=document.querySelector('.evf');
+if(evf){
+  var el=[].slice.call(evf.nextElementSibling.children),eo=function(l){return !!l.querySelector('.evst.open')},eb=evf.querySelectorAll('button');
+  eb[0].querySelector('small').textContent=el.length;eb[1].querySelector('small').textContent=el.filter(eo).length;
+  evf.hidden=!el.some(eo);
+  evf.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    eb.forEach(function(x){x.setAttribute('aria-pressed',x===b)});el.forEach(function(l){l.hidden=!!b.dataset.k&&!eo(l)})});
+}
 
 /* schedule calendar: all months at once (stacked on phones, two side by side on PC), today marked, chips open the event details */
 var cal=document.querySelector('.cal');
@@ -97,8 +108,10 @@ if(cal){
   var dlg=document.querySelector('.cal-dlg');
   if(dlg&&dlg.showModal){
     cal.addEventListener('click',function(e){
-      var a=e.target.closest('.cal-ev'),li=a&&document.getElementById(a.dataset.ev);if(!li)return;
-      e.preventDefault();dlg.lastChild.innerHTML=li.innerHTML;dlg.showModal();plView(plId(li.querySelector('[data-pl]')));
+      var a=e.target.closest('.cal-ev');if(!a)return;
+      /* phones: the whole day is one button, so it opens every tournament of that day */
+      var ls=(matchMedia('(max-width:560px)').matches?[].slice.call(a.parentNode.querySelectorAll('.cal-ev')):[a]).map(function(x){return document.getElementById(x.dataset.ev)}).filter(Boolean);if(!ls.length)return;
+      e.preventDefault();dlg.lastChild.innerHTML=ls.map(function(l){return l.innerHTML}).join('<hr>');dlg.showModal();dlg.scrollTop=0;ls.forEach(function(l){plView(plId(l.querySelector('[data-pl]')))});
     });
     dlg.querySelector('.cal-x').onclick=function(){dlg.close()};
     dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
@@ -179,7 +192,12 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
   function week(){var m=new Date(mon0.getTime()+wk*7*DAY),a=[];for(var i=0;i<7;i++)a.push(new Date(m.getTime()+i*DAY));return a}
   // 오늘부터의 모임 있는 날 먼저, 지난주는 모임이 있던 가장 최근 날
   function pick(){var a=week().map(ds).filter(function(s){return s>=from&&s<=end}),f=a.filter(function(s){return s>=today}),has=function(s){return S[s]};
-    sel=f.length?f.filter(has)[0]||f[0]:a.filter(has).pop()||a[a.length-1]||today}
+    var up=f.filter(function(s){return (S[s]||[]).some(can)})[0];
+    sel=up||(f.length?f.filter(has)[0]||f[0]:a.filter(has).pop()||a[a.length-1]||today)}
+  // 지금 신청할 수 있는 모임인지 (시작 전, 열림, 대기까지 차지 않음)
+  function can(s){return s.status==='open'&&s.confirmed+s.waiting<s.capacity+s.wait_max&&new Date(s.play_date+'T'+s.start_time+'+09:00').getTime()>Date.now()}
+  // 처음 열 때: 이번 주에 신청할 모임이 없으면 있는 주로 넘김
+  function first(){for(wk=0;wk<nW;wk++){if(week().map(ds).some(function(s){return s>=today&&(S[s]||[]).some(can)}))return;}wk=0}
   function draw(){
     var a=week();box.querySelector('.opcal-w').textContent=md(a[0])+' ~ '+md(a[6]);P.disabled=wk<=-1;N.disabled=wk>=nW-1;
     D.innerHTML=a.map(function(d,i){var s=ds(d),n=(S[s]||[]).length,out=s<from||s>end;
@@ -191,16 +209,16 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
     L.innerHTML=hd+'<ul>'+l.map(function(s){var c=by[s.court_id]||{},at=function(t){return new Date(s.play_date+'T'+t+'+09:00').getTime()},go=at(s.start_time)<=Date.now(),over=s.play_date<today||at(s.end_time)<=Date.now(),
       left=s.capacity-s.confirmed,wf=s.confirmed+s.waiting>=s.capacity+s.wait_max,
       tag=over?(en?'Ended':'종료'):go?(en?'Started':'시작함'):s.status!=='open'?(en?'Closed':'신청 마감'):wf?(en?'Full':'마감'):left<=0?(en?'Waitlist open':'대기 신청 가능'):(en?left+' spot'+(left>1?'s':'')+' left':left+'자리 남음');
-      return '<li'+(go||wf||s.status!=='open'?' class="dim"':'')+'>'+(over?'<span class="nm">':'<a href="'+x(c.url)+'">')+'<b>'+x(s.start_time.slice(0,5))+'-'+x(s.end_time.slice(0,5))+'</b> '+x(c.name||s.court_id)+(over?'</span>':'</a>')+
-        '<span>'+x(lv(s.level))+(s.fee_won!=null?' | '+(en?s.fee_won.toLocaleString('en-US')+' won':s.fee_won.toLocaleString('ko-KR')+'원'):'')+'</span>'+
-        '<em>'+s.confirmed+'/'+s.capacity+(en?'':'명')+', '+tag+'</em></li>'}).join('')+'</ul>';
+      var live=can(s),h='<b>'+x(s.start_time.slice(0,5))+'<small>~'+x(s.end_time.slice(0,5))+'</small></b><span><strong>'+x(c.name||s.court_id)+'</strong><small>'+x(lv(s.level))+(s.fee_won!=null?' | '+(en?s.fee_won.toLocaleString('en-US')+' won':s.fee_won.toLocaleString('ko-KR')+'원'):'')+'</small></span>'+
+        '<em'+(live?' class="go"':'')+'>'+tag+'<small>'+s.confirmed+'/'+s.capacity+(en?'':'명')+'</small></em>';
+      return '<li'+(live?'':' class="dim"')+'>'+(over?'<div class="r">'+h+'</div>':'<a class="r" href="'+x(c.url)+'">'+h+'</a>')+'</li>'}).join('')+'</ul>';
   }
   P.onclick=function(){if(wk>-1){wk--;pick();draw()}};N.onclick=function(){if(wk<nW-1){wk++;pick();draw()}};
   D.onclick=function(ev){var b=ev.target.closest('button[data-d]');if(b&&!b.disabled){sel=b.dataset.d;draw()}};
   // 못 불러오면 '일정 없음'이 아니라 '불러오지 못했어요'와 다시 시도 버튼을 보여 줌
   function load(){fetch(box.dataset.opUrl+'/rest/v1/op_session_counts?court_id=in.('+courts.map(function(c){return encodeURIComponent(c.id)}).join(',')+')&play_date=gte.'+from+'&play_date=lte.'+end+'&status=neq.cancelled&order=play_date,start_time',{headers:h})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){bad=false;S={};a.forEach(function(s){(S[s.play_date]=S[s.play_date]||[]).push(s)})})
-  .catch(function(){bad=true}).then(function(){pick();draw()})}
+  .catch(function(){bad=true}).then(function(){first();pick();draw()})}
   L.addEventListener('click',function(ev){var b=ev.target.closest('.opcal-re');if(b){b.disabled=true;load()}});
   load();
 });

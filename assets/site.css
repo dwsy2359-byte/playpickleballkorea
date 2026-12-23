@@ -15,6 +15,9 @@
 .bar a:focus-visible,.bar button:focus-visible{outline:3px solid var(--bara);outline-offset:-3px}
 .bar .mx,.tabbar,.mnav{display:none}
 @media(min-width:801px) and (max-width:1099px){.bar nav{gap:0}.bar nav a{padding:0 8px}.bar .lang{padding:0 10px}}
+/* 페이지를 옮길 때 짧게 겹쳐 넘어감 (지원하는 브라우저만), 누른 느낌 */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}
+a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(169,194,242,.18))}
 /* bottom of every page */
 .foot{background:var(--navy);color:#c6d2e8;padding:34px max(4vw,18px) 40px;font-size:15px;line-height:1.6}
 .foot>*{max-width:1120px;margin-left:auto;margin-right:auto}
@@ -34,12 +37,15 @@
 @media(min-width:801px) and (hover:hover){.foot a{min-height:32px}}
 @media(max-width:800px){
  .bar{padding:8px 14px;gap:0 10px}
- .bar .lang{margin-right:auto}
+ .bar .lang{margin-left:auto;padding:0 12px;font-size:14px}
+ .bar:has(.hbtn) .lang{margin-right:6px}
  .brand{font-size:19px}
  .bar nav{display:none}
  .bar nav .hnav{display:none!important}
- .fin{grid-template-columns:1fr 1fr;gap:18px 20px}
- .fin>:first-child,.fin>:last-child{grid-column:1/-1}
+ /* 하단 정보: 링크를 옆으로 나란히 놓아 높이를 줄임 */
+ .fin{grid-template-columns:minmax(0,1fr);gap:14px}
+ .fin ul{display:flex;flex-wrap:wrap;gap:0 22px}
+ .fin b,.fin h2{margin:0}
  .foot{padding-top:26px;padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}
  /* tab bar and the floating menu button sit side by side, centered together: the menu button is the bottom right one */
  :root{--tw:min(380px,calc(100vw - 80px))}
@@ -601,3 +607,75 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
  .page>.lede-links a{flex:none}
  .lf button{flex:1 1 auto;min-height:44px;padding:0 8px}
 }
+
+/* ===== 2026-12-23 사용 편의 다듬기: 목록 한 모양, 휴대폰 대회 달력, 오픈플레이 줄 ===== */
+/* badge in front of the second line, so names never push it onto a line of its own */
+.list li span>.pill{display:inline-block;margin:0 7px 0 0;padding:0 7px;font-style:normal;line-height:1.6;vertical-align:1px}
+.list li .ln{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.55}
+.list li a:active,.nxt a:active,.cards a:active,.gl a:active,.gix>li:active{background:var(--court2)}
+/* long lists on PC: the area name stays on the left while its cards scroll by */
+@media(min-width:1001px){
+ .jump~section{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 24px;align-items:start;padding-top:22px}
+ .jump~section+section{border-top:1px solid var(--line)}
+ .jump~section[hidden]{display:none}
+ .jump~section h2{position:sticky;top:70px;margin:0;padding-top:12px;font-size:20px}
+ .jump~section .list{margin:0 0 22px}
+ .jump.gus{position:static;flex-wrap:wrap}
+ .jump.gus~section{scroll-margin-top:8px}.jump.gus~section h2{top:8px}
+}
+/* tournament cards: days left next to the sign-up state, filter for the ones open now */
+.nxt .dd{display:flex;align-items:center;gap:6px}
+.nxt .dd em{font-style:normal;font-size:14px;font-weight:700;color:light-dark(var(--ev),#cdb2ec)}
+.evf{display:flex;gap:8px;margin:0 0 12px}.evf[hidden]{display:none}
+.evf button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.evf button:hover{border-color:var(--court)}
+.evf button[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+.evf small{margin-left:3px;font-size:14px;font-weight:500}
+.cal-dlg hr{width:100%;margin:18px 0 14px;border:0;border-top:1px solid var(--line)}
+.cal-ms{align-items:start}
+.cal-tip,.cal-ev>b{display:none}
+/* phones: full names do not fit a 50px day, so each day shows one short name (events.json tag) and the whole day opens the details */
+@media(max-width:560px){
+ .cal-bar{justify-content:space-between;gap:2px 10px;padding-bottom:4px}
+ .cal-tip{display:block;font-size:14px;color:var(--muted)}
+ .cal-key{margin-left:0}.cal-key .cal-dot:first-child{margin-left:0}
+ .cal-d{position:relative;min-height:56px;padding:4px 1px 5px;gap:3px;align-items:center}
+ .cal-ev,.cal-ev.lim{display:block;width:100%;margin:0;padding:2px 0;border:0;font-size:12px;font-weight:700;line-height:15px;letter-spacing:-.5px;text-align:center;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
+ .cal-ev.lim{border-bottom:3px solid #e6ff00}
+ .cal-ev>span,.cal-ev.dup{display:none}.cal-ev>b{display:block;white-space:pre-line}
+ .cal-ev::after{content:"";position:absolute;inset:0}
+ .cal-ev:hover{filter:none} /* a filter would shrink the ::after button to the bar */
+ .cal-d:has(.cal-ev){background:light-dark(#efe6f8,#33254a)}
+ .cal-d:has(.cal-ev) .cal-n{font-weight:800}
+ .cal-d:has(.cal-ev):active{background:light-dark(#dcc9f0,#4a3568)}
+ .cal-d.past:has(.cal-ev){background:none}
+}
+/* open play calendar: time, court, places left in three columns; the whole row opens the sign-up page */
+.opcal-l li{display:block;padding:0}
+.opcal-l .r{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:68px;padding:10px 0;color:var(--ink);text-decoration:none}
+.opcal-l a.r{font-weight:400}
+.opcal-l .r>b{font-size:20px;line-height:1.2}
+.opcal-l .r small{display:block;font-size:14px;font-weight:400;line-height:1.45;color:var(--muted)}
+.opcal-l .r>span{color:var(--ink)}.opcal-l .r strong{display:block;font-size:16px;line-height:1.4}
+.opcal-l .r em{display:flex;flex-direction:column;align-items:flex-end;color:var(--muted);line-height:1.4;text-align:right}
+.opcal-l .r em.go{padding:4px 10px;background:var(--go);color:var(--goi);align-items:center;text-align:center}.opcal-l .r em.go small{color:inherit}
+.opcal-l a.r:hover strong{text-decoration:underline;text-underline-offset:3px}
+.opcal-l a.r:active{background:var(--court2)}
+.opcal-l li.dim .r>b,.opcal-l li.dim strong{color:var(--muted)}
+/* sign-up box inside a court card: a tinted panel instead of a second frame */
+.list.plain .opbox{margin:8px 0 0;padding:4px 14px 14px;border:0;background:var(--court2);box-shadow:none}
+@media(min-width:900px){
+ .page:has(>.opcal+h2){max-width:1156px}
+ .page:has(>.opcal+h2)>.opcal{max-width:none}
+ .page:has(>.opcal+h2)>.list.plain{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page:has(>.opcal+h2) .opcal-l ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+}
+@media(max-width:560px){.lf input{flex-basis:100%}.opcal-nav{flex:1 1 100%;justify-content:space-between}.list.plain .btns .btn,.list.plain .opbox>.btn{width:100%;justify-content:center}}
+/* nearby courts: no cut-off card on PC */
+@media(min-width:1001px){.cp ul.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.cp ul.cards li{width:auto}}
+/* display:flex on list cards must not win over the hidden attribute (sign-up filter, tournaments past their keep date) */
+.list li[hidden]{display:none!important}
+/* the close button stays in reach when a day has more than one tournament */
+.cal-x{position:sticky;z-index:1;top:-8px;right:auto;display:block;margin:-14px -14px -44px auto;background:var(--card)}
+@media(max-width:560px){html[lang=en] .cal-ev{font-size:11px;letter-spacing:-.6px}}
+@media(max-width:380px){.cal-ev,.cal-ev.lim{font-size:11px;letter-spacing:-.7px}}

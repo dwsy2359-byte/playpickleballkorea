@@ -26,7 +26,7 @@
       not_active: '이미 취소된 신청이에요.', same_day: '이용 당일에는 취소할 수 없어요.', expired: '결제 대기 시간이 지나 자리가 다음 분께 넘어갔어요.', not_hold: '결제 대기 중인 신청이 아니에요.', started: '이미 시작한 모임은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 모임', lateFor: '늦은 취소한 모임', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
     copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
-    shareTxt: function (s) { return s + ' 신청했어요'; }, empty: '아직 올라온 일정이 없어요.', mineEmpty: '',
+    shareTxt: function (s) { return s + ' 신청했어요'; }, mineEmpty: '',
     hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; }, holdUntilAcct: function (t) { return t + '까지 입금 후 "입금했어요"를 눌러 주세요.'; }, holdUntilBoth: function (t) { return t + '까지 아래 방법 중 하나로 결제하고 "결제했어요"를 눌러 주세요.'; },
     payGo: '결제하러 가기', payGoNaver: '네이버 예약에서 결제하기', orAcct: '또는 아래 계좌로 입금', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
     askReport: '결제를 마쳤나요? 누른 순서대로 순번이 정해져요.', askReportAcct: '입금을 마쳤나요? 누른 순서대로 순번이 정해져요.',
@@ -58,7 +58,7 @@
       not_active: 'This sign-up is already cancelled.', same_day: 'Cancellations are not possible on the day.', expired: 'The payment time ran out and the spot went to the next person.', not_hold: 'This sign-up is not awaiting payment.', started: 'A slot that has started cannot be cancelled.', no_court: 'This court is not taking sign-ups.', net: 'Could not connect. Please try again shortly.' },
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
-    shareTxt: function (s) { return 'Signed up: ' + s; }, empty: 'No sessions posted yet.', mineEmpty: '',
+    shareTxt: function (s) { return 'Signed up: ' + s; }, mineEmpty: '',
     hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; }, holdUntilAcct: function (t) { return 'Transfer by ' + t + ', then tap "I transferred".'; }, holdUntilBoth: function (t) { return 'Pay by ' + t + ' in one of the ways below, then tap "I paid".'; },
     payGo: 'Go to payment', payGoNaver: 'Pay on Naver Booking', orAcct: 'Or transfer to this account', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
     askReport: 'Have you paid? Places go in the order people tap "I paid".', askReportAcct: 'Have you transferred? Places go in the order people tap "I transferred".',
@@ -328,10 +328,10 @@
     var now = Date.now(), ends = [];
     D.sessions.forEach(function (s) { var en = endOf(s); if (now < en) { w[weekIdx(s)].push(s); ends.push(en); } else delete sel[s.session_id]; });
     clearTimeout(endTimer); if (ends.length) endTimer = setTimeout(render, Math.min.apply(null, ends) - now + 500);
-    $('op-slots0').innerHTML = w[0].length ? w[0].map(slotHtml).join('') : '<p class="small">' + T.empty + '</p>';
+    $('op-slots0').innerHTML = w[0].map(slotHtml).join('');
     $('op-slots1').innerHTML = w[1].map(slotHtml).join('');
     $('op-slots2').innerHTML = w[2].map(slotHtml).join('');
-    $('op-week').hidden = false; $('op-next').hidden = !w[1].length; $('op-next2').hidden = !w[2].length;
+    $('op-week').hidden = !w[0].length; $('op-next').hidden = !w[1].length; $('op-next2').hidden = !w[2].length;
     var lvSel = $('op-level'), cur = lvSel.value || (prof().level || '');
     lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lvOpt(x)) + '</option>'; }).join('');
     lvSel.value = c.levels.indexOf(cur) >= 0 ? cur : '';

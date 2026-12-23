@@ -335,7 +335,7 @@
     var lvSel = $('op-level'), cur = lvSel.value || (prof().level || '');
     lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lvOpt(x)) + '</option>'; }).join('');
     lvSel.value = c.levels.indexOf(cur) >= 0 ? cur : '';
-    renderPay(); $('op-form').hidden = false; $('op-link').hidden = false; button();
+    renderPay(); $('op-form').hidden = $('op-link').hidden = !ends.length; button();
     var ct = document.querySelector('.ct[data-ct]'); if (ct && window.plCt && !C.sample) window.plCt(ct, D.court);   // 운영자가 고친 연락처 (site.js)
   }
   function renderPay() {

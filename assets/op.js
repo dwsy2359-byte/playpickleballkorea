@@ -234,8 +234,9 @@
   }
   function ga(name, p) { try { if (window.gtag) window.gtag('event', name, p); } catch (e) {} }
 
-  var D = null, sel = {}, gender = null, dev = null, holdTimer = null;
+  var D = null, sel = {}, gender = null, dev = null, holdTimer = null, endTimer = null;
   function startOf(s) { return new Date(s.starts_at).getTime(); }
+  function endOf(s) { var m = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }; return startOf(s) + (m(s.end_time) - m(s.start_time)) * 60000; }
   function slotName(s) {
     var d = new Date(s.play_date + 'T00:00:00'), wd = T.wd[(d.getDay() + 6) % 7];
     return wd + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + lv(s.level) + ' ' + s.start_time.slice(0, 5) + '-' + s.end_time.slice(0, 5);
@@ -327,8 +328,9 @@
   }
   function render() {
     var c = D.court;
-    var nt = (c.paused ? T.paused + ' ' : '') + (c.notice || '');
-    $('op-notice').textContent = nt.trim(); $('op-notice').hidden = !nt.trim();
+    var nt = (c.notice || '').trim();
+    $('op-notice').textContent = nt; $('op-notice').hidden = !nt;
+    $('op-paused').textContent = c.paused ? T.paused : ''; $('op-paused').hidden = !c.paused;   // 신청 중지는 모임 목록 위에
     renderPrice(c);
     $('op-rule').textContent = c.cancel_mode === 'day_before' ? T.ruleDay + (link() ? (acctHold() ? T.ruleDayBoth : T.ruleDayLink) : '') : c.late_fee_won > 0 ? T.rule(c.cancel_hours, T.won(c.late_fee_won)) : T.ruleFree(c.cancel_hours);
     if ($('op-paynote')) { $('op-paynote').textContent = T.payNote; $('op-paynote').hidden = !link(); }
@@ -337,7 +339,10 @@
     if (due.length) holdTimer = setTimeout(function () { load().catch(function () {}); }, Math.max(1000, Math.min.apply(null, due) - Date.now() + 1500));
     $('op-names-note').hidden = !c.show_names;
     var w = [[], [], []];
-    D.sessions.forEach(function (s) { if (Date.now() < startOf(s) + 3 * 3600000) w[weekIdx(s)].push(s); });
+    // 끝난 모임은 목록에서 뺌. 화면을 켜 둔 채 모임이 끝나도 그때 다시 그림
+    var now = Date.now(), ends = [];
+    D.sessions.forEach(function (s) { var en = endOf(s); if (now < en) { w[weekIdx(s)].push(s); ends.push(en); } else delete sel[s.session_id]; });
+    clearTimeout(endTimer); if (ends.length) endTimer = setTimeout(render, Math.min.apply(null, ends) - now + 500);
     $('op-slots0').innerHTML = w[0].length ? w[0].map(slotHtml).join('') : '<p class="small">' + T.empty + '</p>';
     $('op-slots1').innerHTML = w[1].map(slotHtml).join('');
     $('op-slots2').innerHTML = w[2].map(slotHtml).join('');

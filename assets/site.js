@@ -57,11 +57,43 @@ document.querySelectorAll('.evst[data-rs]').forEach(function(b){
   b.textContent=ko?(k==='open'?'접수 중':k==='closed'?'접수 마감':'접수 전'):(k==='open'?'Open':k==='closed'?'Closed':'Not open yet');
 });
 
+/* phone menu button (every page but the map page, which has its own in template.html) */
+var mb=document.querySelector('.mnav'),bar=document.querySelector('.bar');
+if(mb&&bar&&!document.body.dataset.view){
+  var mset=function(on){bar.classList.toggle('open',on);mb.setAttribute('aria-expanded',on)};
+  mb.addEventListener('click',function(){mset(!bar.classList.contains('open'))});
+  document.addEventListener('click',function(e){if(bar.classList.contains('open')&&!e.target.closest('.bar nav,.mnav'))mset(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bar.classList.contains('open')){mset(false);mb.focus()}});
+}
+
+/* court and club lists: name search and quick filters */
+var lf=document.querySelector('.lf');
+if(lf){
+  var lq=lf.querySelector('input'),ln=lf.querySelector('p'),lb=[].slice.call(lf.querySelectorAll('button')),low=function(s){return s.toLowerCase().replace(/\s+/g,'')};
+  var ls=[].slice.call(document.querySelectorAll('.jump~section')).map(function(s){return{s:s,j:document.querySelector('.jump a[href="#'+s.id+'"]'),r:low(s.querySelector('h2').textContent),li:[].slice.call(s.querySelectorAll('li[data-f]')).map(function(l){return{l:l,t:low(l.textContent),f:l.dataset.f.split(' ')}})}});
+  var lrun=function(){
+    var q=low(lq.value),on=lb.filter(function(b){return b.getAttribute('aria-pressed')==='true'}).map(function(b){return b.dataset.f}),n=0;
+    ls.forEach(function(x){var k=0;
+      x.li.forEach(function(i){var ok=(!q||(x.r+i.t).indexOf(q)>=0)&&on.every(function(f){return i.f.indexOf(f)>=0});i.l.hidden=!ok;if(ok)k++});
+      x.s.hidden=!k;if(x.j)x.j.hidden=!k;n+=k});
+    ln.textContent=q||on.length?(n?lf.dataset.n.replace('{n}',n):lf.dataset.none):'';
+  };
+  lf.hidden=false;lq.addEventListener('input',lrun);
+  lb.forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');lrun()})});
+  if(lq.value)lrun(); /* text the browser kept after Back */
+}
+
+/* schedule page: the next three tournaments that have not ended */
+var nxt=document.querySelector('.nxt');
+if(nxt){var nk=0;nxt.querySelectorAll('li').forEach(function(l){l.hidden=l.dataset.e<today||++nk>3});nxt.hidden=!nk}
+
 /* schedule calendar: all months at once (stacked on phones, two side by side on PC), today marked, chips open the event details */
 var cal=document.querySelector('.cal');
 if(cal){
   cal.classList.add('js');
   cal.querySelectorAll('.cal-d').forEach(function(d){if(d.dataset.d===today)d.classList.add('today');else if(d.dataset.d<today)d.classList.add('past')});
+  /* weeks that are over: phones fold them together with last month (site.css .wo) */
+  cal.querySelectorAll('.cal-m').forEach(function(m){var ds=m.querySelectorAll('.cal-d');for(var i=0;i+6<ds.length;i+=7)if(ds[i+6].dataset.d<today)for(var k=i;k<i+7;k++)ds[k].classList.add('wo')});
   var dlg=document.querySelector('.cal-dlg');
   if(dlg&&dlg.showModal){
     cal.addEventListener('click',function(e){

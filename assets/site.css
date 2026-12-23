@@ -176,10 +176,6 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-demo{background:light-dark(#fff4c2,#4a3d10);border:1.5px dashed light-dark(#b58a00,#e0c060);border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 14px}
 .op-demo b{margin-right:6px}
 .op-notice{background:var(--court2);border-radius:10px;padding:10px 14px;font-size:15px}
-.op-price{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
-.op-price h2{font-size:16px;margin:0 0 6px}
-.op-price dl{margin:0}.op-price dl>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line)}
-.op-price dl>div:first-child{border-top:0}.op-price dt small{color:var(--muted);margin-left:4px;white-space:nowrap}.op-price dd{margin:0;font-weight:700;white-space:nowrap}
 .op-down{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .op-slots{display:grid;gap:10px;margin:10px 0 18px}
 .op-slot{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}

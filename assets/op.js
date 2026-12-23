@@ -15,8 +15,6 @@
     rule: function (h, w) { return h + '시간 전까지 무료 취소, 이후 취소비 ' + w + '. 대기는 언제든 무료.'; },
     ruleFree: function (h) { return '시작 ' + h + '시간 전까지 무료 취소예요.'; },
     won: function (n) { return n.toLocaleString('ko-KR') + '원'; },
-    priceTitle: function (u) { return '1인 참가비 (' + u + '시간)'; }, allDay: '전 시간',
-    range: function (a, b) { return a + '~' + b + '시'; },
     pick: '시간을 골라 주세요', apply: function (n) { return n > 1 ? n + '개 한 번에 신청하기' : '신청하기'; }, update: '내 정보 고치기',
     askCancel: '이 모임 신청을 취소할까요?',
     askLate: function (h, w) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요. 늦은 취소비 ' + w + '은 코트에 직접 내 주세요. 취소할까요?'; },
@@ -49,8 +47,6 @@
     rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before, then a ' + w + ' fee. Waitlist: always free.'; },
     ruleFree: function (h) { return 'Free cancellation until ' + h + ' hours before the start.'; },
     won: function (n) { return n.toLocaleString('en-US') + ' won'; },
-    priceTitle: function (u) { return 'Fee per person (' + u + (u === '1' ? ' hour' : ' hours') + ')'; }, allDay: 'All day',
-    range: function (a, b) { return a + '-' + b; },
     pick: 'Pick a time slot', apply: function (n) { return n > 1 ? 'Sign up for ' + n : 'Sign up'; }, update: 'Update my details',
     askCancel: 'Cancel this sign-up?',
     askLate: function (h, w) { return 'It is less than ' + h + ' hours before the start, so this counts as a late cancellation. Please pay the ' + w + ' late fee to the court directly. Cancel?'; },
@@ -316,22 +312,11 @@
     var t = new Date(D.today + 'T00:00:00'), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
     return Math.min(2, Math.floor(Math.round((new Date(s.play_date + 'T00:00:00') - mon) / 86400000) / 7));
   }
-  // 1인 참가비 요금 구간: 금액을 넣은 구간만 표로 (없거나 예전 DB면 숨김). 한국어 06~12시 / 영어 6-12
-  function renderPrice(c) {
-    var el = $('op-price'); if (!el) return;
-    var L = (c.price_bands || []).filter(function (b) { return b && b.fee_won != null; });
-    var u = String(c.price_unit_hours == null || isNaN(Number(c.price_unit_hours)) ? 2 : Number(c.price_unit_hours));
-    var h = function (t) { return ko ? (/:00$/.test(t) ? t.slice(0, 2) : t) : (/:00$/.test(t) ? String(+t.slice(0, 2)) : +t.slice(0, 2) + t.slice(2)); };
-    el.hidden = !L.length;
-    el.innerHTML = L.length ? '<h2>' + esc(T.priceTitle(u)) + '</h2><dl>' + L.map(function (b) {
-      return '<div><dt>' + esc(b.name) + ' <small>' + esc(b.start === '00:00' && b.end === '24:00' ? T.allDay : T.range(h(b.start), h(b.end))) + '</small></dt><dd>' + esc(T.won(b.fee_won)) + '</dd></div>'; }).join('') + '</dl>' : '';
-  }
   function render() {
     var c = D.court;
     var nt = (c.notice || '').trim();
     $('op-notice').textContent = nt; $('op-notice').hidden = !nt;
-    $('op-paused').textContent = c.paused ? T.paused : ''; $('op-paused').hidden = !c.paused;   // 신청 중지는 모임 목록 위에
-    renderPrice(c);
+    var pz = $('op-paused'); if (pz) { pz.textContent = c.paused ? T.paused : ''; pz.hidden = !c.paused; }   // 신청 중지는 모임 목록 위에 (저장된 예전 화면에는 이 칸이 없음)
     $('op-rule').textContent = c.cancel_mode === 'day_before' ? T.ruleDay + (link() ? (acctHold() ? T.ruleDayBoth : T.ruleDayLink) : '') : c.late_fee_won > 0 ? T.rule(c.cancel_hours, T.won(c.late_fee_won)) : T.ruleFree(c.cancel_hours);
     if ($('op-paynote')) { $('op-paynote').textContent = T.payNote; $('op-paynote').hidden = !link(); }
     clearTimeout(holdTimer);   // 결제 대기 시간이 끝나면 다시 불러옴

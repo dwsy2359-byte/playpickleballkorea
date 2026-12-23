@@ -70,7 +70,7 @@
   function PW() { return ME && ME.court && ME.court.pay_mode === 'account_hold' ? '입금' : '결제'; }
   var SS = { open: '열림', closed: '닫힘(신청 막음)', cancelled: '취소(코트 사정)' };
 
-  // ----- 1인 참가비 요금 구간 (2026-12-21). 배열 순서가 우선순위(겹치면 위 구간), 금액 없는 구간은 신청 화면에 안 보임 -----
+  // ----- 1인 참가비 요금 구간 (2026-12-21). 배열 순서가 우선순위(겹치면 위 구간), 신청 화면에는 안 보임(모임 추가 때 금액 미리 채우기용) -----
   // 모임 추가와 반복 일정 추가 때 참가비 칸을 미리 채우는 데만 쓴다. 공휴일은 저장하지 않고 모임 추가 화면의 체크로만 고른다
   var DT = { wd: '평일', we: '주말', hol: '공휴일' }, DK = ['wd', 'we', 'hol'], TS = [];
   for (var q = 0; q <= 48; q++) TS.push((q < 20 ? '0' : '') + Math.floor(q / 2) + ':' + (q % 2 ? '30' : '00'));
@@ -198,7 +198,7 @@
     var b = body();
     var c = ME.court;
     b.innerHTML = '<details class="opa-dt"' + (c.paused ? ' open' : '') + '><summary>공지와 신청 잠시 막기' + (c.paused ? ' <span class="tg warn">신청 막힘</span>' : '') + (c.notice ? '' : ' <small>(공지 없음)</small>') + '</summary>' +
-      '<form class="opa-f col" id="f-note"><label>공지 한 줄 (신청 화면 위, 200자까지) <input name="notice" maxlength="200" value="' + esc(c.notice) + '"></label>' +
+      '<form class="opa-f col" id="f-note"><label>공지 한 줄 (신청 화면 모임 목록 아래, 200자까지) <input name="notice" maxlength="200" value="' + esc(c.notice) + '"></label>' +
       '<label class="ck"><input type="checkbox" name="paused"' + (c.paused ? ' checked' : '') + '> 신청 잠시 막기 (모든 모임에 새 신청을 받지 않음. 이미 한 신청과 취소는 그대로)</label>' +
       '<button class="btn sm">저장</button></form></details>' + contactBox() +
       '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
@@ -356,7 +356,7 @@
     var opt = function (list, v) { return list.map(function (t) { return '<option' + (t === v ? ' selected' : '') + '>' + t + '</option>'; }).join(''); };
     var feeIn = function (b, j) { return '<input type="number" data-pf="' + j + '" min="0" max="1000000" step="1000" placeholder="입력 전" value="' + (b.fee_won == null ? '' : b.fee_won) + '">'; };
     el.innerHTML = '<h3>1인 참가비 (' + unitTxt(PB.unit) + '시간)</h3>' +
-      '<p class="small">금액을 넣은 구간만 신청 화면에 보여요. 모임을 추가할 때 날짜와 시작 시간에 맞는 금액을 참가비 칸에 미리 채워요(고칠 수 있어요). 이미 만든 모임의 참가비는 바뀌지 않아요.</p>' +
+      '<p class="small">이 표는 신청 화면에 보이지 않아요. 모임을 추가할 때 날짜와 시작 시간에 맞는 금액을 참가비 칸에 미리 채워요(고칠 수 있어요). 이미 만든 모임의 참가비는 바뀌지 않아요.</p>' +
       '<form class="opa-f opa-pf" id="f-price">' +
       (L.length ? L.map(function (b, j) { return '<label>' + esc((b.name || (j + 1) + '번 구간') + ' ' + bandRange(b)) + ' ' + feeIn(b, j) + '</label>'; }).join('') : '<p class="small">요금 구간이 없어요. 아래 "요금 구간 편집"에서 넣어 주세요.</p>') +
       (w.length ? '<p class="warn">' + w.map(esc).join('<br>') + '</p>' : '') +

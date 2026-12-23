@@ -66,7 +66,7 @@ if(cal){
   if(dlg&&dlg.showModal){
     cal.addEventListener('click',function(e){
       var a=e.target.closest('.cal-ev'),li=a&&document.getElementById(a.dataset.ev);if(!li)return;
-      e.preventDefault();dlg.lastChild.innerHTML=li.innerHTML;dlg.showModal();
+      e.preventDefault();dlg.lastChild.innerHTML=li.innerHTML;dlg.showModal();plView(plId(li.querySelector('[data-pl]')));
     });
     dlg.querySelector('.cal-x').onclick=function(){dlg.close()};
     dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
@@ -87,8 +87,13 @@ function countOut(e){
   for(var i=0;!ch&&i<CH.length;i++)if(CH[i][0].test(a.hostname))ch=CH[i][1];
   ch=ch||'홈페이지/예약 사이트';var nm=p.slice(1).join('|');
   try{window.gtag('event','connect_'+p[0],{content_id:nm.slice(0,100),content_type:ch})}catch(x){}
-  countOwn((nm.match(/\[([\w-]+)\]$/)||[])[1],ch);
+  var id=(nm.match(/\[([\w-]+)\]$/)||[])[1];countOwn(id,ch);plView(id);
 }
+/* page views by place, for the report in clicks.html: stored through the same op_click as place id "view_<id>". Once per tab and place:
+   court, club, sign-up and tournament pages here, map cards in template.html, tournament details opened from the calendar. A button tap also counts as a view */
+function plView(id){if(id&&!navigator.webdriver&&!/bot|crawl|spider|slurp|headless|lighthouse/i.test(navigator.userAgent))countOwn('view_'+id,'기타')}
+window.plView=plView;
+function plId(el){return el&&(el.dataset.pl.match(/\[([\w-]+)\]$/)||[])[1]}
 /* own counter: day, place and button only. The same button counts once per tab, and never on a device the owner switched off in clicks.html */
 var CK_URL='https://zxjzglhxurfmwbzrlybt.supabase.co',CK_KEY='sb_publishable_yE2CAaUwcBmYkoVw_m2GtA_S9K6D-AI';
 function countOwn(id,ch){
@@ -98,6 +103,8 @@ function countOwn(id,ch){
   var h={'Content-Type':'application/json',apikey:CK_KEY};if(/^eyJ/.test(CK_KEY))h.Authorization='Bearer '+CK_KEY;
   try{fetch(CK_URL+'/rest/v1/rpc/op_click',{method:'POST',keepalive:true,headers:h,body:JSON.stringify({p_pid:id,p_ch:ch})}).catch(function(){})}catch(x){}
 }
+var pvId=plId(document.querySelector('article[data-pl]')||(/\/events\/[^/]+$/.test(location.pathname)?document.querySelector('.evc-go[data-pl]'):null));
+if(pvId){var pvGo=function(){if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',pvGo);plView(pvId)}};document.addEventListener('visibilitychange',pvGo);pvGo()}
 document.addEventListener('click',countOut,true);document.addEventListener('auxclick',countOut,true);
 
 /* long copies carry the page address, so the source travels with the text */

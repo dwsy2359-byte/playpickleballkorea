@@ -1567,7 +1567,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 /* first screen (2026-12-23): the next sessions that still take sign-ups go into the court's service boxes, live lines under two of the links */
 {const box=$('#crt'),t0=kToday(),t1=addDays(t0,1);let courts=[];try{courts=JSON.parse(box.dataset.courts)}catch(e){}
   const by=Object.fromEntries(courts.map(c=>[c.id,c]));
-  const md=ds=>+ds.slice(5,7)+'/'+ +ds.slice(8),day=ds=>ds===t0?T.tdDay[0]:ds===t1?T.tdDay[1]:md(ds)+' '+T.dayNames[wdIdx(ds)];
+  const md=ds=>+ds.slice(5,7)+'/'+ +ds.slice(8),day=ds=>KO?md(ds)+'('+T.dayNames[wdIdx(ds)]+')':ds===t0?T.tdDay[0]:ds===t1?T.tdDay[1]:md(ds)+' '+T.dayNames[wdIdx(ds)]; /* Korean always shows the date, 12/24(목), never 오늘 or 내일 (owner 2026-12-23) */
   const lv=v=>KO?v:String(v).replace(/초중급|중상급|올레벨|초급|중급|상급|전체|드릴/g,m=>T.lv[m]);
   const sbox=(s,ph)=>{const c=by[s.court_id]||{},full=s.confirmed>=s.capacity;
     return `<a class="sbox ses${ph?'':' wide'}" href="${esc(c.url)}"><i>${esc(day(s.play_date))}</i><b>${esc(s.start_time.slice(0,5))}<u>~${esc(s.end_time.slice(0,5))}</u></b><span>${esc(c.name)}</span><small>${esc([lv(s.level),s.fee_won!=null&&fmt(T.won,{n:s.fee_won.toLocaleString('en-US')})].filter(Boolean).join(', '))}</small><em${s.confirmed?'':' class="z"'}>${esc(full?T.tdWait:s.confirmed?fmt(T.tdJ,{c:s.confirmed,n:s.capacity}):T.tdOpen)}</em><s style="width:${Math.min(100,s.confirmed/s.capacity*100)}%"></s></a>`};

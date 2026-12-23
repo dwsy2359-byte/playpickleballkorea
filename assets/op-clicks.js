@@ -51,7 +51,7 @@
 
   // ---------- 한 곳 리포트: 그림 한 장으로 그린다 (다른 곳의 숫자와 전용 링크가 섞여 나가지 않게) ----------
   function picture(o) {
-    var W = 1080, P = 72, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, INK = '#14213d', MUTED = '#4f5a6e', BLUE = '#24478f', LINE = '#d9ddd0';
+    var W = 1080, P = 72, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, INK = '#14213d', MUTED = '#50586a', NAVY = '#1b2f5e', BALL = '#e4f03c', LINE = '#dfe0cf';
     function t(s, px, py, size, color, bold, align) { x.font = (bold ? '700 ' : '400 ') + size + 'px ' + F; x.fillStyle = color; x.textAlign = align || 'left'; x.fillText(s, px, py); }
     function wrap(s, size, bold, w) {   // 낱말 단위로 줄을 바꾸고, 한 낱말이 너무 길 때만 글자에서 끊는다
       x.font = (bold ? '700 ' : '400 ') + size + 'px ' + F; var out = [], cur = '';
@@ -62,9 +62,9 @@
       return out.concat(cur || []); }
     function box(bx, by, w, h, rad, fill, stroke) { x.beginPath(); x.roundRect(bx, by, w, h, rad); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } }
     function paint(H) {
-      x.fillStyle = '#f7f8f2'; x.fillRect(0, 0, W, H); x.fillStyle = BLUE; x.fillRect(0, 0, W, 128);
-      x.beginPath(); x.arc(P + 17, 64, 17, 0, 7); x.fillStyle = '#e4f03c'; x.fill();
-      t('pickle_lab', P + 50, 78, 40, '#fff', true); t('홍보 효과 리포트', W - P, 77, 36, '#fff', true, 'right');
+      x.fillStyle = '#fcfcf5'; x.fillRect(0, 0, W, H); x.fillStyle = BALL; x.fillRect(0, 0, W, 128);
+      x.beginPath(); x.arc(P + 17, 64, 17, 0, 7); x.fillStyle = INK; x.fill();
+      t('pickle_lab', P + 50, 78, 40, INK, true); t('홍보 효과 리포트', W - P, 77, 36, INK, true, 'right');
       var yy = 220; wrap(o.name, 58, true, W - 2 * P).forEach(function (s) { t(s, P, yy, 58, INK, true); yy += 76; });
       t(period(), P, yy - 6, 34, MUTED); yy += 38;
       var tw = (W - 2 * P - 24) / 2;
@@ -80,7 +80,7 @@
       if (o.ch.length > 1 || (o.ch.length && o.g !== 'event')) {
         t('어떤 버튼을 눌렀나요?', P, yy, 38, INK, true); yy += 28;
         var bx = P + 390, max = o.ch[0][1], full = W - P - bx - 130;
-        o.ch.forEach(function (c) { t(c[0], P, yy + 42, 32, INK); var w = Math.max(10, full * c[1] / max); box(bx, yy + 17, w, 32, [0, 8, 8, 0], BLUE); t(c[1].toLocaleString('ko-KR') + '번', bx + w + 16, yy + 43, 32, INK, true); yy += 62; });
+        o.ch.forEach(function (c) { t(c[0], P, yy + 42, 32, INK); var w = Math.max(10, full * c[1] / max); box(bx, yy + 17, w, 32, [0, 8, 8, 0], NAVY); t(c[1].toLocaleString('ko-KR') + '번', bx + w + 16, yy + 43, 32, INK, true); yy += 62; });
         yy += 64; }
       var N = []; if (o.map) N.push('길찾기(지도) 버튼은 따로 ' + o.map.toLocaleString('ko-KR') + '번 눌렸어요.');
       N.push(o.g === 'event' ? '버튼을 누른 횟수예요. 실제로 신청한 사람 수는 아니에요.' : '버튼을 누른 횟수예요. 실제로 문의하거나 예약한 사람 수는 아니에요.');
@@ -88,7 +88,7 @@
       if (o.su !== null) N.push('신청 인원은 pickle_lab 모집판의 확정과 결제 대기를 더한 수예요. 운영자가 직접 넣은 인원도 들어 있고, 한 사람이 여러 번 신청하면 신청마다 셌어요.');
       else if (o.live) N.push('pickle_lab에서 바로 받은 오픈플레이 신청은 이 숫자에 들어 있지 않아요.');
       N.forEach(function (s) { wrap(s, 29, false, W - 2 * P - 30).forEach(function (l, i) { if (!i) { x.beginPath(); x.arc(P + 7, yy - 10, 5, 0, 7); x.fillStyle = MUTED; x.fill(); } t(l, P + 30, yy, 29, MUTED); yy += 44; }); yy += 6; });
-      yy += 14; x.fillStyle = LINE; x.fillRect(P, yy, W - 2 * P, 2); t('전국 피클볼 지도 pickle_lab', P, yy + 60, 30, INK, true); t('playpickleballkorea.com', W - P, yy + 60, 30, BLUE, true, 'right');
+      yy += 14; x.fillStyle = LINE; x.fillRect(P, yy, W - 2 * P, 2); t('전국 피클볼 지도 pickle_lab', P, yy + 60, 30, INK, true); t('playpickleballkorea.com', W - P, yy + 60, 30, NAVY, true, 'right');
       return yy + 108; }
     cv.width = W; cv.height = 10; var H = paint(10); cv.height = H; paint(H); return cv; }
   function report() {

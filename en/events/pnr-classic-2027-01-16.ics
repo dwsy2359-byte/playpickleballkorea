@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:pnr-classic-2027-01-16@playpickleballkorea.com
+DTSTAMP:20261222T000000Z
+DTSTART;TZID=Asia/Seoul:20270116T090000
+DTEND;TZID=Asia/Seoul:20270116T160000
+SUMMARY:PnR CUP CLASSIC Songdo (men's and mixed doubles C6)
+DESCRIPTION:Organizer: 픽앤런 (PicknRun)\nEntry fee: ₩110\,000 per te
+ am (early bird ₩96\,000 ended Dec 9)\nRegistration: December 2 15:00 ~ 
+ January 15\, 2027 18:00 (PicknRun (closes early when full))\nTeam DUPR to
+ tal under 6.000\, each player under 3.500. Sanctioned by PKF\nSource: PnR
+  TOUR 공식 사이트 https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2\nChe
+ ck with the organizer before you go.
+LOCATION:1F\, 11 Harmony-ro 178beon-gil\, Yeonsu-gu\, Incheon
+URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
+END:VEVENT
+END:VCALENDAR

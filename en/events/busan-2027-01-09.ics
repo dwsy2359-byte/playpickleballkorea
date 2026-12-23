@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:busan-2027-01-09@playpickleballkorea.com
+DTSTAMP:20261222T000000Z
+DTSTART;TZID=Asia/Seoul:20270109T083000
+DTEND;TZID=Asia/Seoul:20270109T180000
+SUMMARY:2027 Busan Pickleball Association President's Cup (national)
+DESCRIPTION:Organizer: 부산광역시피클볼협회\nEntry fee: ₩60\,0
+ 00 per team\nRegistration: November 28 09:00 ~ December 11 18:00 (Associa
+ tion sign-up page (first paid\, first served))\nPlayers from outside Busa
+ n can enter divisions 1 to 3 only (4 and 5 are for Busan association memb
+ ers)\nSource: 부산광역시피클볼협회 대회 신청 페이지 http
+ s://busan-pickleball.netlify.app/\nCheck with the organizer before you go
+ .
+LOCATION:Spo1 Park indoor gym (스포원파크)\, 324 Cheyukgongwon-ro 339
+ beon-gil\, Geumjeong-gu\, Busan
+URL:https://busan-pickleball.netlify.app/
+END:VEVENT
+END:VCALENDAR

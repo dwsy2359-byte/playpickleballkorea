@@ -1,0 +1,36 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:pnr-winter-open-2027@playpickleballkorea.com
+DTSTAMP:20261222T000000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270125
+SUMMARY:PnR TOUR 2027 Winter Open
+DESCRIPTION:Organizer: 픽앤런 (PicknRun)\nEntry fee: Doubles ₩140\,00
+ 0 per team\, OPEN doubles ₩160\,000 per team\, singles ₩90\,000\, OPE
+ N singles ₩100\,000\, TRIO ₩270\,000 per team\, junior ₩120\,000 pe
+ r team (standard rate\, paid per division\, early bird ended Dec 10)\nReg
+ istration: December 28 10:00 ~ January 15\, 2027 23:30 (PicknRun (round 1
+  closed\, round 2 opens 10 am Dec 28))\nFirst matches 8 am each day\, 15 
+ indoor courts\, 44 divisions\, up to 1\,160 players. Sanctioned by PKF. R
+ ound 2 entries: no refunds\, player changes only (until Jan 19)\nSource: 
+ PnR TOUR 공식 사이트 https://picknrun.co.kr/ko/events/hRxHqM03CRm8\n
+ Check with the organizer before you go.
+LOCATION:Four Season Arena (포시즌 아레나)\, 440 Gwangdeok 4-ro\, Sa
+ ngnok-gu\, Ansan\, Gyeonggi
+URL:https://picknrun.co.kr/ko/events/hRxHqM03CRm8
+END:VEVENT
+END:VCALENDAR

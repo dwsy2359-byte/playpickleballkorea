@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:winter-2026-12-26@playpickleballkorea.com
+DTSTAMP:20261222T000000Z
+DTSTART;TZID=Asia/Seoul:20261226T080000
+DTEND;TZID=Asia/Seoul:20261226T200000
+SUMMARY:제2회 WIN.TER PICKLEBALL ROAD TO DANANG
+DESCRIPTION:주최: WIN.TER\n참가비: 종목별 팀당 80\,000원 (1인 
+ 40\,000원)\n접수: 11월 30일 12:00 ~ 12월 16일 23:59 (카메라파
+ 이 스튜디오 (1차 11월 2일~26일\, 2차 11월 30일~12월 16일\, 
+ 정원이 차면 조기 마감))\n참가 자격: 40세 이상만 (1986년
+ 생까지)\n출처: 카메라파이 스튜디오 대회 페이지 https:/
+ /studio.camerafi.com/ko/event/6143\n최신 정보는 주최 측 안내를
+  확인하세요.
+LOCATION:피클러 (경기 화성시 안녕남로82번길 14)
+URL:https://studio.camerafi.com/ko/event/6143
+END:VEVENT
+END:VCALENDAR

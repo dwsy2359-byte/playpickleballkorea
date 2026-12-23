@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:busan-2027-01-09@playpickleballkorea.com
+DTSTAMP:20261222T000000Z
+DTSTART;TZID=Asia/Seoul:20270109T083000
+DTEND;TZID=Asia/Seoul:20270109T180000
+SUMMARY:2027년 부산광역시피클볼협회장기 전국 피클볼대
+ 회
+DESCRIPTION:주최: 부산광역시피클볼협회\n참가비: 팀별 6만
+ 원\n접수: 11월 28일 09:00 ~ 12월 11일 18:00 (협회 신청 페이
+ 지 (입금 순 선착순))\n다른 시도 참가자는 1~3부만 출전 
+ 가능 (4~5부는 부산광역시피클볼협회 등록 회원만)\n출
+ 처: 부산광역시피클볼협회 대회 신청 페이지 https://busan
+ -pickleball.netlify.app/\n최신 정보는 주최 측 안내를 확인하
+ 세요.
+LOCATION:스포원파크 실내체육관 (부산 금정구 체육공원로
+  339번길 324)
+URL:https://busan-pickleball.netlify.app/
+END:VEVENT
+END:VCALENDAR

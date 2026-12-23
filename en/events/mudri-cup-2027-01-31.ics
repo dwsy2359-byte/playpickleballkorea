@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:mudri-cup-2027-01-31@playpickleballkorea.com
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:4th Mudri Cup Pickleball Tournament 2027 (머드리컵)
+DESCRIPTION:Organizer: 이형택테니스재단\, 티이프리미엄\nEntr
+ y fee: Doubles ₩100\,000 per team\, singles ₩70\,000\nRegistration: D
+ ecember 11 ~ January 29\, 2027 (TennisTown app (테니스타운))\nSeven 
+ divisions\, ages 16+: men's singles 3.0+\, men's doubles combined DUPR 6.
+ 0\, 6.5 and 7.0\, all-gender doubles 7.0\, mixed doubles 6.0\, women's do
+ ubles 6.0. 10 indoor hard courts\, JOOLA HC-40 ball\, results go to DUPR.
+  Foreign players welcome\, bring a physical ID card. Start time not confi
+ rmed\nSource: 주최 측 인스타그램 te.premium 모집 포스터 http
+ s://www.instagram.com/te.premium/\nCheck with the organizer before you go
+ .
+LOCATION:Konkuk University Sports Science Town indoor tennis courts (건
+ 국대학교 스포츠과학타운)\, 60 Daepyeong-ro\, Daewol-myeon\, Ic
+ heon\, Gyeonggi
+URL:https://www.instagram.com/te.premium/
+END:VEVENT
+END:VCALENDAR

@@ -5,12 +5,30 @@ var KEY='pl_fav';
 function get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
 function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 
+/* court, club and area lists: a star on each card, same saved list as the map (put in here so the static pages stay small) */
+document.querySelectorAll('.jump~section li[data-f]').forEach(function(l){
+  var a=l.querySelector('a'),b=document.createElement('button');b.type='button';b.className='lstar';
+  b.dataset.fav=a.getAttribute('href').replace(/^.*\/|\.html$/g,'');b.dataset.on='★';b.dataset.off='☆';
+  b.setAttribute('aria-label',a.querySelector('b').textContent+(ko?' 저장':', save'));l.appendChild(b);
+});
+
 /* favorite buttons on court pages: <button data-fav="id" data-on="..." data-off="..."> */
 document.querySelectorAll('[data-fav]').forEach(function(b){
   var id=b.dataset.fav;
   function show(){var on=get().indexOf(id)>=0;b.setAttribute('aria-pressed',on);b.textContent=on?b.dataset.on:b.dataset.off}
   b.hidden=false;show();
-  b.addEventListener('click',function(){var a=get(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);put(a);show()});
+  b.addEventListener('click',function(){var a=get(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);put(a);show();document.dispatchEvent(new Event('plfav'))});
+});
+
+/* share button: the share sheet on phones, else copy the page address */
+document.querySelectorAll('[data-share]').forEach(function(b){
+  var url=location.href.split('#')[0],t=b.textContent,sheet=navigator.share&&matchMedia('(pointer:coarse)').matches;
+  if(!sheet&&!navigator.clipboard)return;
+  b.hidden=false;
+  var cp=function(){if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){b.textContent=b.dataset.share;setTimeout(function(){b.textContent=t},1600)},function(){})};
+  b.addEventListener('click',function(){
+    if(sheet)navigator.share({title:document.querySelector('h1').textContent,url:url}).catch(function(e){if(!e||e.name!=='AbortError')cp()});else cp();
+  });
 });
 
 /* court pages: mark today (Korea time) in the opening days row, and copy the address */
@@ -78,9 +96,29 @@ if(lf){
       x.s.hidden=!k;if(x.j)x.j.hidden=!k;n+=k});
     ln.textContent=q||on.length?(n?lf.dataset.n.replace('{n}',n):lf.dataset.none):'';
   };
+  /* "saved" filter: there once a place on this page is saved */
+  var fb=document.createElement('button');fb.type='button';fb.dataset.f='fav';fb.textContent=ko?'★ 저장':'★ Saved';fb.setAttribute('aria-pressed','false');lf.insertBefore(fb,ln);lb.push(fb);
+  var favs=function(){var a=get(),n=0;ls.forEach(function(x){x.li.forEach(function(i){var on=a.indexOf(i.l.querySelector('.lstar').dataset.fav)>=0;if(on)n++;
+      i.f=i.f.filter(function(f){return f!=='fav'}).concat(on?['fav']:[])})});
+    if(!n)fb.setAttribute('aria-pressed','false');fb.hidden=!n};
+  favs();document.addEventListener('plfav',function(){favs();lrun()});
   lf.hidden=false;lq.addEventListener('input',lrun);
   lb.forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');lrun()})});
   if(lq.value)lrun(); /* text the browser kept after Back */
+}
+
+/* lists: the area on screen is marked in the row of area links, which scrolls along with it */
+var jp=document.querySelector('.jump');
+if(jp){
+  var js=[].slice.call(document.querySelectorAll('.jump~section')),jc=null,jt=0;
+  var jrun=function(){jt=0;var c=null;
+    js.forEach(function(s){if(!s.hidden&&s.getBoundingClientRect().top<140)c=s});
+    var a=c&&jp.querySelector('a[href="#'+c.id+'"]');if(a===jc)return;
+    if(jc)jc.removeAttribute('aria-current');jc=a;if(!a)return;
+    a.setAttribute('aria-current','true');
+    if(jp.scrollWidth>jp.clientWidth)jp.scrollLeft=a.offsetLeft-(jp.clientWidth-a.offsetWidth)/2;
+  };
+  addEventListener('scroll',function(){if(!jt)jt=requestAnimationFrame(jrun)},{passive:true});
 }
 
 /* schedule page: the next three tournaments that have not ended */
@@ -109,8 +147,8 @@ if(cal){
   if(dlg&&dlg.showModal){
     cal.addEventListener('click',function(e){
       var a=e.target.closest('.cal-ev');if(!a)return;
-      /* phones: the whole day is one button, so it opens every tournament of that day */
-      var ls=(matchMedia('(max-width:560px)').matches?[].slice.call(a.parentNode.querySelectorAll('.cal-ev')):[a]).map(function(x){return document.getElementById(x.dataset.ev)}).filter(Boolean);if(!ls.length)return;
+      /* phones and wide PC screens (small months): the whole day is one button, so it opens every tournament of that day */
+      var ls=(matchMedia('(max-width:560px),(min-width:1001px)').matches?[].slice.call(a.parentNode.querySelectorAll('.cal-ev')):[a]).map(function(x){return document.getElementById(x.dataset.ev)}).filter(Boolean);if(!ls.length)return;
       e.preventDefault();dlg.lastChild.innerHTML=ls.map(function(l){return l.innerHTML}).join('<hr>');dlg.showModal();dlg.scrollTop=0;ls.forEach(function(l){plView(plId(l.querySelector('[data-pl]')))});
     });
     dlg.querySelector('.cal-x').onclick=function(){dlg.close()};

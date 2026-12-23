@@ -1,0 +1,39 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ppa-gapyeong-2027-amateur@playpickleballkorea.com
+DTSTAMP:20261222T000000Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270222
+SUMMARY:PPA Asia 125 Gapyeong Korea Herald Challenge Cup 2027 (amateur)
+DESCRIPTION:Organizer: 한국피클볼연맹 KPF\nEntry fee: Per player pe
+ r event: singles ₩80\,000\, 4.0+ doubles ₩80\,000\, doubles ₩60\,00
+ 0\, junior (U16) ₩40\,000 (early bird Dec 21 to 27: ₩72\,000\, ₩72\
+ ,000\, ₩54\,000\, ₩36\,000\; Gapyeong residents get ₩3\,000 more of
+ f during early bird)\nRegistration: December 21 10:00 ~ January 24\, 2027
+  23:00 (CameraFi Studio (early bird 10 am Dec 21 to 11 pm Dec 27\, waitli
+ st when full))\nDaily hours: 9 am to 8 pm on Feb 18 and 19\, 8 am to 8 pm
+  on Feb 20\, 8 am to 7 pm on Feb 21. DUPR ID required (NR players without
+  DUPR can enter). You cannot enter both pro and amateur. Doubles teams ar
+ e confirmed when both players register and pay. Opening ceremony 11 am Fe
+ b 20 at Han Seok-bong Gymnasium\, draws out 2 pm Feb 10\nSource: 카메
+ 라파이 스튜디오 대회 페이지 https://studio.camerafi.com/ko/ev
+ ent/6269\nCheck with the organizer before you go.
+LOCATION:Gapyeong Indoor Tennis Courts and Han Seok-bong Gymnasium\, 131 M
+ unhwa-ro\, Gapyeong-eup\, Gapyeong\, Gyeonggi
+URL:https://studio.camerafi.com/ko/event/6269
+END:VEVENT
+END:VCALENDAR

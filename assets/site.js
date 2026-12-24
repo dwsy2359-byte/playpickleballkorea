@@ -121,10 +121,13 @@ if(jp){
   addEventListener('scroll',function(){if(!jt)jt=requestAnimationFrame(jrun)},{passive:true});
 }
 
-/* schedule page: the next three tournaments that have not ended */
+/* schedule page: three tournaments that have not ended, the ones taking sign-ups from everyone first (same order as build.py nx_rank) */
 var nxt=document.querySelector('.nxt');
-if(nxt){var nk=0;nxt.querySelectorAll('li').forEach(function(l){l.hidden=l.dataset.e<today||++nk>3;
-  var d=l.querySelector('.dd'),n=d&&Math.round((Date.parse(d.dataset.s)-Date.parse(today))/864e5);if(d)d.insertAdjacentHTML('afterbegin','<em>'+(n>0?'D-'+n:n===0?'D-DAY':ko?'진행 중':'On now')+'</em>')});nxt.hidden=!nk}
+if(nxt){var nk=0,nq=0,nl=[].slice.call(nxt.querySelectorAll('li')),nr=function(l){var s=l.querySelector('.evst'),o=s&&s.classList.contains('open');
+  return o?(l.dataset.lim?1:0):s&&s.classList.contains('closed')?3:2};
+  nl.sort(function(a,b){return nr(a)-nr(b)||a.querySelector('time').dateTime.localeCompare(b.querySelector('time').dateTime)});
+  nl.forEach(function(l){l.parentNode.appendChild(l);l.hidden=l.dataset.e<today||++nk>3;if(!l.hidden&&nr(l))nq++;
+  var d=l.querySelector('.dd'),n=d&&Math.round((Date.parse(d.dataset.s)-Date.parse(today))/864e5);if(d)d.insertAdjacentHTML('afterbegin','<em>'+(n>0?'D-'+n:n===0?'D-DAY':ko?'진행 중':'On now')+'</em>')});var nh=nxt.querySelector('h2');nh.textContent=nq?nh.dataset.a:nh.dataset.o;nxt.hidden=!nk}
 
 /* schedule page: show all tournaments or only those taking sign-ups now */
 var evf=document.querySelector('.evf');
@@ -214,6 +217,9 @@ document.querySelectorAll('.ct[data-op-url]').forEach(function(b){
   .then(function(r){return r.ok?r.json():[]}).then(function(a){if(a&&a[0])ctApply(b,a[0])}).catch(function(){});
 });
 window.plCt=ctApply;
+// 모임 레벨을 영어로: 관리 화면에서 직접 적는 글자라 '올레벨2'처럼 뒤에 숫자가 붙을 수 있음. op.js LV_EN, build.py lv(첫 화면)와 같이 고칠 것
+var LV={'초급':'Beginner','초중급':'Adv. beginner','중급':'Intermediate','중상급':'Upper int.','상급':'Advanced','올레벨':'All levels','전체':'All levels','드릴':'Drills'};
+function lvEn(v){return String(v).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g,function(m,a,d){return LV[a]+(d?' ':'')})}
 // 오픈플레이 달력 (guide/solo.html, en/guide/visitors.html): 모집판 코트의 지난 7일과 오늘부터 15일치 칸, 주 단위, 화살표로 넘김
 document.querySelectorAll('[data-opcal]').forEach(function(box){
   var en=box.dataset.lang==='en',courts=[];try{courts=JSON.parse(box.dataset.opcal)}catch(e){}
@@ -222,11 +228,10 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
   var DAY=864e5,today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),t0=new Date(today+'T00:00:00Z'),last=new Date(t0.getTime()+14*DAY),from=new Date(t0.getTime()-7*DAY).toISOString().slice(0,10),
       mon0=new Date(t0.getTime()-((t0.getUTCDay()+6)%7)*DAY),nW=Math.floor((last-mon0)/DAY/7)+1,wk=0,sel=today,S={},bad=false,
       wd=en?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['월','화','수','목','금','토','일'],
-      LV={'초급':'Beginner','초중급':'Adv. beginner','중급':'Intermediate','중상급':'Upper int.','상급':'Advanced','올레벨':'All levels','전체':'All levels'},
       P=box.querySelector('.opcal-p'),N=box.querySelector('.opcal-n'),D=box.querySelector('.opcal-d'),L=box.querySelector('.opcal-l');
   var x=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
   var ds=function(d){return d.toISOString().slice(0,10)},end=ds(last),md=function(d){return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
-  var lv=function(v){return en?String(v).replace(/초중급|중상급|올레벨|초급|중급|상급|전체/g,function(m){return LV[m]}):v};
+  var lv=function(v){return en?lvEn(v):v};
   function week(){var m=new Date(mon0.getTime()+wk*7*DAY),a=[];for(var i=0;i<7;i++)a.push(new Date(m.getTime()+i*DAY));return a}
   // 오늘부터의 모임 있는 날 먼저, 지난주는 모임이 있던 가장 최근 날
   function pick(){var a=week().map(ds).filter(function(s){return s>=from&&s<=end}),f=a.filter(function(s){return s>=today}),has=function(s){return S[s]};
@@ -256,7 +261,7 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
   // 못 불러오면 '일정 없음'이 아니라 '불러오지 못했어요'와 다시 시도 버튼을 보여 줌
   function load(){fetch(box.dataset.opUrl+'/rest/v1/op_session_counts?court_id=in.('+courts.map(function(c){return encodeURIComponent(c.id)}).join(',')+')&play_date=gte.'+from+'&play_date=lte.'+end+'&status=neq.cancelled&order=play_date,start_time',{headers:h})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){bad=false;S={};a.forEach(function(s){(S[s.play_date]=S[s.play_date]||[]).push(s)})})
-  .catch(function(){bad=true}).then(function(){first();pick();draw()})}
+  .catch(function(){bad=true}).then(function(){first();pick();draw();L.classList.remove('ld')})}
   L.addEventListener('click',function(ev){var b=ev.target.closest('.opcal-re');if(b){b.disabled=true;load()}});
   load();
 });
@@ -274,7 +279,7 @@ document.querySelectorAll('[data-op-box]').forEach(function(b){
       pri.href=su.href;pri.textContent=en?'Sign up for open play':'오픈플레이 신청';['target','rel','data-ch'].forEach(function(n){pri.removeAttribute(n)})}
     var more=a.length-3;a=a.slice(0,3);if(!a.length)return;
     b.querySelector('ul').innerHTML=a.map(function(s){var d=new Date(s.play_date+'T00:00:00'),full=s.confirmed>=s.capacity;
-      return '<li><b>'+wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+s.start_time.slice(0,5)+'</b> '+String(s.level).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+
+      return '<li><b>'+wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+s.start_time.slice(0,5)+'</b> '+String(en?lvEn(s.level):s.level).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+
       (more>0&&su?'<li><a class="opbox-m" href="'+su.getAttribute('href')+'">'+(en?more+' more':'외 '+more+'개 더 보기')+'</a></li>':'');
     b.hidden=false}).catch(function(){});
 });

@@ -713,3 +713,8 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
  .cal-d:has(.cal-ev):hover{background:light-dark(#dcc9f0,#4a3568)}
 }
 @media(max-width:560px){.evb .btn{flex:1 1 calc(50% - 5px);justify-content:center}}
+
+/* 일정이 늦게 와도 화면이 밀리지 않게 자리를 비워 둠 (2026-12-24 소유자 요청). 신청 화면은 하단 정보가 늘 첫 화면 밖에 있게, 달력은 날짜 줄과 모임 몇 줄 높이만큼 */
+#op{min-height:100vh}
+.opcal-d:empty{min-height:78px}
+.opcal-l.ld{min-height:300px}

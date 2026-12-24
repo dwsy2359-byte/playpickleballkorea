@@ -75,8 +75,13 @@
   };
   var LV_DUPR = { '초급': '2.0~2.5', '초중급': '2.5~3.0', '중급': '3.0~3.5', '중상급': '3.5~4.0', '상급': '4.0~' };
   function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
-  var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels' };
-  function lv(x) { return ko ? x : (LV_EN[x] ? LV_EN[x] + ' (' + x + ')' : x); }
+  var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels', '드릴': 'Drills' };
+  // 관리 화면에서 직접 적는 글자라 '올레벨2', '초급&중급'처럼 섞여 있을 수 있음: 아는 말만 영어로 바꾸고 원래 글자를 괄호에 둠
+  function lv(x) {
+    if (ko) return x;
+    var t = String(x).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g, function (m, a, d) { return LV_EN[a] + (d ? ' ' : ''); });
+    return t === String(x) ? x : t + ' (' + x + ')';
+  }
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   // 휴대폰 번호: 숫자만 남겨 01X로 시작하는 10~11자리. 서버(op__phone)와 같은 기준. 기기에는 저장하지 않음

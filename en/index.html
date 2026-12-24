@@ -1675,7 +1675,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
     g.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
       doReset();st.guest=true;st.tm=pick[1];st.date=pick[0];render();go('#list')})}
   const ev=DATA.filter(d=>d.k==='event'&&!d.cl&&evSt(d)[0]==='open').sort((a,b)=>a.st.localeCompare(b.st))[0],tl=$('#htour');
-  if(ev&&tl)tl.querySelector('small').innerHTML=esc(md(ev.st)+' '+(ev.sn||ev.name))+'<span class="hx">'+esc(T.hE)+'</span>';
+  if(ev&&tl)tl.querySelector('small').innerHTML=esc(day(ev.st)+' '+(ev.sn||ev.name))+'<span class="hx">'+esc(T.hE)+'</span>';
   document.querySelectorAll('.hrows [data-ic]').forEach(i=>i.innerHTML=ICO[i.dataset.ic]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></svg>');
   document.querySelector('.harea').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;doReset();
     if(b.dataset.area){go('#list');toggleRegion(b.dataset.area)}else{go(mq.matches?'#map':'#list');locb.click()}});

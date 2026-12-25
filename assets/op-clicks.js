@@ -25,16 +25,18 @@
       .then(function (a) { return a.length < 1000 ? a : signups(from, to, (off || 0) + 1000).then(function (b) { return a.concat(b); }); }); }
   function load() {
     var r = range(), q = ++seq;
-    Promise.all([rpc('op_click_stats', { p_key: KEY, p_from: r[0], p_to: r[1] }), (all ? signups() : signups(r[0], r[1])).catch(function () { return null; })]).then(function (res) {
+    Promise.all([rpc('op_click_stats', { p_key: KEY, p_from: r[0], p_to: r[1] }), (all ? signups() : signups(r[0], r[1])).catch(function () { return null; }),
+      rpc('op_direct_stats', { p_key: KEY, p_from: all ? null : r[0], p_to: all ? null : r[1] }).catch(function () { return null; })]).then(function (res) {
       if (q !== seq) return;
-      var j = res[0], su = res[1];
+      var j = res[0], su = res[1], dr = res[2];   // dr: 사이트에서 직접 신청한 수 (못 읽으면 null, 그때는 전체 인원만 보여 준다)
       since = j.since; var by = {};
-      var at = function (id) { var p = C.places[id] || [/^c_/.test(id) ? 'club' : 'event', id]; return by[id] = by[id] || { id: id, g: p[0], name: p[1], live: p[2], su: su && p[2] ? 0 : null, wt: 0, v: 0, n: 0, map: 0, ch: [] }; };   // 목록에서 빠진 곳은 id로 보여 준다
+      var at = function (id) { var p = C.places[id] || [/^c_/.test(id) ? 'club' : 'event', id]; return by[id] = by[id] || { id: id, g: p[0], name: p[1], live: p[2], su: su && p[2] ? 0 : null, dr: dr && su && p[2] ? 0 : null, wt: 0, v: 0, n: 0, map: 0, ch: [] }; };   // 목록에서 빠진 곳은 id로 보여 준다
       j.rows.forEach(function (x) {
         if (/^view_/.test(x.pid)) { at(x.pid.slice(5)).v += x.n; return; }
         var o = at(x.pid);
         if (MAP.indexOf(x.ch) >= 0) o.map += x.n; else { o.n += x.n; o.ch.push([x.ch, x.n]); } });
-      (su || []).forEach(function (x) { if (!C.places[x.court_id]) return; var o = at(x.court_id); o.su = (o.su || 0) + x.confirmed; o.wt += x.waiting; });   // 예시 코트(optest)는 뺀다
+      (su || []).forEach(function (x) { if (!C.places[x.court_id]) return; var o = at(x.court_id); o.su = (o.su || 0) + x.confirmed; o.wt += x.waiting; });
+      if (su) (dr || []).forEach(function (x) { if (C.places[x.pid] && x.n) { var o = at(x.pid); if (o.su !== null) o.dr = x.n; } });   // 예시 코트(optest)는 뺀다
       if (rep) at(rep);
       D = Object.keys(by).map(function (k) { by[k].ch.sort(function (a, b) { return b[1] - a[1]; }); return by[k]; }).sort(function (a, b) { return b.n - a.n || (b.su || 0) - (a.su || 0) || b.map - a.map || b.v - a.v || a.name.localeCompare(b.name, 'ko'); });
       if (rep) report(); else draw();
@@ -47,7 +49,7 @@
   function when() { return all ? '지금까지와 앞으로 여는 일정 기준' : m + '월에 여는 일정 기준'; }
   function line(o) {
     return period() + ' 피클볼 지도 pickle_lab(playpickleballkorea.com)에서 "' + o.name + '" ' + (o.v ? '정보를 ' + o.v + '번 봤고, ' : '') + (o.g === 'event' ? '신청 페이지로 ' + o.n + '번 연결됐어요' : '문의/예약 버튼이 ' + o.n + '번 눌렸어요') +
-      (o.ch.length > 1 || (o.ch.length && o.g !== 'event') ? ' (' + o.ch.map(function (c) { return c[0] + ' ' + c[1] + '번'; }).join(', ') + ')' : '') + '.' + (o.map ? ' 지도 버튼은 따로 ' + o.map + '번이에요.' : '') + (o.su ? ' 오픈플레이 신청 인원은 ' + o.su + '명' + (o.wt ? ', 대기 ' + o.wt + '명' : '') + '이에요(' + when() + ').' : ''); }
+      (o.ch.length > 1 || (o.ch.length && o.g !== 'event') ? ' (' + o.ch.map(function (c) { return c[0] + ' ' + c[1] + '번'; }).join(', ') + ')' : '') + '.' + (o.map ? ' 지도 버튼은 따로 ' + o.map + '번이에요.' : '') + (o.su ? (o.dr !== null ? ' 오픈플레이는 사이트에서 직접 신청한 인원이 ' + o.dr + '명, 모집판 전체 인원은 ' : ' 오픈플레이 신청 인원은 ') + o.su + '명' + (o.wt ? ', 대기 ' + o.wt + '명' : '') + '이에요(' + when() + ').' : ''); }
 
   // ---------- 한 곳 리포트: 그림 한 장으로 그린다 (다른 곳의 숫자와 전용 링크가 섞여 나가지 않게) ----------
   function picture(o) {
@@ -74,8 +76,8 @@
         var v = k[1].toLocaleString('ko-KR'); t(v, bx + 32, yy + 166, 88, INK, true); var vw = x.measureText(v).width; t('번', bx + 42 + vw, yy + 166, 40, INK); });
       yy += 212;
       if (o.su !== null) {
-        yy += 24; box(P, yy, W - 2 * P, 212, 24, '#fff', LINE); t('오픈플레이 신청 인원', P + 32, yy + 62, 32, MUTED); t(when(), W - P - 32, yy + 62, 29, MUTED, false, 'right');
-        var sv = o.su.toLocaleString('ko-KR'); t(sv, P + 32, yy + 166, 88, INK, true); t('명' + (o.wt ? '   대기 ' + o.wt.toLocaleString('ko-KR') + '명' : ''), P + 42 + x.measureText(sv).width, yy + 166, 40, INK); yy += 212; }
+        yy += 24; box(P, yy, W - 2 * P, 212, 24, '#fff', LINE); t(o.dr !== null ? '오픈플레이 직접 신청 인원' : '오픈플레이 신청 인원', P + 32, yy + 62, 32, MUTED); t(when(), W - P - 32, yy + 62, 29, MUTED, false, 'right');
+        var sv = (o.dr !== null ? o.dr : o.su).toLocaleString('ko-KR'), sx = [o.dr !== null ? '모집판 전체 ' + o.su.toLocaleString('ko-KR') + '명' : '', o.wt ? '대기 ' + o.wt.toLocaleString('ko-KR') + '명' : ''].filter(Boolean).join(', '); t(sv, P + 32, yy + 166, 88, INK, true); t('명', P + 42 + x.measureText(sv).width, yy + 166, 40, INK); if (sx) t(sx, W - P - 32, yy + 164, 34, INK, false, 'right'); yy += 212; }
       yy += 78;
       if (o.ch.length > 1 || (o.ch.length && o.g !== 'event')) {
         t('어떤 버튼을 눌렀나요?', P, yy, 38, INK, true); yy += 28;
@@ -85,7 +87,8 @@
       var N = []; if (o.map) N.push('길찾기(지도) 버튼은 따로 ' + o.map.toLocaleString('ko-KR') + '번 눌렸어요.');
       N.push(o.g === 'event' ? '버튼을 누른 횟수예요. 실제로 신청한 사람 수는 아니에요.' : '버튼을 누른 횟수예요. 실제로 문의하거나 예약한 사람 수는 아니에요.');
       N.push('같은 창에서 여러 번 보거나 같은 버튼을 여러 번 눌러도 한 번으로 셌어요.');
-      if (o.su !== null) N.push('신청 인원은 pickle_lab 모집판의 확정과 결제 대기를 더한 수예요. 운영자가 직접 넣은 인원도 들어 있고, 한 사람이 여러 번 신청하면 신청마다 셌어요.');
+      if (o.dr !== null) N.push('직접 신청은 pickle_lab 사이트에서 본인이 신청한 인원이에요. 모집판 전체에는 운영자가 넣은 인원도 들어 있어요. 둘 다 확정과 결제 대기를 더했고, 한 사람이 여러 번 신청하면 신청마다 셌어요.');
+      else if (o.su !== null) N.push('신청 인원은 pickle_lab 모집판의 확정과 결제 대기를 더한 수예요. 운영자가 직접 넣은 인원도 들어 있고, 한 사람이 여러 번 신청하면 신청마다 셌어요.');
       else if (o.live) N.push('pickle_lab에서 바로 받은 오픈플레이 신청은 이 숫자에 들어 있지 않아요.');
       N.forEach(function (s) { wrap(s, 29, false, W - 2 * P - 30).forEach(function (l, i) { if (!i) { x.beginPath(); x.arc(P + 7, yy - 10, 5, 0, 7); x.fillStyle = MUTED; x.fill(); } t(l, P + 30, yy, 29, MUTED); yy += 44; }); yy += 6; });
       yy += 14; x.fillStyle = LINE; x.fillRect(P, yy, W - 2 * P, 2); t('전국 피클볼 지도 pickle_lab', P, yy + 60, 30, INK, true); t('playpickleballkorea.com', W - P, yy + 60, 30, NAVY, true, 'right');
@@ -112,7 +115,7 @@
   function steps() { M.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { m += +b.dataset.m; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } load(); }; }); }
   addEventListener('popstate', function (e) { rep = (e.state && e.state.rep) || null; if (!rep) all = false; load(); });   // 뒤로 가기는 목록으로
   function item(o) {
-    return '<li><div class="ck-t"><b>' + esc(o.name) + '</b><strong>' + o.n + '번</strong></div><p>' + (o.v ? '<span class="mp">본 횟수 ' + o.v + '</span>' : '') + o.ch.map(function (c) { return '<span>' + esc(c[0]) + ' <b>' + c[1] + '</b></span>'; }).join('') + (o.su ? '<span>오픈플레이 신청 <b>' + o.su + '명</b></span>' : '') + (o.map ? '<span class="mp">지도 ' + o.map + '</span>' : '') + '</p>' +
+    return '<li><div class="ck-t"><b>' + esc(o.name) + '</b><strong>' + o.n + '번</strong></div><p>' + (o.v ? '<span class="mp">본 횟수 ' + o.v + '</span>' : '') + o.ch.map(function (c) { return '<span>' + esc(c[0]) + ' <b>' + c[1] + '</b></span>'; }).join('') + (o.su ? (o.dr !== null ? '<span>직접 신청 <b>' + o.dr + '명</b></span><span class="mp">모집판 전체 ' + o.su + '명</span>' : '<span>오픈플레이 신청 <b>' + o.su + '명</b></span>') : '') + (o.map ? '<span class="mp">지도 ' + o.map + '</span>' : '') + '</p>' +
       '<button type="button" class="btn sm ghost" data-rep="' + esc(o.id) + '">리포트 보기</button></li>'; }
   function draw() {
     if (off0 === null) { try { if (localStorage.getItem('pl_noclick') === null) localStorage.setItem('pl_noclick', '1'); } catch (e) { /* 저장소를 못 쓰는 브라우저 */ } off0 = 1; }   // 이 화면을 연 기기는 내 기기: 처음 한 번 자동으로 켠다. 직접 끄면('0') 다시 켜지 않는다
@@ -123,7 +126,7 @@
       '<div class="ck-g">' + G.map(function (g) { return '<button type="button" data-g="' + g[0] + '" aria-pressed="' + (g[0] === tab) + '"><span>' + g[1] + '</span><b>' + sum(g[0]).toLocaleString('ko-KR') + '</b></button>'; }).join('') + '</div>' +
       (L.length ? '<ol class="ck-l">' + L.map(item).join('') + '</ol>' : '<p class="ck-e">이 달에는 아직 누른 기록이 없어요.</p>') +
       (L0.length ? '<details class="ck-d"><summary>보기만 하고 아직 누르지 않은 곳 ' + L0.length + '곳</summary><ol class="ck-l">' + L0.map(item).join('') + '</ol></details>' : '') +
-      '<ul class="small ck-n"><li>큰 숫자는 버튼을 누른 횟수예요. 실제로 신청한 사람 수는 아니에요.</li><li>본 횟수는 그곳 페이지를 열거나 지도에서 눌러 본 횟수예요.</li><li>같은 창에서 여러 번 보거나 누르면 한 번만 세요. 그래서 GA4 숫자와 조금 다를 수 있어요.</li><li>오픈플레이 신청 인원은 그 달에 여는 일정에 신청한 사람 수예요. 운영자가 직접 넣은 인원도 들어 있어요.</li><li>지도 버튼은 큰 숫자에 넣지 않고 따로 적었어요.</li>' + (since ? '<li>' + since.slice(0, 4) + '년 ' + md(since) + '부터 센 기록이에요.</li>' : '') + '</ul>' +
+      '<ul class="small ck-n"><li>큰 숫자는 버튼을 누른 횟수예요. 실제로 신청한 사람 수는 아니에요.</li><li>본 횟수는 그곳 페이지를 열거나 지도에서 눌러 본 횟수예요.</li><li>같은 창에서 여러 번 보거나 누르면 한 번만 세요. 그래서 GA4 숫자와 조금 다를 수 있어요.</li><li>직접 신청은 그 달에 여는 오픈플레이에 사이트에서 본인이 신청한 인원이에요. 모집판 전체에는 운영자가 넣은 인원도 들어 있어요.</li><li>지도 버튼은 큰 숫자에 넣지 않고 따로 적었어요.</li>' + (since ? '<li>' + since.slice(0, 4) + '년 ' + md(since) + '부터 센 기록이에요.</li>' : '') + '</ul>' +
       '<label class="ck-o"><input type="checkbox" id="ck-off"' + (off ? ' checked' : '') + '> 이 기기의 내 방문과 클릭은 세지 않기</label><p class="small" id="ck-s"></p>';
     steps();
     M.querySelectorAll('[data-rep]').forEach(function (b) { b.onclick = function () { rep = b.dataset.rep; history.pushState({ rep: rep }, ''); report(); scrollTo(0, 0); }; });

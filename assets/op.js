@@ -27,7 +27,7 @@
     payTitle: '참가비 입금 안내', confFor: '확정된 모임', lateFor: '늦은 취소한 모임', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
     copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, mineEmpty: '',
-    sh: '공유', shHead: function (n) { return n + ' 오픈플레이'; }, shAll: function (n) { return n + ' 오픈플레이 일정'; }, shN: function (n, c) { return n + '/' + c + '명 모임'; }, shZero: '첫 신청 받는 중', shWait: '대기 신청', shLink: '신청: ', shAt: function (t) { return '인원은 ' + t + ' 기준'; },
+    sh: '공유', shHead: function (n) { return n + ' 오픈플레이'; }, shAll: function (n) { return n + ' 오픈플레이 일정'; }, shN: function (n, c) { return n + '/' + c + '명 모임'; }, shWait: '대기 신청', shLink: '신청: ', shAt: function (t) { return '인원은 ' + t + ' 기준'; },
     shCopied: '복사했어요. 단톡방에 붙여 넣으세요.', shManual: '아래 글을 복사해 주세요',
     hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; }, holdUntilAcct: function (t) { return t + '까지 입금 후 "입금했어요"를 눌러 주세요.'; }, holdUntilBoth: function (t) { return t + '까지 아래 방법 중 하나로 결제하고 "결제했어요"를 눌러 주세요.'; },
     payGo: '결제하러 가기', payGoNaver: '네이버 예약에서 결제하기', orAcct: '또는 아래 계좌로 입금', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
@@ -61,7 +61,7 @@
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, mineEmpty: '',
-    sh: 'Share', shHead: function (n) { return n + ' open play'; }, shAll: function (n) { return n + ' open play schedule'; }, shN: function (n, c) { return n + '/' + c + ' signed up'; }, shZero: 'be the first', shWait: 'waitlist open', shLink: 'Sign up: ', shAt: function (t) { return 'Numbers as of ' + t; },
+    sh: 'Share', shHead: function (n) { return n + ' open play'; }, shAll: function (n) { return n + ' open play schedule'; }, shN: function (n, c) { return n + '/' + c + ' signed up'; }, shWait: 'waitlist open', shLink: 'Sign up: ', shAt: function (t) { return 'Numbers as of ' + t; },
     shCopied: 'Copied. Paste it into your chat.', shManual: 'Please copy this text',
     hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; }, holdUntilAcct: function (t) { return 'Transfer by ' + t + ', then tap "I transferred".'; }, holdUntilBoth: function (t) { return 'Pay by ' + t + ' in one of the ways below, then tap "I paid".'; },
     payGo: 'Go to payment', payGoNaver: 'Pay on Naver Booking', orAcct: 'Or transfer to this account', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
@@ -308,7 +308,7 @@
   function shDay(ds) { var d = new Date(ds + 'T00:00:00'), w = T.wd[(d.getDay() + 6) % 7], md = (d.getMonth() + 1) + '/' + d.getDate(); return ko ? md + '(' + w + ')' : w + ' ' + md; }
   function shInfo(s) {
     var st = state(s);
-    return [lv(s.level), s.fee_won != null ? T.won(s.fee_won) : '', st === 'full' ? T.full : st === 'wait' ? T.shWait : s.confirmed ? T.shN(s.confirmed, s.capacity) : T.shZero].filter(Boolean).join(', ');
+    return [lv(s.level), s.fee_won != null ? T.won(s.fee_won) : '', st === 'full' ? T.full : st === 'wait' ? T.shWait : T.shN(s.confirmed, s.capacity)].filter(Boolean).join(', ');
   }
   function shTime(s) { return s.start_time.slice(0, 5) + '~' + s.end_time.slice(0, 5); }
   function shUrl() { return location.origin + location.pathname; }

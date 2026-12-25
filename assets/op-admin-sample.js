@@ -212,7 +212,7 @@
     op_admin_signup_add: function (b) {
       var s = findS(b.p_session); if (s.status === 'cancelled') err('closed');
       var nick = String(b.p_nickname || '').trim(); if (nick.length < 1 || nick.length > 12 || /[<>]/.test(nick)) err('nickname');
-      if (!/^(M|F)$/.test(b.p_gender)) err('gender'); if (court.levels.indexOf(b.p_level) < 0) err('level');
+      if (!/^(M|F)$/.test(b.p_gender)) err('gender'); if (court.levels.indexOf(b.p_level) < 0 && b.p_level !== '레벨 미정') err('level');
       if (b.p_dupr != null && (isNaN(b.p_dupr) || b.p_dupr < 1 || b.p_dupr > 8)) err('dupr');
       var ph = String(b.p_phone || '').replace(/\D/g, ''); if (b.p_phone && !/^01[016789]\d{7,8}$/.test(ph)) err('phone');
       var act = s.signups.filter(live).length; if (act >= s.capacity + Math.floor((s.capacity + 1) / 2)) err('full');

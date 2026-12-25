@@ -75,7 +75,7 @@
   };
   var LV_DUPR = { '초급': '2.0~2.5', '초중급': '2.5~3.0', '중급': '3.0~3.5', '중상급': '3.5~4.0', '상급': '4.0~' };
   function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
-  var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels', '드릴': 'Drills' };
+  var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels', '드릴': 'Drills', '레벨 미정': 'Level not set' };
   // 관리 화면에서 직접 적는 글자라 '올레벨2', '초급&중급'처럼 섞여 있을 수 있음: 아는 말만 영어로 바꾸고 원래 글자를 괄호에 둠
   function lv(x) {
     if (ko) return x;

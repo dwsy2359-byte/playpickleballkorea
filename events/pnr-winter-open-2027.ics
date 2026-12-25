@@ -15,7 +15,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:pnr-winter-open-2027@playpickleballkorea.com
-DTSTAMP:20261222T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270125
 SUMMARY:PnR TOUR 2027 Winter Open
@@ -25,11 +25,11 @@ DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 일반 복식 팀당
  120\,000원 (일반 접수 기준\, 부수마다 따로 냄\, 얼리버
  드는 12월 10일 마감)\n접수: 12월 28일 10:00 ~ 2027년 1월 15
  일 23:30 (픽앤런 (1차 접수 마감\, 2차 접수 12월 28일 10시
- 부터))\n매일 08시 첫 경기\, 실내 15면\, 44개 부수 최대 1\
- ,160명. 대한피클볼연맹(PKF) 공인. 2차 접수는 환불 없이 
- 선수 변경만 가능 (1월 19일까지)\n출처: PnR TOUR 공식 사
- 이트 https://picknrun.co.kr/ko/events/hRxHqM03CRm8\n최신 정보는 
- 주최 측 안내를 확인하세요.
+ 부터))\n매일 08시 첫 경기\, 실내 18면\, 37개 부수. 대한
+ 피클볼연맹(PKF) 공인. 2차 접수는 환불 없이 선수 변경
+ 만 가능 (1월 19일까지)\n출처: PnR TOUR 공식 사이트 https://
+ picknrun.co.kr/ko/events/hRxHqM03CRm8\n최신 정보는 주최 측 안내
+ 를 확인하세요.
 LOCATION:안산 포시즌 아레나 (경기 안산시 상록구 광덕4로
   440)
 URL:https://picknrun.co.kr/ko/events/hRxHqM03CRm8

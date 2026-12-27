@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:paju-picklelist-womens-friendly-20270116@playpickleballkorea.com
+DTSTAMP:20261227T000000Z
+DTSTART;TZID=Asia/Seoul:20270116T160000
+DTEND;TZID=Asia/Seoul:20270116T210000
+SUMMARY:PICKLE LIST Paju Women's Friendly Match Event (women's doubles)
+DESCRIPTION:Organizer: PICKLE LIST (피클리스트)\nEntry fee: ₩35\,00
+ 0 per player\nRegistration: December 24 14:00 ~ January 4\, 2027 22:00 (C
+ ameraFi Studio\, whose sign-up page shows 8 pm Jan 4 as the deadline)\nWh
+ o can enter: Women with a DUPR rating of 4.499 or lower only (no NR playe
+ rs)\nSign up on your own\; partners are drawn on site (no team entries). 
+ Three divisions of 16 players\, 48 in total: DUPR up to 2.999\, 3.0 to 3.
+ 599\, and 3.6 to 4.499. Results do not count toward DUPR\nSource: 카메
+ 라파이 스튜디오 대회 페이지 https://studio.camerafi.com/ko/ev
+ ent/6281\nCheck with the organizer before you go.
+LOCATION:74-110 Sorigae-gil\, Tanhyeon-myeon\, Paju\, Gyeonggi
+URL:https://studio.camerafi.com/ko/event/6281
+END:VEVENT
+END:VCALENDAR

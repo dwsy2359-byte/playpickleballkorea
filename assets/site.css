@@ -776,3 +776,14 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 .mt-b{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mt-b .btn.sm{min-height:44px}
 .mt-ol{list-style:none;padding:0;margin:8px 0}.mt-ol li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:48px;padding:4px 0;font-size:15.5px}.mt-ol span{flex:1;font-size:14px;line-height:1.5;color:var(--muted)}.mt-ol button{font:inherit;font-size:14.5px;border:0;background:none;color:light-dark(#b8430f,#ff9a68);min-height:44px;padding:0 6px;cursor:pointer;white-space:nowrap}
 .mt-add{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:6px;max-width:460px}
+/* 제보/제휴 페이지 (contact.html): 보낼 내용 양식과 연락 버튼 */
+.ct-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px 14px;margin:12px 0}
+.ct-form dl{margin:0 0 12px}.ct-form dl div{display:flex;gap:4px 14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ct-form dt{flex:none;width:9em;font-weight:700}.ct-form dd{margin:0;color:var(--muted);font-size:16px}
+.ct-form .btn.sm.ghost{border-width:1px;font:inherit;font-size:15px;font-weight:700;min-height:44px;cursor:pointer;color:var(--acc)!important;border-color:var(--acc)}
+.ct-send{margin:14px 0}.ct-send .btn{justify-content:center;min-height:50px}.ct-send .ghost{color:var(--acc)!important;border-color:var(--acc)}
+@media(max-width:600px){.ct-form dl div{flex-direction:column}.ct-form dt{width:auto}.ct-form button,.ct-send .btn{width:100%;justify-content:center}}
+.ct-form h3{margin:8px 0 2px;padding-bottom:8px;font-size:20px;border-bottom:2px solid var(--acc)}.ct-two dl div{padding:8px 0;gap:0}.ct-two dt{font-size:16px;line-height:1.55}.ct-two dd{font-size:15px;line-height:1.5}.ct-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ct-two .ct-form{margin:0;display:flex;flex-direction:column}.ct-two dl{flex:1}.ct-two dl div{flex-direction:column}.ct-two dt{width:auto}.ct-two .btn{justify-content:center}
+.ct-ads summary{min-height:32px;line-height:32px}.ct-ads .facts{margin:6px 0 8px}
+@media(max-width:600px){.ct-two{grid-template-columns:minmax(0,1fr)}}
+.ct-form dl .more{border-bottom:0}

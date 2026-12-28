@@ -52,13 +52,78 @@
           '<figcaption>' + cnt(m.n, m.cap) + '</figcaption></figure></div><div class="mt-go' + (gl > 0 ? '' : ' f') + '">' + (gl > 0 ? (en ? 'Guest spots left: ' + gl : '게스트 ' + gl + '자리 남음, 신청하기') : (en ? 'Join the waitlist' : '대기 신청하기')) + '</div></a>'; }).join('');
       $('mt-open').hidden = false;
     }).catch(function () {});
-    var d = '', r = $('mt-r'), li = [].slice.call(document.querySelectorAll('#mt-list li')), bs = [].slice.call(document.querySelectorAll('#mt-days button'));
-    function f() { var n = 0;
-      li.forEach(function (x) { var ok = (!d || x.dataset.d.indexOf(d) >= 0) && (!r.value || x.dataset.r === r.value); x.hidden = !ok; if (ok) n++; });
+    list();
+  }
+
+  // 검색: 띄어쓰기와 기호는 무시, 여러 낱말은 모두 맞아야 함. 초성(ㄱㄷㄱ)과 아직 다 안 친 글자(장여 -> 장연)도 찾는다
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JONG = ' ㄱㄲ ㄴ  ㄷㄹ       ㅁㅂ ㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+  function low(s) { return s.normalize('NFC').toLowerCase().replace(/[\s().,\/~'"&-]+/g, ''); }
+  function syl(c) { var n = c ? c.charCodeAt(0) - 44032 : -1; return n >= 0 && n < 11172 ? n : -1; }
+  function cho(c) { var n = syl(c); return n < 0 ? '' : CHO[Math.floor(n / 588)]; }
+  function same(h, c, last, next) {   // h: 목록 글자, c: 친 글자. last면 받침이나 모음을 덜 친 것도 맞게
+    if (h === c) return true;
+    if (CHO.indexOf(c) >= 0) return cho(h) === c;
+    var a = syl(h), b = syl(c); if (!last || a < 0 || b < 0) return false;
+    if (b % 28 === 0) return a - a % 28 === b;                                      // 여 -> 연
+    return a === b - b % 28 && JONG[b % 28] !== ' ' && cho(next) === JONG[b % 28];   // 달 -> 다리
+  }
+  function has(h, w, loose) {
+    if (h.indexOf(w) >= 0) return true;
+    for (var i = 0, j; i + w.length <= h.length; i++) {
+      for (j = 0; j < w.length && same(h[i + j], w[j], loose && j === w.length - 1, h[i + j + 1]); j++);
+      if (j === w.length) return true;
+    }
+    return false;
+  }
+  function list() {
+    var ul = $('mt-list'), q = $('mt-q'), r = $('mt-r'), t = $('mt-tm'), nb = $('mt-near'), d = '', me = null, msg = '',
+      bs = [].slice.call(document.querySelectorAll('#mt-days button')), today = new Date(Date.now() + 324e5).toISOString().slice(0, 10),
+      li = [].slice.call(ul.children).map(function (x) {
+        var p = x.dataset.ll.split(','), o = { el: x, o: +x.dataset.o, r: x.dataset.r, ll: [+p[0], +p[1]], ar: x.querySelector('.mt-ar'), sp: x.dataset.sp >= today ? x.dataset.id : '',
+          w: x.dataset.s.split(' ').map(low), tm: [].slice.call(x.querySelectorAll('em')) };
+        o.s = o.w.join(''); o.at = o.ar.textContent;
+        if (x.dataset.sp && !o.sp) { x.classList.remove('spc'); x.querySelector('.tagad').remove(); }   // 홍보 기간이 끝남
+        return o; }),
+      sp = li.filter(function (o) { return o.sp; }).sort(function (a, b) { return a.sp < b.sp ? -1 : 1; }), k = sp.length ? Date.parse(today) / 864e5 % sp.length : 0;
+    sp = sp.slice(k).concat(sp.slice(0, k));   // 둘 이상이면 날마다 맨 앞이 바뀐다 (지도 화면 spFirst와 같게)
+    function km(a, b) { var R = Math.PI / 180, x = Math.sin((b[0] - a[0]) * R / 2), y = Math.sin((b[1] - a[1]) * R / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a[0] * R) * Math.cos(b[0] * R) * y * y)); }
+    function order() {   // 가까운 순을 켜면 거리순 그대로 (홍보는 테두리와 표시만)
+      li.forEach(function (o) { if (me) o.km = km(me, o.ll); o.ar.textContent = o.at + (me ? ', ' + (en ? 'about ' : '약 ') + (o.km < 10 ? o.km.toFixed(1) : Math.round(o.km)) + ' km' : ''); });
+      li.sort(function (a, b) { return me ? a.km - b.km : (sp.indexOf(b) >= 0) - (sp.indexOf(a) >= 0) || (a.sp ? sp.indexOf(a) - sp.indexOf(b) : a.o - b.o); });
+      li.forEach(function (o) { ul.appendChild(o.el); });
+      nb.setAttribute('aria-pressed', !!me);
+    }
+    function f() {
+      var ws = q.value.trim().split(/\s+/).map(low).filter(Boolean), n = 0, per = {}, all = 0, hit;
+      function find(loose) { return li.filter(function (o) { return ws.every(function (w) { return has(o.s, w, loose); }); }); }
+      hit = ws.length ? find(false) : li; if (!hit.length) hit = find(true);   // 딱 맞는 곳이 있으면 그것만
+      li.forEach(function (o) {
+        var on = false;
+        o.tm.forEach(function (x) { var ok = (!d || x.dataset.d.indexOf(d) >= 0) && (!t.value || x.dataset.b.split(' ').indexOf(t.value) >= 0); if (ok) on = true; x.className = ok && (d || t.value) ? 'on' : ''; });
+        on = on && hit.indexOf(o) >= 0; if (on) { per[o.r] = (per[o.r] || 0) + 1; all++; }
+        on = on && (!r.value || o.r === r.value); o.el.hidden = !on; if (on) n++;
+      });
+      [].slice.call(r.options).forEach(function (x) { x.dataset.t = x.dataset.t || x.textContent; x.textContent = x.dataset.t + ' (' + (x.value ? per[x.value] || 0 : all) + ')'; });
       bs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.d === d); });
-      $('mt-n').textContent = en ? n + (n === 1 ? ' club' : ' clubs') : n + '곳'; }
+      $('mt-n').textContent = msg || (en ? n + (n === 1 ? ' club' : ' clubs') : n + '곳');
+      $('mt-none').hidden = n > 0; $('mt-clr').hidden = !(ws.length || d || r.value || t.value);
+    }
+    function near() {
+      if (me) { me = null; order(); return f(); }
+      function no() { nb.disabled = false; msg = en ? 'Could not get your location. Allow location access in your browser, or pick a region.' : '위치를 알 수 없어요. 브라우저의 위치 권한을 켜거나 지역을 골라 주세요.'; f(); msg = ''; }
+      if (!navigator.geolocation) return no();
+      nb.disabled = true; $('mt-n').textContent = en ? 'Finding your location...' : '위치를 찾는 중이에요...';
+      navigator.geolocation.getCurrentPosition(function (p) { nb.disabled = false; me = [p.coords.latitude, p.coords.longitude]; order(); f(); }, no, { timeout: 12000, maximumAge: 60000 });
+    }
     bs.forEach(function (b) { b.addEventListener('click', function () { d = b.dataset.d; f(); }); });
-    r.addEventListener('change', f); $('mt-f').hidden = false; f();
+    [r, t].forEach(function (x) { x.addEventListener('change', f); });
+    q.addEventListener('input', f); q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) q.blur(); });   // 휴대폰 자판 닫기
+    nb.addEventListener('click', near);
+    $('mt-clr').addEventListener('click', function () { q.value = r.value = t.value = d = ''; f(); q.focus({ preventScroll: true }); });
+    // 클럽 페이지를 보고 뒤로 오면 고른 조건 그대로: 이 방문 기록에만 두고 주소에는 넣지 않는다
+    ul.addEventListener('click', function (e) { if (e.target.closest('a')) try { history.replaceState({ mt: [q.value, d, r.value, t.value] }, ''); } catch (x) {} });
+    var s = history.state && history.state.mt; if (s) { q.value = s[0]; d = s[1]; r.value = s[2]; t.value = s[3]; }
+    $('mt-f').hidden = false; order(); f();
   }
 
   // ---------- 클럽 페이지 상자: 신청받는 모임이 있을 때만 보인다 ----------

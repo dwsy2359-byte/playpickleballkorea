@@ -1,0 +1,69 @@
+// 동호회 모집 예시 (meet/sample.html, meet/admin-sample.html, 2026-12-28 소유자 요청: 예시로 만들어 실제 사이트에)
+// meet.js와 meet-admin.js를 그대로 쓰고, 서버 대신 이 파일이 답한다. 서버로는 아무것도 보내지 않는다
+// 값은 이 브라우저(localStorage cm_sample)에만 있고 하루가 지나면 처음으로 돌아간다. 적은 전화번호는 저장하지 않고 010-0000-0000으로 바꾼다
+// 규칙은 supabase/club_meets.sql과 같게: 자리(cm__seats), 이름 가리기, 오류 이름
+(function () {
+  'use strict';
+  var KEY = 'cm_sample', MK = 'sample-member-link-0000', real = window.fetch, mem = null;
+  function day(n) { return new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10); }
+  function add(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function past(m, t) { return Date.parse(m.date + 'T' + m[t] + ':00+09:00') <= Date.now(); }
+  function save(s) { mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function err(c) { throw { code: c }; }
+  function meet(s, r, date) { var m = { id: ++s.n, sid: r.id || null, date: date, start: r.start, end: r.end, cap: r.cap, gcap: r.gcap, mcap: r.mcap, fee: r.fee, note: r.note, status: 'open', people: [] }; s.meets.push(m); return m; }
+  function gen(s) { s.series.forEach(function (r) { for (var d = r.first; d <= day(27); d = add(d, 7)) if (!s.meets.some(function (m) { return m.sid === r.id && m.date === d; })) meet(s, r, d); }); }
+  function seed() {
+    var s = { day: day(0), n: 100, series: [], meets: [] }, put = function (m, a) { a.forEach(function (x) { var g = x[0] === '*'; m.people.push({ id: ++s.n, n: x.replace('*', ''), g: g, l: ['처음', '초급', '중급'][s.n % 3], t: g ? '01000000000' : null, d: 'x', a: false }); }); };
+    s.series.push({ id: ++s.n, first: day(2), start: '19:00', end: '21:00', cap: 12, gcap: 4, mcap: null, fee: '5,000원', note: '실내 운동화를 챙겨 주세요' });
+    gen(s);
+    put(s.meets[0], ['김영수', '이순자', '박정호', '*최미경', '정동훈', '한경희', '*윤재석', '장명숙']);
+    put(s.meets[1], ['김영수', '정동훈', '*송은주']);
+    put(meet(s, { start: '10:00', end: '13:00', cap: 12, gcap: 4, mcap: 8, fee: '무료', note: '' }, day(5)), ['이순자', '*강태호', '*오현정', '박정호', '*서민기', '*문지영', '한경희', '*배성우', '김영수']);
+    save(s); return s;
+  }
+  function get() { var s = mem; try { s = JSON.parse(localStorage.getItem(KEY)) || mem; } catch (e) {} if (!s || s.day !== day(0)) s = seed(); gen(s); return s; }
+  function seats(m) { var n = 0, g = 0, w = 0, wg = 0; return m.people.map(function (p) {
+    if (n < m.cap && (p.g ? g < m.gcap : m.mcap == null || n - g < m.mcap)) { n++; if (p.g) g++; return null; }
+    return p.g && m.mcap != null ? ++wg : ++w; }); }
+  function mask(n) { return n.length < 3 ? n[0] + '*' : n[0] + new Array(n.length - 1).join('*') + n[n.length - 1]; }
+  function name(v) { v = String(v || '').trim().replace(/\s+/g, ' '); if (!/^[가-힣A-Za-z0-9 ._-]{2,12}$/.test(v)) err('name'); return v; }
+  function find(s, id) { return s.meets.filter(function (m) { return m.id === +id; })[0] || err('not_found'); }
+  function sort(a) { return a.sort(function (x, y) { return (x.date + x.start) < (y.date + y.start) ? -1 : 1; }); }
+  function out(m, f) { var q = seats(m); return { id: m.id, date: m.date, start: m.start, end: m.end, cap: m.cap, mcap: m.mcap, gcap: m.gcap, fee: m.fee, note: m.note, status: m.status, weekly: !!m.sid, started: past(m, 'start'), past: past(m, 'end'), people: m.people.map(function (p, i) { return f(p, q[i]); }) }; }
+  function caps(b) { var c = b.p_mcap == null ? +b.p_cap : +b.p_mcap + +b.p_gcap; if (!b.p_start || !b.p_end || b.p_end <= b.p_start) err('time'); if (!(c >= 2 && c <= 100) || b.p_gcap < 0 || b.p_gcap > c) err('capacity');
+    return { start: b.p_start, end: b.p_end, cap: c, gcap: +b.p_gcap, mcap: b.p_mcap == null ? null : +b.p_mcap, fee: (b.p_fee || '').trim(), note: (b.p_note || '').trim() }; }
+  var CLUB = { id: 'sample', name: '예시 동호회', place: '예시 체육관', member_key: MK }, F = {
+    cm_week: function (s, b) { return { club: { name: CLUB.name, place: CLUB.place }, member: b.p_member === MK, today: s.day, meets: sort(s.meets.filter(function (m) { return !past(m, 'end'); })).map(function (m) {
+      return out(m, function (p, w) { var me = p.d === b.p_device, o = { n: me ? p.n : mask(p.n), g: p.g, w: w }; if (me) o.me = p.id; return o; }); }) }; },
+    cm_signup: function (s, b) {
+      var n = name(b.p_name), g = b.p_member == null, m = find(s, b.p_meet), id = ++s.n;
+      if (!b.p_level) err('level'); if (g && !/^010\d{8}$/.test(String(b.p_phone).replace(/\D/g, ''))) err('phone');
+      if (m.status !== 'open') err('closed'); if (past(m, 'start')) err('started'); if (g && !m.gcap) err('members_only'); if (!g && m.mcap === 0) err('guests_only');
+      if (m.people.some(function (p) { return p.d === b.p_device; })) err('already'); if (m.people.some(function (p) { return p.g === g && !g && p.n === n; })) err('dup');
+      m.people.push({ id: id, n: n, g: g, l: b.p_level, t: g ? '01000000000' : null, d: b.p_device, a: false });
+      return { id: id, wait_no: seats(m)[m.people.length - 1] }; },
+    cm_cancel: function (s, b) { s.meets.forEach(function (m) { m.people = m.people.filter(function (p) { return !(p.id === b.p_signup && p.d === b.p_device); }); }); return { ok: true }; },
+    cm_admin: function (s) { return { club: CLUB, today: s.day, series: s.series.map(function (r) { return { id: r.id, weekday: new Date(r.first + 'T00:00:00Z').getUTCDay() || 7, start: r.start, end: r.end, cap: r.cap, mcap: r.mcap, gcap: r.gcap }; }),
+      meets: sort(s.meets).map(function (m) { return out(m, function (p, w) { return { id: p.id, n: p.n, g: p.g, l: p.l, t: p.t, w: w, a: p.a }; }); }) }; },
+    cm_admin_save: function (s, b) {
+      var c = caps(b), k, m;
+      if (b.p_id) { m = find(s, b.p_id); for (k in c) m[k] = c[k]; return { ok: true }; }
+      if (!b.p_date || b.p_date < s.day || b.p_date > day(183)) err('date'); if (past({ date: b.p_date, end: c.end }, 'end')) err('past');
+      if (s.meets.some(function (x) { return x.date === b.p_date && x.start === c.start && x.status === 'open'; })) err('exists');
+      if (b.p_weekly) { c.id = ++s.n; c.first = b.p_date; s.series.push(c); gen(s); } else meet(s, c, b.p_date);
+      return { ok: true }; },
+    cm_admin_status: function (s, b) { find(s, b.p_id).status = b.p_status; return { ok: true }; },
+    cm_admin_stop: function (s, b) { s.series = s.series.filter(function (r) { return r.id !== b.p_series; }); s.meets = s.meets.filter(function (m) { return m.sid !== b.p_series || m.people.length; }); return { kept: s.meets.filter(function (m) { return m.sid === b.p_series; }).length }; },
+    cm_admin_add: function (s, b) { var m = find(s, b.p_meet); m.people.push({ id: ++s.n, n: name(b.p_name), g: !!b.p_guest, l: '', t: null, d: 'x', a: true }); return { wait_no: seats(m)[m.people.length - 1] }; },
+    cm_admin_remove: function (s, b) { s.meets.forEach(function (m) { m.people = m.people.filter(function (p) { return p.id !== b.p_signup; }); }); return { ok: true }; },
+    cm_admin_newlink: function () { return { member_key: MK }; }
+  };
+  window.fetch = function (u, o) {
+    var f = /\/rest\/v1\/rpc\/(\w+)$/.exec(u); if (!f) return real.apply(this, arguments);
+    var s = get(), r, ok = true;
+    try { if (!F[f[1]]) err('net'); r = F[f[1]](s, JSON.parse(o.body)); save(s); } catch (e) { ok = false; r = { message: e.code || 'net' }; }
+    return Promise.resolve({ ok: ok, json: function () { return Promise.resolve(JSON.parse(JSON.stringify(r))); } });
+  };
+  if (/admin-sample\.html$/.test(location.pathname) && !location.hash) history.replaceState(null, '', '#sample');   // meet-admin.js는 주소 뒤의 키를 본다
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-sreset]')) { try { localStorage.removeItem(KEY); localStorage.removeItem('cm_m_sample'); } catch (x) {} mem = null; location.reload(); } });
+})();

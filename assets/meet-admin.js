@@ -17,7 +17,7 @@
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function when(m) { var d = day(m.date); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WD[d.getDay()] + ') ' + m.start + '~' + m.end; }
   function toast(t) { $('mt-toast').textContent = t; clearTimeout(tm); tm = setTimeout(function () { $('mt-toast').textContent = ''; }, 4000); }
-  function link(member) { return location.origin + location.pathname.replace(/admin\.html$/, D.club.id + '.html') + (member ? '#m=' + encodeURIComponent(D.club.member_key) : ''); }
+  function link(member) { return location.origin + location.pathname.replace(/admin(-sample)?\.html$/, D.club.id + '.html') + (member ? '#m=' + encodeURIComponent(D.club.member_key) : ''); }
   function sum(f) {   // 정원 칸: 고른 방법에 맞게 바꾸고, 뜻을 한 줄로 보여 준다
     var s = !!f.mode.value, g = +f.gcap.value;
     f.querySelectorAll('[data-m]').forEach(function (l) { l.hidden = (l.dataset.m === '1') !== s; });

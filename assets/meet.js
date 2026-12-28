@@ -39,13 +39,14 @@
     var today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), box = $('mt-live');
     rpc('cm_open').then(function (a) {
       a = (a || []).filter(function (m) { return C.names[m.club]; });
+      var per = {}; a = a.filter(function (m) { return (per[m.club] = (per[m.club] || 0) + 1) <= 2; });   // 동호회마다 가까운 2개만: 나머지는 신청 화면에서
       if (!a.length) return;
       box.innerHTML = a.slice(0, 30).map(function (m) {
         var c = C.names[m.club], gl = Math.min(m.cap - m.n, m.gcap - m.g), seat = [], i;
         for (i = 0; i < m.n; i++) seat.push(i < m.n - m.g ? 'm' : 'g');
         return '<a class="mt-card" href="' + m.club + '.html"><div class="mt-t"><div><span class="mt-d' + (gl > 0 ? '' : ' f') + '">' + dday(m, today) + '</span><h3>' + esc(c[0]) + '</h3><p>' + whenH(m) + '</p><p class="small">' + esc(c[1]) + '</p></div><figure>' + court(m.cap, seat) +
           '<figcaption>' + cnt(m.n, m.cap) + '</figcaption></figure></div><div class="mt-go' + (gl > 0 ? '' : ' f') + '">' + (gl > 0 ? (en ? 'Guest spots left: ' + gl : '게스트 ' + gl + '자리 남음, 신청하기') : (en ? 'Join the waitlist' : '대기 신청하기')) + '</div></a>'; }).join('');
-      $('mt-none').hidden = true;
+      $('mt-open').hidden = false;
     }).catch(function () {});
     var d = '', r = $('mt-r'), li = [].slice.call(document.querySelectorAll('#mt-list li')), bs = [].slice.call(document.querySelectorAll('#mt-days button'));
     function f() { var n = 0;
@@ -95,7 +96,7 @@
         (q.me && !off ? '<p class="mt-mine">' + (q.me.w ? (en ? 'You are no. ' + q.me.w + ' on the waitlist. You move up by yourself when a spot opens, so check back here.' : '대기 ' + q.me.w + '번이에요. 자리가 나면 저절로 참석이 돼요. 알림은 가지 않으니 모임 전에 다시 확인해 주세요.') : (en ? 'You are in.' : '참석으로 신청했어요.')) + '</p>' : '') +
         (btn ? '<div class="mt-a"><button type="button" data-share="' + m.id + '">' + (en ? 'Share' : '공유') + '</button>' + btn + '</div>' : '') + '</article>';
     }).join('');
-    $('mt-cards').hidden = !D.meets.length; $('mt-key').hidden = !D.meets.length; $('mt-empty').hidden = !!D.meets.length;
+    $('mt-cards').hidden = !D.meets.length; $('mt-key').hidden = !D.meets.length; $('mt-empty').hidden = !!D.meets.length; $('mt-tip').hidden = !D.meets.length;
   }
   function load() {
     return rpc('cm_week', { p_club: C.club, p_device: dev, p_member: mk }).then(function (j) {

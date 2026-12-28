@@ -76,7 +76,7 @@
     return false;
   }
   function list() {
-    var ul = $('mt-list'), q = $('mt-q'), r = $('mt-r'), t = $('mt-tm'), nb = $('mt-near'), d = '', me = null, msg = '',
+    var ul = $('mt-list'), q = $('mt-q'), r = $('mt-r'), nb = $('mt-near'), d = '', me = null, msg = '',
       bs = [].slice.call(document.querySelectorAll('#mt-days button')), today = new Date(Date.now() + 324e5).toISOString().slice(0, 10),
       li = [].slice.call(ul.children).map(function (x) {
         var p = x.dataset.ll.split(','), o = { el: x, o: +x.dataset.o, r: x.dataset.r, ll: [+p[0], +p[1]], ar: x.querySelector('.mt-ar'), sp: x.dataset.sp >= today ? x.dataset.id : '',
@@ -99,14 +99,14 @@
       hit = ws.length ? find(false) : li; if (!hit.length) hit = find(true);   // 딱 맞는 곳이 있으면 그것만
       li.forEach(function (o) {
         var on = false;
-        o.tm.forEach(function (x) { var ok = (!d || x.dataset.d.indexOf(d) >= 0) && (!t.value || x.dataset.b.split(' ').indexOf(t.value) >= 0); if (ok) on = true; x.className = ok && (d || t.value) ? 'on' : ''; });
+        o.tm.forEach(function (x) { var ok = (!d || x.dataset.d.indexOf(d) >= 0); if (ok) on = true; x.className = ok && d ? 'on' : ''; });
         on = on && hit.indexOf(o) >= 0; if (on) { per[o.r] = (per[o.r] || 0) + 1; all++; }
         on = on && (!r.value || o.r === r.value); o.el.hidden = !on; if (on) n++;
       });
       [].slice.call(r.options).forEach(function (x) { x.dataset.t = x.dataset.t || x.textContent; x.textContent = x.dataset.t + ' (' + (x.value ? per[x.value] || 0 : all) + ')'; });
       bs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.d === d); });
       $('mt-n').textContent = msg || (en ? n + (n === 1 ? ' club' : ' clubs') : n + '곳');
-      $('mt-none').hidden = n > 0; $('mt-clr').hidden = !(ws.length || d || r.value || t.value);
+      $('mt-none').hidden = n > 0; $('mt-clr').hidden = !(ws.length || d || r.value);
     }
     function near() {
       if (me) { me = null; order(); return f(); }
@@ -116,13 +116,13 @@
       navigator.geolocation.getCurrentPosition(function (p) { nb.disabled = false; me = [p.coords.latitude, p.coords.longitude]; order(); f(); }, no, { timeout: 12000, maximumAge: 60000 });
     }
     bs.forEach(function (b) { b.addEventListener('click', function () { d = b.dataset.d; f(); }); });
-    [r, t].forEach(function (x) { x.addEventListener('change', f); });
+    r.addEventListener('change', f);
     q.addEventListener('input', f); q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) q.blur(); });   // 휴대폰 자판 닫기
     nb.addEventListener('click', near);
-    $('mt-clr').addEventListener('click', function () { q.value = r.value = t.value = d = ''; f(); q.focus({ preventScroll: true }); });
+    $('mt-clr').addEventListener('click', function () { q.value = r.value = d = ''; f(); q.focus({ preventScroll: true }); });
     // 클럽 페이지를 보고 뒤로 오면 고른 조건 그대로: 이 방문 기록에만 두고 주소에는 넣지 않는다
-    ul.addEventListener('click', function (e) { if (e.target.closest('a')) try { history.replaceState({ mt: [q.value, d, r.value, t.value] }, ''); } catch (x) {} });
-    var s = history.state && history.state.mt; if (s) { q.value = s[0]; d = s[1]; r.value = s[2]; t.value = s[3]; }
+    ul.addEventListener('click', function (e) { if (e.target.closest('a')) try { history.replaceState({ mt: [q.value, d, r.value] }, ''); } catch (x) {} });
+    var s = history.state && history.state.mt; if (s) { q.value = s[0]; d = s[1]; r.value = s[2]; }
     $('mt-f').hidden = false; order(); f();
   }
 

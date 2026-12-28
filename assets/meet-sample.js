@@ -14,7 +14,7 @@
   function gen(s) { s.series.forEach(function (r) { for (var d = r.first; d <= day(27); d = add(d, 7)) if (!s.meets.some(function (m) { return m.sid === r.id && m.date === d; })) meet(s, r, d); }); }
   function seed() {
     var s = { day: day(0), n: 100, series: [], meets: [] }, put = function (m, a) { a.forEach(function (x) { var g = x[0] === '*'; m.people.push({ id: ++s.n, n: x.replace('*', ''), g: g, l: ['처음', '초급', '중급'][s.n % 3], t: g ? '01000000000' : null, d: 'x', a: false }); }); };
-    s.series.push({ id: ++s.n, first: day(2), start: '19:00', end: '21:00', cap: 12, gcap: 4, mcap: null, fee: '5,000원', note: '실내 운동화를 챙겨 주세요' });
+    s.series.push({ id: ++s.n, first: day(2), start: '19:00', end: '21:00', cap: 12, gcap: 4, mcap: 8, fee: '5,000원', note: '실내 운동화를 챙겨 주세요' });
     gen(s);
     put(s.meets[0], ['김영수', '이순자', '박정호', '*최미경', '정동훈', '한경희', '*윤재석', '장명숙']);
     put(s.meets[1], ['김영수', '정동훈', '*송은주']);
@@ -64,6 +64,7 @@
     try { if (!F[f[1]]) err('net'); r = F[f[1]](s, JSON.parse(o.body)); save(s); } catch (e) { ok = false; r = { message: e.code || 'net' }; }
     return Promise.resolve({ ok: ok, json: function () { return Promise.resolve(JSON.parse(JSON.stringify(r))); } });
   };
+  if (/\/sample\.html$/.test(location.pathname)) try { localStorage.setItem('cm_m_sample', MK); } catch (e) {}   // 예시는 카톡방 링크로 들어온 것처럼 회원, 게스트를 고르게 한다
   if (/admin-sample\.html$/.test(location.pathname) && !location.hash) history.replaceState(null, '', '#sample');   // meet-admin.js는 주소 뒤의 키를 본다
   document.addEventListener('click', function (e) { if (e.target.closest('[data-sreset]')) { try { localStorage.removeItem(KEY); localStorage.removeItem('cm_m_sample'); } catch (x) {} mem = null; location.reload(); } });
 })();

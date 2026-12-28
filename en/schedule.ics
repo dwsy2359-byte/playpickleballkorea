@@ -17,35 +17,6 @@ TZNAME:KST
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:picklelist-2026-11-28@playpickleballkorea.com
-DTSTAMP:20261228T000000Z
-DTSTART;TZID=Asia/Seoul:20261128T090000
-DTEND;TZID=Asia/Seoul:20261128T203000
-SUMMARY:3rd PICKLE LIST tournament (rookie divisions)
-DESCRIPTION:Organizer: PICKLE LIST\nEntry fee: ₩100\,000 per team\nRegis
- tration: October 21 13:00 ~ November 8 17:00 (CameraFi Studio)\nRookie me
- n's\, women's and mixed doubles\, 16 teams each\nSource: 카메라파이 
- 스튜디오 대회 페이지 https://studio.camerafi.com/ko/event/6125\n
- Check with the organizer before you go.
-LOCATION:74-110 Sorigae-gil\, Tanhyeon-myeon\, Paju\, Gyeonggi
-URL:https://studio.camerafi.com/ko/event/6125
-END:VEVENT
-BEGIN:VEVENT
-UID:hangang-2026-11-28-ms@playpickleballkorea.com
-DTSTAMP:20261228T000000Z
-DTSTART;TZID=Asia/Seoul:20261128T120000
-DTEND;TZID=Asia/Seoul:20261128T150000
-SUMMARY:Weekend Han River League amateur tournament: men's singles 2.5 (24
-  players)
-DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩50\,000 
- per entry\nRegistration: November 4 00:00 ~ November 26 15:00 (CameraFi S
- tudio app)\n2.5 division: DUPR under 3.0\nSource: 카메라파이 스튜
- 디오 대회 페이지 https://studio.camerafi.com/ko/event/6157\nCheck 
- with the organizer before you go.
-LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
-URL:https://studio.camerafi.com/ko/event/6157
-END:VEVENT
-BEGIN:VEVENT
 UID:hangang-2026-11-29-xd@playpickleballkorea.com
 DTSTAMP:20261228T000000Z
 DTSTART;TZID=Asia/Seoul:20261129T120000

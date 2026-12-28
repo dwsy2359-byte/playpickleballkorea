@@ -84,20 +84,22 @@
   function gfee(m) { return m.fee ? '<dt>' + (en ? 'Guest fee' : '게스트 비용') + '</dt><dd>' + esc(m.fee) + '</dd>' : ''; }
 
   // ---------- 모집 목록 (meet/) ----------
+  // 열린 모임은 그 동호회 카드 안 '다가오는 모임' 상자에 (오픈플레이 카드처럼, 2026-12-29 소유자 요청): 가까운 3개, 나머지 수, 신청 버튼
   function hub() {
-    var today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), box = $('mt-live');
-    rpc('cm_open').then(function (a) {
-      a = (a || []).filter(function (m) { return C.names[m.club]; });
-      var per = {}; a = a.filter(function (m) { return (per[m.club] = (per[m.club] || 0) + 1) <= 2; });   // 동호회마다 가까운 2개만: 나머지는 신청 화면에서
-      if (!a.length) return;
-      box.innerHTML = a.slice(0, 30).map(function (m) {
-        var c = C.names[m.club], gl = Math.min(m.cap - m.n, m.gcap - m.g), mem = [], gst = [], i;
-        for (i = 0; i < m.n; i++) (i < m.n - m.g ? mem : gst).push(i < m.n - m.g ? 'm' : 'g');
-        return '<a class="mt-card" href="' + m.club + '.html"><div class="mt-t"><div><span class="mt-d' + (gl > 0 ? '' : ' f') + '">' + dday(m, today) + '</span><h3>' + esc(c[0]) + '</h3><p class="mt-wh">' + whenH(m) + '</p><p class="small">' + esc(c[1]) + '</p></div><figure>' + court(m.cap, seats(m, mem, gst)) +
-          '<figcaption>' + cnt(m.n, m.cap) + '</figcaption></figure></div><div class="mt-go' + (gl > 0 ? '' : ' f') + '">' + (gl > 0 ? (en ? 'Guest spots left: ' + gl : '게스트 ' + gl + '자리 남음, 신청하기') : (en ? 'Full: join the waitlist' : '자리가 다 찼어요, 대기 신청')) + '</div></a>'; }).join('');
-      $('mt-open').hidden = false;
-    }).catch(function () {});
     list();
+    rpc('cm_open').then(function (a) {
+      var by = {}; (a || []).forEach(function (m) { (by[m.club] = by[m.club] || []).push(m); });
+      [].slice.call(document.querySelectorAll('#mt-list li[data-m]')).forEach(function (li) {
+        var ms = by[li.dataset.m], u = li.dataset.m + '.html', more, room; if (!ms) return;
+        function left(m) { return Math.max(0, Math.min(m.cap - m.n, m.gcap - m.g)); }
+        more = ms.length - 3; room = ms.some(left);
+        li.classList.add('mtl'); li.dataset.wd = ms.map(function (m) { return '일월화수목금토'[day(m.date).getDay()]; }).join('');
+        li.insertAdjacentHTML('beforeend', '<div class="mt-box"><h3>' + (en ? 'Upcoming meets' : '다가오는 모임') + '</h3><ul>' + ms.slice(0, 3).map(function (m) { var n = left(m);
+          return '<li><b>' + whenH(m) + '</b> <span>' + (n ? (en ? 'Guest spots left: ' + n : '게스트 ' + n + '자리 남음') : (en ? 'Guest spots full, waitlist only' : '게스트 자리 다 참, 대기만')) + '</span></li>'; }).join('') +
+          '</ul>' + (more > 0 ? '<a class="mt-mo" href="' + u + '">' + (en ? more + ' more' : '외 ' + more + '개 더 보기') + '</a>' : '') + '<a class="btn" href="' + u + '">' + (room ? (en ? 'Sign up' : '신청하기') : (en ? 'Join the waitlist' : '대기 신청하기')) + '</a></div>');
+      });
+      relist();
+    }).catch(function () {});
   }
 
   // 검색: 띄어쓰기와 기호는 무시, 여러 낱말은 모두 맞아야 함. 초성(ㄱㄷㄱ)과 아직 다 안 친 글자(장여 -> 장연)도 찾는다
@@ -120,6 +122,7 @@
     }
     return false;
   }
+  var relist;
   function list() {
     var ul = $('mt-list'), q = $('mt-q'), r = $('mt-r'), nb = $('mt-near'), d = '', me = null, msg = '',
       bs = [].slice.call(document.querySelectorAll('#mt-days button')), today = new Date(Date.now() + 324e5).toISOString().slice(0, 10),
@@ -132,9 +135,9 @@
       sp = li.filter(function (o) { return o.sp; }).sort(function (a, b) { return a.sp < b.sp ? -1 : 1; }), k = sp.length ? Date.parse(today) / 864e5 % sp.length : 0;
     sp = sp.slice(k).concat(sp.slice(0, k));   // 둘 이상이면 날마다 맨 앞이 바뀐다 (지도 화면 spFirst와 같게)
     function km(a, b) { var R = Math.PI / 180, x = Math.sin((b[0] - a[0]) * R / 2), y = Math.sin((b[1] - a[1]) * R / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a[0] * R) * Math.cos(b[0] * R) * y * y)); }
-    function order() {   // 가까운 순을 켜면 거리순 그대로 (홍보는 테두리와 표시만)
+    function order() {   // 홍보, 신청받는 모임이 있는 곳, 나머지 순. 가까운 순을 켜면 거리순 그대로 (홍보는 테두리와 표시만)
       li.forEach(function (o) { if (me) o.km = km(me, o.ll); o.ar.textContent = o.at + (me ? ', ' + (en ? 'about ' : '약 ') + (o.km < 10 ? o.km.toFixed(1) : Math.round(o.km)) + ' km' : ''); });
-      li.sort(function (a, b) { return me ? a.km - b.km : (sp.indexOf(b) >= 0) - (sp.indexOf(a) >= 0) || (a.sp ? sp.indexOf(a) - sp.indexOf(b) : a.o - b.o); });
+      li.sort(function (a, b) { return me ? a.km - b.km : (sp.indexOf(b) >= 0) - (sp.indexOf(a) >= 0) || (a.sp ? sp.indexOf(a) - sp.indexOf(b) : !!b.el.dataset.wd - !!a.el.dataset.wd || a.o - b.o); });
       li.forEach(function (o) { ul.appendChild(o.el); });
       nb.setAttribute('aria-pressed', !!me);
     }
@@ -145,7 +148,7 @@
       li.forEach(function (o) {
         var on = false;
         o.tm.forEach(function (x) { var ok = (!d || x.dataset.d.indexOf(d) >= 0); if (ok) on = true; x.className = ok && d ? 'on' : ''; });
-        on = on && hit.indexOf(o) >= 0; if (on) { per[o.r] = (per[o.r] || 0) + 1; all++; }
+        on = (on || (o.el.dataset.wd || '').indexOf(d) >= 0) && hit.indexOf(o) >= 0; if (on) { per[o.r] = (per[o.r] || 0) + 1; all++; }
         on = on && (!r.value || o.r === r.value); o.el.hidden = !on; if (on) n++;
       });
       [].slice.call(r.options).forEach(function (x) { x.dataset.t = x.dataset.t || x.textContent; x.textContent = x.dataset.t + ' (' + (x.value ? per[x.value] || 0 : all) + ')'; });
@@ -168,7 +171,7 @@
     // 클럽 페이지를 보고 뒤로 오면 고른 조건 그대로: 이 방문 기록에만 두고 주소에는 넣지 않는다
     ul.addEventListener('click', function (e) { if (e.target.closest('a')) try { history.replaceState({ mt: [q.value, d, r.value] }, ''); } catch (x) {} });
     var s = history.state && history.state.mt; if (s) { q.value = s[0]; d = s[1]; r.value = s[2]; }
-    $('mt-f').hidden = false; order(); f();
+    $('mt-f').hidden = false; order(); f(); relist = function () { order(); f(); };
   }
 
   // ---------- 클럽 페이지 상자: 신청받는 모임이 있을 때만 보인다 ----------

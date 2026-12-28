@@ -742,7 +742,7 @@ a.mt-card .mt-t h3{font-size:20px;margin:8px 0 4px}.mt-wh{font-size:18px;font-we
 .mt-t figure{margin:0;text-align:center;font-size:15.5px;font-weight:700;line-height:1.4}
 .mt-c{display:block;width:100%;margin-bottom:5px}.mt-c .bg{fill:#1b2f5e}.mt-c .ln{fill:none;stroke:#ffffff55;stroke-width:1.5}.mt-c .no{fill:none;stroke:#ffffff99;stroke-width:1.5}
 .mt-c .ng{stroke:#8fd0ff}.mt-c .m{fill:#e4f03c}.mt-c .g{fill:#8fd0ff}.mt-c .me{fill:#ff8a4a}
-.mt-names i,.mt-ol i{display:inline-block;width:12px;height:12px;border-radius:50%!important;border:1px solid var(--ink);margin-right:5px;vertical-align:-1px}.mt-names .nb:has(i){margin-right:6px}i.m{background:#e4f03c}i.g{background:#8fd0ff}
+.mt-names i,.mt-ol i{display:inline-block;width:12px;height:12px;border-radius:50%!important;border:1px solid var(--ink);margin-right:5px;vertical-align:-1px}.mt-names .nb{display:inline-block;margin-right:8px}.mt-names+.mt-names{margin-top:6px!important}i.m{background:#e4f03c}i.g{background:#8fd0ff}
 .mt-card .mt-names{font-size:15.5px;line-height:1.6}.mt-names .me{font-weight:700;background:#ff8a4a;color:#14213d;padding:0 4px}
 .mt-card .mt-mine{padding:12px 16px;background:#e4f03c;color:#14213d;font-size:16px;line-height:1.5}.mt-card .mt-mine.w{background:var(--court2);color:var(--ink)}.mt-mine b{font-size:18px}
 .mt-a{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line)}

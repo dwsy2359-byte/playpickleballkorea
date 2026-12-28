@@ -67,8 +67,8 @@
     var q = (C.times || {})[D.club.id] || [];
     return (q.length ? '<div class="mt-b">' + q.map(function (t, i) { return '<button type="button" class="btn sm ghost" data-do="q" data-id="' + i + '" aria-pressed="false">' + '월화수목금토일'[t[0] - 1] + '요일 ' + ts(t[1], t[2]) + '</button>'; }).join('') + '</div>' : '') + form();
   }
-  function person(p) {
-    return '<li><div><b>' + esc(p.n) + '</b><span><i class="' + (p.g ? 'g' : 'm') + '"></i>' + (p.g ? '게스트' : '회원') + (p.l ? ', ' + esc(p.l) : '') + (p.a ? ', 모임장이 넣음' : '') + '</span>' + (p.t ? '<a href="tel:' + esc(p.t) + '">' + esc(p.t.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')) + '</a>' : '') + '</div><button type="button" data-do="rm" data-id="' + p.id + '" data-n="' + esc(p.n) + '" aria-label="' + esc(p.n) + ' 님 빼기">빼기</button></li>';
+  function person(p, i) {   // 번호는 신청한 순서: 회원, 게스트 따로 1번부터, 대기는 대기 번호
+    return '<li><div><b>' + (p.w || i + 1) + '. ' + esc(p.n) + '</b><span><i class="' + (p.g ? 'g' : 'm') + '"></i>' + (p.g ? '게스트' : '회원') + (p.l ? ', ' + esc(p.l) : '') + (p.a ? ', 모임장이 넣음' : '') + '</span>' + (p.t ? '<a href="tel:' + esc(p.t) + '">' + esc(p.t.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')) + '</a>' : '') + '</div><button type="button" data-do="rm" data-id="' + p.id + '" data-n="' + esc(p.n) + '" aria-label="' + esc(p.n) + ' 님 빼기">빼기</button></li>';
   }
   function meet(m, i) {
     var off = m.status !== 'open', y = m.people.filter(function (p) { return !p.w; }), wt = m.people.filter(function (p) { return p.w; }), g = y.filter(function (p) { return p.g; }).length, k = 'm' + m.id, on = k in opened ? opened[k] : !i && !m.past, step = !off && !m.past && !m.people.length && (!i || fresh === m.id);
@@ -77,7 +77,7 @@
     if (!off && !m.past) o += (step ? '<h4>2. 카톡방에 글 붙이기</h4>' : '') +
       '<div class="mt-b col">' + '<button type="button" class="btn" data-do="cm" data-id="' + m.id + '">카톡방에 붙일 글 복사</button>' + '</div>';
     if (off && !m.past) o += '<div class="mt-b col"><button type="button" class="btn" data-do="co" data-id="' + m.id + '">쉰다고 알리는 글 복사</button><button type="button" class="btn ghost" data-do="open" data-id="' + m.id + '">다시 열기</button></div>';
-    o += '<h4>' + (step ? '3. ' : '') + '신청 명단 <span>회원 ' + (y.length - g) + (m.mcap == null ? '' : '/' + m.mcap) + '명, 게스트 ' + g + '/' + m.gcap + '명</span></h4>' + (y.length ? '<ol class="mt-ol">' + y.map(person).join('') + '</ol>' : '<p class="small">아직 신청한 사람이 없어요.</p>') +
+    o += '<h4>' + (step ? '3. ' : '') + '신청 명단 <span>회원 ' + (y.length - g) + (m.mcap == null ? '' : '/' + m.mcap) + '명, 게스트 ' + g + '/' + m.gcap + '명</span></h4>' + (y.length ? '<ol class="mt-ol">' + [false, true].map(function (x) { return y.filter(function (p) { return p.g === x; }).map(person).join(''); }).join('') + '</ol>' : '<p class="small">아직 신청한 사람이 없어요.</p>') +
       (wt.length ? '<h4>대기 명단</h4><ol class="mt-ol">' + wt.map(person).join('') + '</ol>' : '');
     if (!off) o += '<details class="mt-sub" data-k="a' + m.id + '"' + (opened['a' + m.id] ? ' open' : '') + '><summary>이름 직접 넣기</summary><form class="mt-add" data-add="' + m.id + '"><label>이름<input name="n" maxlength="12" required placeholder="예: 김민수"></label><label>구분<select name="g"><option value="">회원</option><option value="1">게스트</option></select></label><p class="mt-er" role="alert"></p><button class="btn">명단에 넣기</button></form></details>';
     if (!off && !m.past) o += '<div class="mt-b two"><button type="button" class="btn ghost" data-do="edit" data-id="' + m.id + '">시간, 자리 고치기</button><button type="button" class="btn ghost red" data-do="off" data-id="' + m.id + '">이 날은 쉬기</button></div>';

@@ -1,3 +1,41 @@
+// 전화번호 칸(input type=tel)에 숫자를 넣으면 -를 저절로 넣는다. build.py가 op.js, op-admin.js, meet.js 앞에 붙인다.
+// 010-1234-5678, 02-123-4567, 031-123-4567, 0507-1234-5678 모양. +82로 시작하는 자동 완성 번호는 0으로 바꾼다. 다른 나라 번호(+)는 그대로 둔다.
+(function () {
+  'use strict';
+  var last = new WeakMap();
+  function plan(d) {   // [가장 긴 자릿수, 앞자리 길이, 가운데 길이]
+    var n = d.length;
+    if (/^02/.test(d)) return [10, 2, n > 9 ? 4 : 3];
+    if (/^050/.test(d)) return [12, 4, n > 11 ? 4 : 3];
+    if (/^010/.test(d)) return [11, 3, 4];
+    return [11, 3, n > 10 ? 4 : 3];
+  }
+  function local(v) {   // 숫자만. +82 10..., +82 (0)10... -> 010...
+    var d = v.replace(/\D/g, '');
+    return /^\s*\+/.test(v) && /^82./.test(d) ? '0' + d.slice(2).replace(/^0+/, '') : d;
+  }
+  function dash(d) {
+    var p = plan(d), a = p[1], b = a + p[2];
+    return d.slice(0, a) + (d.length > a ? '-' + d.slice(a, b) : '') + (d.length > b ? '-' + d.slice(b) : '');
+  }
+  function run(e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'tel' || e.isComposing) return;
+    var v = el.value, d = local(v), how = e.inputType || '', focus = document.activeElement === el;
+    if (/^\s*\+/.test(v) && (d === v.replace(/\D/g, '') || d === '0')) { last.delete(el); return; }   // +82를 쓰는 중이거나 다른 나라 번호
+    var at = focus && el.selectionStart != null ? el.selectionStart : v.length, left = Math.min(local(v.slice(0, at)).length, d.length), max = plan(d)[0];
+    if (d.length > max) {   // 다 찬 칸에 더 치면 앞 번호를 그대로 둔다 (가운데에 쳐도 끝자리가 밀려나지 않게)
+      if (how === 'insertText' && last.has(el)) { d = last.get(el); left = Math.max(0, left - 1); }
+      else d = d.slice(0, max);
+    }
+    var s = dash(d), i = 0, k = 0;
+    while (i < s.length && k < left) { if (s.charAt(i) !== '-') k++; i++; }
+    if (how === 'deleteContentForward' && s.charAt(i) === '-') i++;
+    last.set(el, d);
+    if (s !== v) { el.value = s; if (focus) try { el.setSelectionRange(i, i); } catch (x) { } }
+  }
+  ['input', 'change', 'compositionend'].forEach(function (n) { document.addEventListener(n, run, true); });
+})();
 // 오픈플레이 모집판 신청 화면 (openplay/<id>.html, en/openplay/<id>.html)
 // Supabase 함수(op_week, op_signup, op_cancel, op_pay_report, op_link)만 부른다. 신청자 목록(가운데 가린 이름)과 계좌는 함수 응답으로 받아 화면에서만 그린다.
 // localStorage에는 기기 토큰과 내가 쓴 이름/성별/레벨/DUPR만 둔다 (다음 신청 때 자동으로 채움) (계좌, 전화번호, 비밀번호는 저장하지 않음).

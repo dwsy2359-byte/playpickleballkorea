@@ -1,3 +1,41 @@
+// 전화번호 칸(input type=tel)에 숫자를 넣으면 -를 저절로 넣는다. build.py가 op.js, op-admin.js, meet.js 앞에 붙인다.
+// 010-1234-5678, 02-123-4567, 031-123-4567, 0507-1234-5678 모양. +82로 시작하는 자동 완성 번호는 0으로 바꾼다. 다른 나라 번호(+)는 그대로 둔다.
+(function () {
+  'use strict';
+  var last = new WeakMap();
+  function plan(d) {   // [가장 긴 자릿수, 앞자리 길이, 가운데 길이]
+    var n = d.length;
+    if (/^02/.test(d)) return [10, 2, n > 9 ? 4 : 3];
+    if (/^050/.test(d)) return [12, 4, n > 11 ? 4 : 3];
+    if (/^010/.test(d)) return [11, 3, 4];
+    return [11, 3, n > 10 ? 4 : 3];
+  }
+  function local(v) {   // 숫자만. +82 10..., +82 (0)10... -> 010...
+    var d = v.replace(/\D/g, '');
+    return /^\s*\+/.test(v) && /^82./.test(d) ? '0' + d.slice(2).replace(/^0+/, '') : d;
+  }
+  function dash(d) {
+    var p = plan(d), a = p[1], b = a + p[2];
+    return d.slice(0, a) + (d.length > a ? '-' + d.slice(a, b) : '') + (d.length > b ? '-' + d.slice(b) : '');
+  }
+  function run(e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'tel' || e.isComposing) return;
+    var v = el.value, d = local(v), how = e.inputType || '', focus = document.activeElement === el;
+    if (/^\s*\+/.test(v) && (d === v.replace(/\D/g, '') || d === '0')) { last.delete(el); return; }   // +82를 쓰는 중이거나 다른 나라 번호
+    var at = focus && el.selectionStart != null ? el.selectionStart : v.length, left = Math.min(local(v.slice(0, at)).length, d.length), max = plan(d)[0];
+    if (d.length > max) {   // 다 찬 칸에 더 치면 앞 번호를 그대로 둔다 (가운데에 쳐도 끝자리가 밀려나지 않게)
+      if (how === 'insertText' && last.has(el)) { d = last.get(el); left = Math.max(0, left - 1); }
+      else d = d.slice(0, max);
+    }
+    var s = dash(d), i = 0, k = 0;
+    while (i < s.length && k < left) { if (s.charAt(i) !== '-') k++; i++; }
+    if (how === 'deleteContentForward' && s.charAt(i) === '-') i++;
+    last.set(el, d);
+    if (s !== v) { el.value = s; if (focus) try { el.setSelectionRange(i, i); } catch (x) { } }
+  }
+  ['input', 'change', 'compositionend'].forEach(function (n) { document.addEventListener(n, run, true); });
+})();
 // 오픈플레이 모집판 관리 화면 (openplay/admin.html, openplay/site-admin.html). 한국어만.
 // 키는 주소의 # 뒤에서 읽는다 (# 뒤는 서버로 가지 않음). 이 화면에는 GA4와 외부 스크립트를 넣지 않는다.
 (function () {
@@ -170,7 +208,7 @@
       (rows ? '<div class="opa-tw"><table class="opa-t opa-r"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
       (cx ? '' : '<details class="opa-dt"><summary>직접 추가 <small>(' + (acctOnly() ? '' : '네이버, ') + '인스타, 카톡, 전화 등으로 받은 사람)</small></summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.concat('레벨 미정').map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
-      '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
+      '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="20" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
       '<p class="small">전화번호를 넣으면 노쇼 기록이 이어져요. 14세 미만은 보호자 동의 후 추가.</p></form></details>') + '</section>';
   }
   function sessionFields(s, isNew) {
@@ -188,7 +226,7 @@
   function contactBox() {
     var dflt = ME.court.contact_phone == null && ME.court.contact_kakao == null && ME.court.contact_insta == null;
     return '<details class="opa-dt"><summary>코트 연락처 <small>(신청 화면과 코트 페이지의 문의 버튼)</small></summary><form class="opa-f col" id="f-ct">' +
-      '<label>전화번호 <input name="phone" maxlength="14" inputmode="tel" placeholder="예: 0507-1234-5678" value="' + esc(ctVal('phone', 'contact_phone')) + '"></label>' +
+      '<label>전화번호 <input name="phone" type="tel" maxlength="20" inputmode="numeric" placeholder="예: 0507-1234-5678" value="' + esc(ctVal('phone', 'contact_phone')) + '"></label>' +
       '<label>카카오톡 오픈채팅이나 채널 주소 <input name="kakao" maxlength="80" placeholder="예: https://open.kakao.com/o/abcd123" value="' + esc(ctVal('kakao', 'contact_kakao')) + '"></label>' +
       '<label>인스타그램 아이디 <input name="insta" maxlength="60" placeholder="예: pickle.lab.korea" value="' + esc(ctVal('instagram', 'contact_insta')) + '"></label>' +
       '<p class="small">비워 둔 항목은 버튼을 숨겨요. 누구나 볼 수 있는 곳이니 공개해도 되는 연락처만 넣어 주세요.' + (dflt ? ' 지금은 사이트에 처음 적힌 연락처를 보여 주고 있어요.' : '') + '</p>' +

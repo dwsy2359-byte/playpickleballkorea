@@ -32,6 +32,7 @@
 .bar .lang{flex:none;border:1px solid light-dark(rgba(20,33,61,.45),rgba(255,255,255,.4));font-size:15px;font-weight:700}
 .bar a:focus-visible,.bar button:focus-visible{outline:3px solid var(--bara);outline-offset:-3px}
 .bar .mx,.tabbar,.mnav{display:none}
+.bar .mtb{display:none}
 @media(min-width:801px) and (max-width:1199px){.bar nav{gap:0}.bar nav a{padding:0 8px}.bar .lang{padding:0 10px}}
 @media(min-width:801px) and (max-width:999px){.bar nav a{padding:0 6px}html[lang=en] .bar nav a{padding:0 5px;font-size:14px}}
 /* 페이지를 옮길 때 짧게 겹쳐 넘어감 (지원하는 브라우저만), 누른 느낌 */
@@ -56,7 +57,8 @@ a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(
 @media(min-width:801px) and (hover:hover){.foot a{min-height:32px}}
 @media(max-width:800px){
  .bar{padding:8px 14px;gap:0 10px}
- .bar .lang{margin-left:auto;padding:0 12px;font-size:14px}
+ .bar .lang{padding:0 12px;font-size:14px}
+ .bar .mtb{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;background:#1b2f5e;color:#e4f03c;border:1px solid light-dark(#1b2f5e,#e4f03c)}
  .bar:has(.hbtn) .lang{margin-right:6px}
  .brand{font-size:19px}
  .bar nav{display:none}
@@ -85,6 +87,9 @@ a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(
  .bar.open nav .mx{display:inline-flex}
  .bar.open nav a[aria-current=page]{background:var(--court2);color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
 }
+/* 좁은 휴대폰: 위 줄이 두 줄로 밀리지 않게 */
+@media(max-width:429px){.bar:has(.hbtn){gap:0 5px}.bar:has(.hbtn) .lang{margin-right:0}.bar:has(.hbtn) .mtb,.bar:has(.hbtn) .lang{padding:0 6px}}
+@media(max-width:359px){.bar{gap:0 6px}.bar .mtb,.bar .lang{padding:0 6px}.bar:has(.hbtn) .mtb{display:none}.bar:has(.hbtn) .lang{margin-left:auto}}
 
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -862,7 +867,7 @@ body[data-view=map] .tabbar .tlist{display:flex}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2866912670360412" crossorigin="anonymous"></script>
 </head>
 <body data-view="list">
-<header class="bar"><a class="brand" href="../en/">pickle_lab</a><nav id="mnav"><a class="hnav" href="../en/" data-homenav>Home</a><a href="../en/#map" data-mapnav>Map</a><a href="../en/courts/">Courts</a><a href="../en/schedule.html">Tournaments</a><a href="../en/guide/lessons.html">Lessons</a><a href="../en/guide/visitors.html">Visitor guide</a><a href="../en/meet/">Club meets</a><a href="../en/updates.html">What&#x27;s new</a><a href="../en/contact.html">Contact</a><a class="mx" href="../en/clubs/">Clubs</a></nav><a class="lang" href="../" hreflang="ko">한국어</a></header>
+<header class="bar"><a class="brand" href="../en/">pickle_lab</a><nav id="mnav"><a class="hnav" href="../en/" data-homenav>Home</a><a href="../en/#map" data-mapnav>Map</a><a href="../en/courts/">Courts</a><a href="../en/schedule.html">Tournaments</a><a href="../en/guide/lessons.html">Lessons</a><a href="../en/guide/visitors.html">Visitor guide</a><a href="../en/meet/">Club meets</a><a href="../en/updates.html">What&#x27;s new</a><a href="../en/contact.html">Contact</a><a class="mx" href="../en/clubs/">Clubs</a></nav><a class="mtb" href="../en/meet/">Club meets</a><a class="lang" href="../" hreflang="ko">한국어</a></header>
 <script>document.documentElement.classList.add('hold');setTimeout(()=>document.documentElement.classList.remove('hold'),1500)</script>
 <section class="hero"><div class="hin"><div class="hl"><h1>Where to play pickleball in Korea</h1><div class="hacts"><a class="hfind" id="hfind" href="#list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search courts</span></a><a class="hmap" href="#map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>Map</a></div><div class="harea" role="group" aria-label="Area"><button type="button" data-near><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/></svg>Near me</button><button type="button" data-area="Gyeonggi">Gyeonggi</button><button type="button" data-area="Seoul">Seoul</button></div></div><section class="crt" id="crt" data-nosnippet data-courts="[{&quot;id&quot;: &quot;p316&quot;, &quot;name&quot;: &quot;316 Gwangmyeong&quot;, &quot;url&quot;: &quot;openplay/p316.html&quot;}, {&quot;id&quot;: &quot;peakrally&quot;, &quot;name&quot;: &quot;Peak Rally Osan&quot;, &quot;url&quot;: &quot;openplay/peakrally.html&quot;}]" data-op-url="https://zxjzglhxurfmwbzrlybt.supabase.co" data-op-key="sb_publishable_yE2CAaUwcBmYkoVw_m2GtA_S9K6D-AI"><div class="crtin"><div class="ktc"><h2>Open play sign-up</h2><a href="guide/visitors.html#open-play">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div><a class="sbox" href="guide/visitors.html#open-play"><b>12 places</b><span>Courts with open play</span></a><a class="sbox" href="guide/visitors.html"><b>New?</b><span>Guide for visitors</span></a><a class="sbox" href="guide/lessons.html"><b>Lessons</b><span>Where to take lessons</span></a><a class="sbox" href="#clubs"><b>Clubs</b><span>Clubs that take guests</span></a></div></section><ul class="hrows"><li><a href="#list" id='hguest'><i class="mp kd now" data-ic="now"></i><span><b>Guest sessions</b><small>Join a club session for a day</small></span><em>90</em><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="schedule.html" id='htour'><i class="mp kd event" data-ic="event"></i><span><b>Tournaments</b><small>Dates and sign-up</small></span><em>10</em><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#clubs"><i class="mp kd club" data-ic="club"></i><span><b>Clubs</b><small>29 for beginners</small></span><em>86</em><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#courts"><i class="mp kd court" data-ic="court"></i><span><b>Court rental</b><small>67 indoor<span class="hx">, 13 with free paddles</span></small></span><em>81</em><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></div><h2 class="hmh">Pickleball map of Korea</h2></section>
 <script>

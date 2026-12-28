@@ -1511,7 +1511,7 @@ function mcard(d){
   const s=evSt(d);
   return `<article role="listitem" class="card cc mc${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="event" tabindex="0"><div class="b"><h3>${esc(d.sn||d.name)}</h3><p class="mt"><span class="mk">${esc(d.et)} | </span>${esc(d.dt)}</p><p class="pl">${esc(d.where.split(' | ')[0])}</p>${d.lim?`<p class="evlim">${esc(d.lim)}</p>`:''}<div class="tags"><span class="evst ${s[0]}">${esc(s[1])}</span></div></div></article>`}
 function carHl(id){if(carSel&&carSel!==id)hl(carSel,false);carSel=id;if(id)hl(id,true);car.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id))}
-/* only pins between the floating search bar and the card row count as in view */
+/* only pins between the floating search bar and the card row count as in view; the map does not move for a promoted card */
 function rebuildCar(focus){
   if(!isM()||!map.ready)return;
   const sz=map.size(),mr=map.el().getBoundingClientRect();
@@ -1519,7 +1519,7 @@ function rebuildCar(focus){
   const bot=Math.max((car.offsetHeight?car.getBoundingClientRect().top:mr.bottom-190)-mr.top,sz.y/2);
   const b=map.box(top,bot),inb=d=>d.lat>=b[0][0]&&d.lat<=b[1][0]&&d.lng>=b[0][1]&&d.lng<=b[1][1];
   const c=map.center(),near=d=>(d.lat-c.lat)**2+(d.lng-c.lng)**2;
-  const items=spFirst(DATA.filter(d=>(d.g?isSp(d)&&pinOf(d.id):markers[d.id])&&match(d)&&inb(d)).sort((x,y)=>near(x)-near(y))).slice(0,40);
+  const items=spFirst(DATA.filter(d=>(d.g?isSp(d)&&pinOf(d.id):markers[d.id])&&match(d)&&(inb(d)||(isSp(d)&&!st.me))).sort((x,y)=>near(x)-near(y))).slice(0,40); /* a promoted place leads the row even off screen (owner 2026-12-28); near me: only when in view */
   if(focus&&!items.some(d=>d.id===focus)){const f=DATA.find(d=>d.id===focus);if(f&&!f.g)items.unshift(f)}
   const sig=items.map(d=>d.id).join(),changed=sig!==car.dataset.sig;
   if(changed){car.dataset.sig=sig;car.innerHTML=items.map(mcard).join('')}

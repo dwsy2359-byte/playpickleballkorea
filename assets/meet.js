@@ -72,10 +72,10 @@
   function when(m) { return dstr(m) + ' ' + tstr(m); }
   function whenH(m) { return '<span class="nb">' + esc(dstr(m)) + '</span> <span class="nb">' + esc(tstr(m)).replace('~', '~</span><span class="nb">') + '</span>'; }
   function dday(m, today) { var n = Math.round((day(m.date) - day(today)) / 864e5); return en ? (n > 1 ? 'In ' + n + ' days' : n ? 'Tomorrow' : 'Today') : n > 1 ? n + '일 뒤' : n ? '내일' : '오늘'; }
-  function court(cap, seat) {   // 자리 그림: 찬 자리는 채운 동그라미. seat = 자리마다 'g' 게스트, 'm' 회원, 'me' 나
-    var c = Math.ceil(cap / 2), o = '', i, x;
-    for (i = 0; i < cap; i++) { x = (Math.floor(i / 2) + 0.5) * (112 / c) + 4;
-      o += '<circle class="' + (seat[i] || 'no') + '" cx="' + x.toFixed(1) + '" cy="' + (i % 2 ? 56 : 20) + '" r="' + Math.min(8, 44 / c).toFixed(1) + '"/>'; }
+  function court(cap, seat) {   // 자리 그림(16명까지 두 줄, 넘으면 네 줄): 찬 자리는 채운 동그라미. seat = 자리마다 'g' 게스트, 'm' 회원, 'me' 나
+    var n = cap > 16 ? 4 : 2, c = Math.ceil(cap / n), o = '', i, x;
+    for (i = 0; i < cap; i++) { x = (Math.floor(i / n) + 0.5) * (112 / c) + 4;
+      o += '<circle class="' + (seat[i] || 'no') + '" cx="' + x.toFixed(1) + '" cy="' + (n > 2 ? [13, 29, 47, 63] : [20, 56])[i % n] + '" r="' + Math.min(n > 2 ? 6 : 8, 44 / c).toFixed(1) + '"/>'; }
     return '<svg class="mt-c" viewBox="0 0 120 76" aria-hidden="true"><path class="bg" d="M0 0h120v76H0z"/><path class="ln" d="M4 4h112v68H4zM4 38h112"/>' + o + '</svg>';
   }
   function seats(m, mem, gst) {   // 회원, 게스트 정원이 따로면 앞은 회원 자리, 뒤는 게스트 자리 (빈 게스트 자리는 하늘색 테두리)
@@ -254,25 +254,26 @@
   function rows(m, g) { return '<dl><dt>' + (en ? 'When' : '언제') + '</dt><dd>' + whenH(m) + '</dd><dt>' + (en ? 'Where' : '어디서') + '</dt><dd>' + esc(place()) + '</dd>' + (g ? gfee(m) : '') + (m.note ? '<dt>' + (en ? 'Note' : '안내') + '</dt><dd>' + esc(m.note) + '</dd>' : '') + '</dl>'; }
   // 신청한 순서: 회원, 게스트 따로 1번부터(people은 신청한 차례로 온다). 취소하고 다시 신청하면 새 신청이라 맨 뒤가 된다
   function nth(m, p) { return st(m).y.filter(function (x) { return x.g === p.g; }).indexOf(p) + 1; }
-  function names(m, q) {
-    function row(t, c, a) { return '<p class="mt-names"><span class="nb">' + (c ? '<i class="' + c + '"></i>' : '') + t + '</span>' + (a.length ? '<br>' : '') + a.map(function (p, i) {
+  // 카드에는 회원 두 줄, 게스트 한 줄까지만(인원이 많아도 카드 크기가 같게), 전체와 대기 명단은 '명단 모두 보기' 창에서 (소유자 2026-12-29)
+  function names(m, q, full) {
+    function row(t, c, a) { return '<p class="mt-names' + (c ? '' : ' w') + '"><span class="nb">' + (c ? '<i class="' + c + '"></i>' : '') + t + '</span>' + '<br>' + (a.length ? '' : '<span class="no">' + (en ? 'None yet' : '아직 없어요') + '</span>') + a.map(function (p, i) {
       return '<span class="nb' + (p.me ? ' me' : '') + '">' + (p.w || i + 1) + '. ' + esc(p.n) + (p.w ? ' ' + (en ? (p.g ? 'guest' : 'member') : p.g ? '게스트' : '회원') : '') + (p.me ? (en ? ' (me)' : ' (나)') : '') + '</span>'; }).join(' ') + '</p>'; }
     var w = m.people.filter(function (p) { return p.w; }), g = q.y.filter(function (p) { return p.g; }), b = q.y.filter(function (p) { return !p.g; });
-    return row(en ? 'Members ' + b.length : '회원 ' + b.length + '명', 'm', b) + row(en ? 'Guests ' + g.length : '게스트 ' + g.length + '명', 'g', g) + (w.length ? row(en ? 'Waitlist ' + w.length : '대기 ' + w.length + '명', '', w) : '');
+    return row(en ? 'Members ' + b.length : '회원 ' + b.length + '명', 'm', b) + row(en ? 'Guests ' + g.length : '게스트 ' + g.length + '명', 'g', g) + (!full ? '' : w.length ? row(en ? 'Waitlist ' + w.length : '대기 ' + w.length + '명', '', w) : '');
   }
   function mynth(m, p) { var n = nth(m, p); return en ? (p.g ? 'Guest no. ' : 'Member no. ') + n : (p.g ? '게스트 ' : '회원 ') + n + '번째'; }
   function card(m) {
     var q = st(m), off = m.status !== 'open', k = kinds(m), live = !off && !m.started, btn = '', tag = '';
     if (live && q.me) btn = '<button type="button" class="x" data-out="' + q.me.me + '">' + (en ? 'Cancel my spot' : '신청 취소하기') + '</button>';
     else if (live) btn = k.split('').map(function (x) { var n = x === 'm' ? q.ml : q.gl, t = kname(x);   // 남은 자리는 버튼 안에
-      return '<button type="button" class="' + (n ? 'go' : 'w') + '" data-in="' + m.id + '" data-kind="' + x + '"><b><i class="' + x + '"></i>' + (en ? t + (n ? ' sign-up' : ' waitlist') : t + (n ? ' 신청' : ' <span class="nb">대기 신청</span>')) + '</b><small>' + (n ? (en ? n + (n === 1 ? ' spot left' : ' spots left') : n + '자리 남음') : (en ? 'Full' : '자리 다 참')) + '</small></button>'; }).join('');
+      return '<button type="button" class="' + (n ? 'go' : 'w') + '" data-in="' + m.id + '" data-kind="' + x + '"><b><i class="' + x + '"></i>' + (en ? t : t + (n ? ' 신청' : ' 대기')) + '</b><small>' + (n ? (en ? n + (n === 1 ? ' spot left' : ' spots left') : n + '자리 남음') : (en ? 'Join waitlist' : '자리 다 참')) + '</small></button>'; }).join('');
     if (live && k.length < 2) tag = ' <span class="mt-d f">' + (en ? kname(k) + 's only' : kname(k) + '만 받아요') + '</span>';
     return '<article class="mt-card' + (off ? ' off' : '') + (q.me && !off ? ' my' : '') + '" id="m' + m.id + '">' +
       (q.me && !off ? '<p class="mt-mine' + (q.me.w ? ' w' : '') + '"><b>' + (q.me.w ? (en ? 'You are no. ' + q.me.w + ' on the waitlist' : '대기 ' + q.me.w + '번으로 신청했어요') : (en ? 'You are in, ' + mynth(m, q.me).replace(/^./, function (x) { return x.toLowerCase(); }) : mynth(m, q.me) + '로 참석해요')) + '</b>' + (q.me.w ? '<br>' + (en ? 'You move up when a spot opens. No alerts, so check back.' : '자리가 나면 저절로 참석돼요. 알림은 없어요.') : '') + '</p>' : '') +
-      '<div class="mt-t"><div class="mt-hd"><p class="mt-tags"><span class="mt-d' + (live ? '' : ' f') + '">' + (off ? (en ? 'Cancelled' : '이 날은 쉬어요') : m.started ? (en ? 'Started' : '이미 시작했어요') : dday(m, D.today)) + '</span>' + tag + '</p><h3>' + whenH(m) + '</h3></div>' +
-      (off ? '' : '<div><dl>' + gfee(m) + (m.note ? '<dt>' + (en ? 'Note' : '안내') + '</dt><dd>' + esc(m.note) + '</dd>' : '') + '</dl>' +
-        names(m, q) + '</div>' +
-        '<figure>' + court(m.cap, m.mcap == null ? q.y.map(dot) : seats(m, q.y.filter(function (p) { return !p.g; }).map(dot), q.y.filter(function (p) { return p.g; }).map(dot))) + '<figcaption>' + cnt(q.y.length, m.cap) + (q.w ? '<br>' + (en ? q.w + ' waiting' : '대기 ' + q.w + '명') : '') + '</figcaption></figure>') + '</div>' +
+      '<div class="mt-t"><div class="mt-hd"><h3><span>' + esc(dstr(m)) + '</span><span>' + esc(tstr(m)) + '</span></h3><p class="mt-tags"><span class="mt-d' + (live ? '' : ' f') + '">' + (off ? (en ? 'Cancelled' : '이 날은 쉬어요') : m.started ? (en ? 'Started' : '이미 시작했어요') : dday(m, D.today)) + '</span>' + tag + '</p></div>' +
+      (off ? '' : '<dl><dt>' + (en ? 'Signed up' : '신청') + '</dt><dd>' + cnt(q.y.length, m.cap) + '</dd>' + gfee(m) + '</dl>' +
+        court(m.cap, m.mcap == null ? q.y.map(dot) : seats(m, q.y.filter(function (p) { return !p.g; }).map(dot), q.y.filter(function (p) { return p.g; }).map(dot))) +
+        '<div class="mt-nm">' + (m.note ? '<p class="mt-nt">' + esc(m.note) + '</p>' : '') + names(m, q) + (m.people.length ? '<p class="mt-all"><span>' + (q.w ? (en ? q.w + ' waiting' : '대기 ' + q.w + '명') : '') + '</span><button type="button" data-all="' + m.id + '">' + (en ? 'Full list' : '명단 모두 보기') + '</button></p>' : '') + '</div>') + '</div>' +
       (btn ? '<div class="mt-a' + (live && !q.me && k.length > 1 ? ' two' : '') + '">' + btn + '<button type="button" data-share="' + m.id + '">' + (en ? 'Share' : '공유') + '</button></div>' : '') + '</article>';
   }
   function draw() {
@@ -333,6 +334,7 @@
     $('mt-more').addEventListener('click', function () { var n = $('mt-cards').children.length; all = true; draw(); var c = $('mt-cards').children[n]; if (c) { c.tabIndex = -1; c.focus({ preventScroll: true }); } });
     $('mt-cards').addEventListener('click', function (e) {
       var b = e.target.closest('button'), m; if (!b || busy) return;
+      if (b.dataset.all) { m = find(b.dataset.all); return pop(en ? dstr(m) + ' list' : dstr(m) + ' 명단', '<div class="mt-full">' + (m.note ? '<p>' + esc(m.note) + '</p>' : '') + names(m, st(m), true) + '</div>', en ? 'Close' : '닫기'); }
       if (b.dataset.in) return sheet(b.dataset.in, b.dataset.kind);
       if (b.dataset.out) {
         m = D.meets.filter(function (x) { var y = st(x).me; return y && y.me === +b.dataset.out; })[0];

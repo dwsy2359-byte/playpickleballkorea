@@ -40,7 +40,7 @@ a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(
 @media(max-width:800px){
  .bar{padding:8px 14px;gap:0 10px}
  .bar .lang{padding:0 12px;font-size:14px}
- .bar .mtb{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;background:#1b2f5e;color:#e4f03c;border:1px solid light-dark(#1b2f5e,#e4f03c)}
+ .bar .mtb{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 14px;font-size:15px;font-weight:700;white-space:nowrap;color:light-dark(#14213d,#fff);border:2px solid light-dark(#14213d,#e4f03c)}
  .bar:has(.hbtn) .lang{margin-right:6px}
  .brand{font-size:19px}
  .bar nav{display:none}
@@ -280,6 +280,9 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-share{font:inherit;font-size:14px;margin-top:6px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .op-bar{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line)}
 .op-bar .btn{width:100%;justify-content:center}
+.op-next{position:fixed;z-index:900;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.op-next[hidden]{display:none}
+.op-next .btn{display:flex;width:100%;max-width:640px;min-height:50px;margin:0 auto;justify-content:center}
+.op-form:focus{outline:0}
 .op-bar .btn:disabled{opacity:.5;cursor:default}
 .opbox{background:var(--card);border:1.5px solid var(--court);border-radius:12px;padding:6px 16px 14px;margin:14px 0}
 .opbox h2{font-size:18px;margin:10px 0 4px}

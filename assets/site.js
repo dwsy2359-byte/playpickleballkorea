@@ -254,7 +254,7 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
       tag=over?(en?'Ended':'종료'):go?(en?'Started':'시작함'):s.status!=='open'?(en?'Closed':'신청 마감'):wf?(en?'Full':'마감'):left<=0?(en?'Waitlist open':'대기 신청 가능'):(en?left+' spot'+(left>1?'s':'')+' left':left+'자리 남음');
       var live=can(s),h='<b>'+x(s.start_time.slice(0,5))+'<small>~'+x(s.end_time.slice(0,5))+'</small></b><span><strong>'+x(c.name||s.court_id)+'</strong><small>'+x(lv(s.level))+(s.fee_won!=null?' | '+(en?s.fee_won.toLocaleString('en-US')+' won':s.fee_won.toLocaleString('ko-KR')+'원'):'')+'</small></span>'+
         '<em'+(live?' class="go"':'')+'>'+tag+'<small>'+s.confirmed+'/'+s.capacity+(en?'':'명')+'</small></em>';
-      return '<li'+(live?'':' class="dim"')+'>'+(over?'<div class="r">'+h+'</div>':'<a class="r" href="'+x(c.url)+'">'+h+'</a>')+'</li>'}).join('')+'</ul>';
+      return '<li'+(live?'':' class="dim"')+'>'+(over?'<div class="r">'+h+'</div>':'<a class="r" href="'+x(c.url)+(live?'#s'+(+s.session_id):'')+'">'+h+'</a>')+'</li>'}).join('')+'</ul>';
   }
   P.onclick=function(){if(wk>-1){wk--;pick();draw()}};N.onclick=function(){if(wk<nW-1){wk++;pick();draw()}};
   D.onclick=function(ev){var b=ev.target.closest('button[data-d]');if(b&&!b.disabled){sel=b.dataset.d;draw()}};

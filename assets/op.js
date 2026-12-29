@@ -53,7 +53,7 @@
     rule: function (h, w) { return h + '시간 전까지 무료 취소, 이후 취소비 ' + w + '. 대기는 언제든 무료.'; },
     ruleFree: function (h) { return '시작 ' + h + '시간 전까지 무료 취소예요.'; },
     won: function (n) { return n.toLocaleString('ko-KR') + '원'; },
-    pick: '시간을 골라 주세요', apply: function (n) { return n > 1 ? n + '개 한 번에 신청하기' : '신청하기'; }, update: '내 정보 고치기',
+    pick: '시간을 골라 주세요', apply: function (n) { return n > 1 ? n + '개 한 번에 신청하기' : '신청하기'; }, next: function (n) { return n + '개 선택, 신청하기'; }, update: '내 정보 고치기',
     askCancel: '이 모임 신청을 취소할까요?',
     askLate: function (h, w) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요. 늦은 취소비 ' + w + '은 코트에 직접 내 주세요. 취소할까요?'; },
     askLate0: function (h) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요 (취소비 없음). 취소할까요?'; },
@@ -87,7 +87,7 @@
     rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before, then a ' + w + ' fee. Waitlist: always free.'; },
     ruleFree: function (h) { return 'Free cancellation until ' + h + ' hours before the start.'; },
     won: function (n) { return n.toLocaleString('en-US') + ' won'; },
-    pick: 'Pick a time slot', apply: function (n) { return n > 1 ? 'Sign up for ' + n : 'Sign up'; }, update: 'Update my details',
+    pick: 'Pick a time slot', apply: function (n) { return n > 1 ? 'Sign up for ' + n : 'Sign up'; }, next: function (n) { return n + ' selected, sign up'; }, update: 'Update my details',
     askCancel: 'Cancel this sign-up?',
     askLate: function (h, w) { return 'It is less than ' + h + ' hours before the start, so this counts as a late cancellation. Please pay the ' + w + ' late fee to the court directly. Cancel?'; },
     askLate0: function (h) { return 'It is less than ' + h + ' hours before the start, so this is recorded as a late cancellation (no fee). Cancel?'; },
@@ -461,6 +461,23 @@
     var n = Object.keys(sel).length, b = $('op-submit');
     b.textContent = n ? T.apply(n) : (myLive().length ? T.update : T.pick);
     b.disabled = !n && !myLive().length;
+    nextBar();
+  }
+  // 모임을 골랐는데 신청서가 아직 화면 아래에 있으면, 화면 맨 아래에 신청서로 내려가는 버튼을 띄움 (신청서가 보이면 신청서의 버튼이 대신함)
+  var nx = null, below = false;
+  function nextBar() {
+    var n = Object.keys(sel).length, f = $('op-form');
+    if (!nx) {
+      if (!n || !window.IntersectionObserver) return;
+      nx = document.createElement('div'); nx.className = 'op-next'; nx.hidden = true;
+      nx.innerHTML = '<button type="button" class="btn"></button>'; document.body.appendChild(nx);
+      nx.firstChild.addEventListener('click', function () {
+        f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true });
+        f.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+      new IntersectionObserver(function (a) { below = !a[a.length - 1].isIntersecting; nextBar(); }, { rootMargin: '99999px 0px -90px 0px' }).observe(f);   // 위로 지나간 것은 보이는 것으로 침: 맨 위로 한 번에 올라와도 다시 뜸
+    }
+    nx.firstChild.textContent = T.next(n); nx.hidden = !n || !below || f.hidden;
   }
   function msg(t, bad) { var m = $('op-msg'); m.textContent = t; m.className = 'op-msg' + (bad ? ' bad' : ''); }
   function load() {

@@ -31,9 +31,9 @@ document.querySelectorAll('[data-share]').forEach(function(b){
   });
 });
 
-/* court pages: mark today (Korea time) in the opening days row, and copy the address */
+/* court and club pages: a small 오늘 / Today label above today's cell (Korea time) in the days row, and copy the address */
 var wk=document.querySelector('.cp .week');
-if(wk){var wi=(new Date(Date.now()+9*36e5).getUTCDay()+6)%7;if(wk.children[wi])wk.children[wi].classList.add('td')}
+if(wk){var wi=(new Date(Date.now()+9*36e5).getUTCDay()+6)%7;if(wk.children[wi])wk.children[wi].insertAdjacentHTML('afterbegin','<em>'+(ko?'오늘':'Today')+'</em>')}
 document.querySelectorAll('[data-copy]').forEach(function(b){var t=b.textContent;
   b.addEventListener('click',function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent=b.dataset.done;setTimeout(function(){b.textContent=t},1600)},function(){})})});
 

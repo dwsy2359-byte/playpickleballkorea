@@ -36,7 +36,7 @@
   }
   ['input', 'change', 'compositionend'].forEach(function (n) { document.addEventListener(n, run, true); });
 })();
-// 클럽 모집: 신청 화면(meet/<클럽>.html), 모집 목록(meet/), 클럽 페이지의 '모임 신청' 상자. 데이터베이스 함수는 supabase/club_meets.sql
+// 클럽 모임: 신청 화면(meet/<클럽>.html), 모집 목록(meet/), 클럽 페이지의 '모임 신청' 상자. 데이터베이스 함수는 supabase/club_meets.sql
 // 회원 링크의 키(#m=)는 페이지 맨 앞 스크립트가 주소에서 지우고 localStorage(cm_m_<클럽>)로 옮긴다: 방문 통계나 공유 주소에 섞이지 않게
 // localStorage에는 기기 값(op_device, 모집판과 같이 씀), 이름, 레벨, 회원 키만 둔다. 전화번호는 저장하지 않는다
 (function () {

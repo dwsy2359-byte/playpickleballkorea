@@ -1,4 +1,4 @@
-// 클럽 모집 예시 (meet/sample.html, meet/admin-sample.html, 2026-12-28 소유자 요청: 예시로 만들어 실제 사이트에)
+// 클럽 모임 예시 (meet/sample.html, meet/admin-sample.html, 2026-12-28 소유자 요청: 예시로 만들어 실제 사이트에)
 // meet.js와 meet-admin.js를 그대로 쓰고, 서버 대신 이 파일이 답한다. 서버로는 아무것도 보내지 않는다
 // 값은 이 브라우저(localStorage cm_sample)에만 있고 하루가 지나면 처음으로 돌아간다. 적은 전화번호는 저장하지 않고 010-0000-0000으로 바꾼다
 // 규칙은 supabase/club_meets.sql과 같게: 자리(cm__seats), 이름 가리기, 오류 이름

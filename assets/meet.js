@@ -46,11 +46,11 @@
   var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var LV = { '처음': 'First time', '초급': 'Beginner', '중급': 'Intermediate', '상급': 'Advanced' };
   var ERR = en ? { phone: 'Please check the phone number (starts with 010).', name: 'Please enter a name of 2 to 12 letters.', chars: 'Please leave out symbols like / and phone numbers.', level: 'Please choose your level. Not sure? Tap First time.', consent: 'Please tick the privacy box.', member: 'The link has changed. Open the new link from the group chat.',
-      already: 'You already signed up for this meet.', dup: 'This name is already on the list. If it is you, open the link in the app you signed up with. If not, add a letter, for example Kim B.', dupg: 'This name and phone number are already on the list. Open the link in the app you signed up with to see it.', closed: 'This meet is not taking sign-ups.', started: 'This meet has already started.',
-      members_only: 'This meet is for members only.', guests_only: 'This meet is for guests only.', guest_closed: 'Guest sign-up has closed.', limit: 'Too many sign-ups today. Please try again tomorrow.', full: 'The waitlist is full too.', not_yours: 'Cancel in the browser you signed up with, or ask the club.', net: 'Could not connect. Please try again.', slow: 'No answer yet. Please try again in a moment. Tapping twice will not sign you up twice.' }
+      already: 'You already signed up for this meet.', tail: 'Enter the last 4 digits of your phone number.', link_wrong: 'No sign-up found. Check the name and the 4 digits. If it still fails, ask the club.', locked: 'Too many wrong tries. Try again in 30 minutes, or ask the club.', dup: 'This name is already on the list, with a different number. If it is not you, add a letter, for example Kim B.', dupg: 'This name and phone number are already on the list.', closed: 'This meet is not taking sign-ups.', started: 'This meet has already started.',
+      members_only: 'This meet is for members only.', guests_only: 'This meet is for guests only.', guest_closed: 'Guest sign-up has closed.', limit: 'Too many sign-ups today. Please try again tomorrow.', full: 'The waitlist is full too.', not_yours: 'Use "I signed up on another phone or app" below to find it first, or ask the club.', net: 'Could not connect. Please try again.', slow: 'No answer yet. Please try again in a moment. Tapping twice will not sign you up twice.' }
     : { phone: '전화번호를 확인해 주세요. 010부터 숫자 11자리예요.', name: '이름을 두 글자 이상 적어 주세요.', chars: '이름에 / 같은 기호나 전화번호는 넣을 수 없어요.', level: '레벨을 하나 골라 주세요. 잘 모르면 처음을 누르세요.', consent: '개인정보 동의 칸을 눌러 체크해 주세요.', member: '링크가 바뀌었어요. 카톡방의 새 링크로 들어와 주세요.',
-      already: '이미 신청한 모임이에요.', dup: '이미 명단에 있는 이름이에요. 본인이면 신청할 때 쓴 앱(카톡이나 인터넷)에서 여세요. 다른 분이면 김민수B처럼 글자를 붙여 주세요.', dupg: '이 이름과 전화번호로 이미 신청했어요. 신청할 때 쓴 앱(카톡이나 인터넷)에서 열면 보여요.', closed: '지금은 신청을 받지 않는 모임이에요.', started: '이미 시작한 모임이에요.',
-      members_only: '회원만 신청하는 모임이에요.', guests_only: '게스트만 신청하는 모임이에요.', guest_closed: '게스트 신청이 마감됐어요.', limit: '오늘은 신청이 너무 많아요. 내일 다시 해 주세요.', full: '대기 자리도 다 찼어요.', not_yours: '신청할 때 쓴 휴대폰과 앱에서만 취소할 수 있어요. 안 되면 모임장에게 말해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.', slow: '답이 늦어요. 잠시 뒤 다시 눌러 주세요. 두 번 눌러도 한 번만 신청돼요.' };
+      already: '이미 신청한 모임이에요.', tail: '휴대폰 번호 뒤 4자리를 숫자로 적어 주세요.', link_wrong: '맞는 신청이 없어요. 이름과 번호 4자리를 확인해 주세요. 안 되면 모임장에게 말해 주세요.', locked: '여러 번 틀려서 30분 동안 찾을 수 없어요. 급하면 모임장에게 말해 주세요.', dup: '번호가 다른 같은 이름이 명단에 있어요. 다른 분이면 김민수B처럼 글자를 붙여 주세요.', dupg: '이 이름과 전화번호로 이미 신청했어요.', closed: '지금은 신청을 받지 않는 모임이에요.', started: '이미 시작한 모임이에요.',
+      members_only: '회원만 신청하는 모임이에요.', guests_only: '게스트만 신청하는 모임이에요.', guest_closed: '게스트 신청이 마감됐어요.', limit: '오늘은 신청이 너무 많아요. 내일 다시 해 주세요.', full: '대기 자리도 다 찼어요.', not_yours: '아래에서 내 신청을 먼저 찾아 주세요. 안 되면 모임장에게 말해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.', slow: '답이 늦어요. 잠시 뒤 다시 눌러 주세요. 두 번 눌러도 한 번만 신청돼요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function favs() { try { var a = JSON.parse(ls('pl_fav')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -309,7 +309,7 @@
     $('mt-my').hidden = !mine.length;
     $('mt-cards').innerHTML = a.filter(function (m) { return n++ < cut || mine.indexOf(m) >= 0; }).map(card).join('');
     $('mt-more').hidden = all || a.length <= cut; $('mt-more').textContent = en ? 'Show ' + (a.length - cut) + ' later meets' : '그 뒤 모임 ' + (a.length - cut) + '개 더 보기';
-    $('mt-cards').hidden = !a.length; $('mt-empty').hidden = !!a.length; $('mt-tip').hidden = !a.length;
+    $('mt-cards').hidden = !a.length; $('mt-empty').hidden = !!a.length; $('mt-tip').hidden = !a.length; $('mt-lp').hidden = !a.length || !!mine.length;
   }
   function load() {
     return rpc('cm_week', { p_club: C.club, p_device: dev, p_member: mk }).then(function (j) {
@@ -330,13 +330,13 @@
     var k = kd, q = st(cur), wait = !(k === 'm' ? q.ml : q.gl);
     $('mt-dt').textContent = en ? kname(k) + (wait ? ' waitlist' : ' sign-up') : kname(k) + (wait ? ' 대기 신청' : ' 신청');
     $('mt-ds').innerHTML = rows(cur, k !== 'm') + (wait ? '<p>' + (en ? 'Full. You move up when a spot opens.' : '자리가 다 찼어요. 자리가 나면 순서대로 참석돼요.') + '</p>' : '');
-    $('mt-pw').hidden = $('mt-cw').hidden = k !== 'g'; $('mt-pv').hidden = k === 'g';   // 회원은 이름과 레벨만 받아서 동의 칸 없이 안내 링크만 (2026-12-29 소유자 결정)
+    $('mt-pw').hidden = $('mt-cw').hidden = k !== 'g'; $('mt-pv').hidden = $('mt-tw').hidden = k === 'g';   // 회원은 동의 칸 없이 안내 링크만, 전화번호 대신 뒤 4자리 (2026-12-29 소유자 결정)
     $('mt-go').textContent = wait ? (en ? 'Join the waitlist' : '대기 신청하기') : (en ? 'Sign up' : '신청하기');
   }
   function err(k, t) {   // 틀린 칸 바로 아래에 적고 그 칸으로 옮긴다. k가 없으면 지우기만
-    var w = { name: 'n', level: 'l', phone: 'p', consent: 'c' }, x = w[k] || (w[k] = 'z');
-    ['n', 'l', 'p', 'c'].forEach(function (i) { $('mt-e' + i).textContent = ''; }); $('mt-e').textContent = '';
-    ['mt-n', 'mt-p', 'mt-ok'].forEach(function (i) { $(i).removeAttribute('aria-invalid'); });
+    var w = { name: 'n', level: 'l', phone: 'p', tail: 't', consent: 'c' }, x = w[k] || (w[k] = 'z');
+    ['n', 'l', 'p', 't', 'c'].forEach(function (i) { $('mt-e' + i).textContent = ''; }); $('mt-e').textContent = '';
+    ['mt-n', 'mt-p', 'mt-t', 'mt-ok'].forEach(function (i) { $(i).removeAttribute('aria-invalid'); });
     if (!k) return;
     if (x === 'z') { $('mt-e').textContent = t; $('mt-e').scrollIntoView({ block: 'nearest' }); return; }
     $('mt-e' + x).textContent = t; var f = x === 'l' ? document.querySelector('[name=mtl]') : $(x === 'c' ? 'mt-ok' : 'mt-' + x);
@@ -351,12 +351,12 @@
     var p = find(m.id), me = p && st(p).me;
     pop(wait ? (en ? 'You are no. ' + wait + ' on the waitlist' : '대기 ' + wait + '번으로 신청됐어요') : (en ? 'You are in' : '신청됐어요'), rows(m, g).replace('</dl>', me && !me.w ? '<dt>' + (en ? 'Order' : '순서') + '</dt><dd>' + mynth(p, me) + '</dd></dl>' : '</dl>') +
       (wait ? '<p>' + (en ? '<b>No spot yet.</b> You move up when one opens. No alerts, so check back.' : '<b>아직 참석이 아니에요.</b> 자리가 나면 저절로 참석돼요. 알림은 없어요.') + '</p>' : '') +
-      '<p>' + (/KAKAOTALK/i.test(navigator.userAgent) ? (en ? 'To cancel, open this link again inside KakaoTalk.' : '취소는 <b>카톡에서</b> 이 링크를 다시 열어 주세요.') : en ? 'To cancel, open this link again on this phone, in the app you are using now.' : '취소는 이 휴대폰에서, <b>지금 쓰는 앱으로</b> 이 링크를 다시 열어 주세요.') + '</p>' + (kept ? '<p>' + (en ? 'We saved this club for you. It shows at the top of Club meets.' : '이 클럽을 저장했어요. 클럽 모임 목록 맨 위에 보여요.') + '</p>' : ''), en ? 'OK' : '확인');
+      '<p>' + (en ? 'To cancel, open this link again.' : '취소하려면 이 링크를 다시 열어 주세요.') + '</p>' + (kept ? '<p>' + (en ? 'We saved this club for you. It shows at the top of Club meets.' : '이 클럽을 저장했어요. 클럽 모임 목록 맨 위에 보여요.') + '</p>' : ''), en ? 'OK' : '확인');
   }
   function page() {
     dev = device(); mk = ls('cm_m_' + C.club) || null;
     load().catch(down);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !$('mt-dg').open && !$('mt-rs').open) load().catch(function () {}); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !$('mt-dg').open && !$('mt-rs').open && !$('mt-lk').open) load().catch(function () {}); });
     $('mt-again').addEventListener('click', function () { $('mt-down').hidden = true; $('mt-load').hidden = false; load().catch(down); });
     $('mt-more').addEventListener('click', function () { var n = $('mt-cards').children.length; all = true; draw(); var c = $('mt-cards').children[n]; if (c) { c.tabIndex = -1; c.focus({ preventScroll: true }); } });
     $('mt-cards').addEventListener('click', function (e) {
@@ -374,7 +374,7 @@
         if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t, url: u }).catch(function () {});
         else navigator.clipboard.writeText(t + '\n' + u).then(function () { toast(en ? 'Copied.' : '모임 안내를 복사했어요. 카톡에 붙여 넣으세요.'); }).catch(function () { toast(u); }); }
     });
-    $('mt-x').addEventListener('click', function () { $('mt-dg').close(); });
+    $('mt-x').addEventListener('click', function () { $('mt-dg').close(); }); finder();
     $('mt-no').addEventListener('click', function () { $('mt-rs').close(); });
     $('mt-form').addEventListener('submit', function (e) {
       e.preventDefault(); if (busy) return;
@@ -382,10 +382,11 @@
       if (n.length < 2) return err('name', ERR.name);
       if (!l) return err('level', ERR.level);
       if (k === 'g' && !/^01[016789]\d{7,8}$/.test($('mt-p').value.replace(/\D/g, ''))) return err('phone', ERR.phone);
+      if (k === 'm' && !/^\d{4}$/.test($('mt-t').value)) return err('tail', ERR.tail);
       if (k === 'g' && !$('mt-ok').checked) return err('consent', ERR.consent);
       function saved() { ls('cm_profile', JSON.stringify({ n: n, l: l })); kept = C.club !== 'sample' && fav(C.club, true); $('mt-dg').close(); }   // 신청한 클럽은 저장한 곳에 (2026-12-29 소유자 요청)
       busy = true; go.disabled = true; go.textContent = en ? 'Sending...' : '신청하는 중이에요...'; err();
-      rpc('cm_signup', { p_meet: cur.id, p_name: n, p_level: l, p_phone: k === 'm' ? null : $('mt-p').value, p_device: dev, p_consent: true /* 게스트는 동의, 회원은 안내 링크를 보인 것. DB는 참만 받고 저장하지 않는다 */, p_member: k === 'm' ? mk : null }).then(function (j) {
+      rpc('cm_signup', { p_meet: cur.id, p_name: n, p_level: l, p_phone: k === 'm' ? null : $('mt-p').value, p_device: dev, p_consent: true /* 게스트는 동의, 회원은 안내 링크를 보인 것. DB는 참만 받고 저장하지 않는다 */, p_member: k === 'm' ? mk : null, p_tail: k === 'm' ? $('mt-t').value : null }).then(function (j) {
         ga('club_meet_signup'); saved(); var m = cur; return load().catch(function () {}).then(function () { done(m, j.wait_no, k === 'g'); });
       }).catch(function (x) {
         var c = ERR[x && x.code] ? x.code : 'net';
@@ -393,8 +394,27 @@
           go.textContent = en ? 'Checking...' : '신청됐는지 확인하는 중이에요...';
           return load().then(function () { var m = find(cur.id), y = m && st(m).me; if (!y) return err(c, ERR[c]); saved(); done(m, y.w, y.g); }, function () { err('net', ERR.slow); });
         }
-        err(c === 'dup' ? 'name' : c, c === 'dup' && k === 'g' ? ERR.dupg : c === 'name' ? ERR.chars : ERR[c]); if (/closed|started|member/.test(c)) load().catch(function () {});
+        if (c === 'dup') return link(n, k === 'm' ? $('mt-t').value : $('mt-p').value.replace(/\D/g, '').slice(-4)).catch(function () {}).then(function () {   // 다른 앱에서 신청해 둔 본인이면 그 신청을 이 기기에 잇는다
+          var y = find(cur.id) && st(find(cur.id)).me; if (y) { saved(); found(ERR.already); } else err('name', k === 'g' ? ERR.dupg : ERR.dup); });
+        err(c, c === 'name' ? ERR.chars : ERR[c]); if (/closed|started|member/.test(c)) load().catch(function () {});
       }).then(function () { busy = false; go.disabled = false; go.textContent = was; });
+    });
+  }
+  // 다른 휴대폰이나 앱에서 한 신청 찾기 (2026-12-29 소유자 결정): 이름과 휴대폰 번호 뒤 4자리
+  function link(n, d) { return rpc('cm_link', { p_club: C.club, p_name: n, p_tail: d, p_device: dev }).then(function (j) { if (!j.linked) throw { code: j.error || 'link_wrong' }; return load(); }); }
+  function found(t) {
+    pop(t, '<ul>' + D.meets.filter(function (m) { return m.status === 'open' && st(m).me; }).map(function (m) { return '<li>' + whenH(m) + '</li>'; }).join('') + '</ul><p>' + (en ? 'To cancel, tap <b>Cancel my spot</b> on the meet.' : '취소하려면 모임에서 <b>신청 취소하기</b>를 누르세요.') + '</p>', en ? 'OK' : '확인', null, function () { if (!$('mt-my').hidden) $('mt-my').scrollIntoView({ block: 'start' }); });
+  }
+  function finder() {
+    var bad = function (t, i) { $('mt-le').textContent = t; if (i) $(i).focus(); }, go = $('mt-lg'), was = go.textContent;
+    document.querySelectorAll('[data-lk]').forEach(function (b) { b.addEventListener('click', function () { var p = {}; try { p = JSON.parse(ls('cm_profile')) || {}; } catch (e) {} $('mt-ln').value = $('mt-ln').value || p.n || ''; bad(''); $('mt-lk').showModal(); }); });
+    $('mt-lx').addEventListener('click', function () { $('mt-lk').close(); });
+    ['mt-t', 'mt-ld'].forEach(function (i) { $(i).addEventListener('input', function () { var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; }); });
+    $('mt-lf').addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return; var n = $('mt-ln').value.trim(), d = $('mt-ld').value;
+      if (n.length < 2) return bad(ERR.name, 'mt-ln'); if (!/^\d{4}$/.test(d)) return bad(ERR.tail, 'mt-ld');
+      busy = true; go.disabled = true; go.textContent = en ? 'Looking...' : '찾는 중이에요...'; bad('');
+      link(n, d).then(function () { $('mt-lk').close(); $('mt-ld').value = ''; found(en ? 'Found your sign-up' : '신청을 찾았어요'); }).catch(function (x) { bad(ERR[x && x.code] || ERR.net); }).then(function () { busy = false; go.disabled = false; go.textContent = was; });
     });
   }
   function init() { if (C.kind === 'hub') hub(); else if (C.kind === 'box') box(); else page(); }

@@ -1,6 +1,6 @@
 // 클럽 모임 예시 (meet/sample.html, meet/admin-sample.html, 2026-12-28 소유자 요청: 예시로 만들어 실제 사이트에)
 // meet.js와 meet-admin.js를 그대로 쓰고, 서버 대신 이 파일이 답한다. 서버로는 아무것도 보내지 않는다
-// 값은 이 브라우저(localStorage cm_sample)에만 있고 하루가 지나면 처음으로 돌아간다. 적은 전화번호는 저장하지 않고 010-0000-0000으로 바꾼다
+// 값은 이 브라우저(localStorage cm_sample)에만 있고 하루가 지나면 처음으로 돌아간다. 적은 전화번호는 저장하지 않고 010-0000-0000으로, 뒤 4자리는 0000으로 바꾼다 (처음부터 있는 회원은 1234)
 // 규칙은 supabase/club_meets.sql과 같게: 자리(cm__seats), 이름 가리기, 오류 이름
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
   function meet(s, r, date) { var m = { id: ++s.n, sid: r.id || null, date: date, start: r.start, end: r.end, cap: r.cap, gcap: r.gcap, mcap: r.mcap, fee: r.fee, note: r.note, gday: r.gday, gtime: r.gtime, status: 'open', people: [] }; s.meets.push(m); return m; }
   function gen(s) { s.series.forEach(function (r) { for (var d = r.first; d <= day(27) || d === r.first; d = add(d, 7)) if (!s.meets.some(function (m) { return m.sid === r.id && m.date === d; })) meet(s, r, d); }); }
   function seed() {
-    var s = { day: day(0), n: 100, series: [], meets: [] }, put = function (m, a) { a.forEach(function (x) { var g = x[0] === '*'; m.people.push({ id: ++s.n, n: x.replace('*', ''), g: g, l: ['처음', '초급', '중급'][s.n % 3], t: g ? '01000000000' : null, d: 'x', a: false }); }); };
+    var s = { day: day(0), n: 100, series: [], meets: [] }, put = function (m, a) { a.forEach(function (x) { var g = x[0] === '*'; m.people.push({ id: ++s.n, n: x.replace('*', ''), g: g, l: ['처음', '초급', '중급'][s.n % 3], t: g ? '01000000000' : null, e: g ? null : '1234', d: 'x', a: false }); }); };
     s.series.push({ id: ++s.n, first: day(2), start: '19:00', end: '21:00', cap: 12, gcap: 4, mcap: 8, fee: '5,000원', note: '실내 운동화를 챙겨 주세요', gday: 1, gtime: '21:00' });
     gen(s);
     put(s.meets[0], ['김영수', '이순자', '박정호', '*최미경', '정동훈', '한경희', '*윤재석', '장명숙']);
@@ -39,14 +39,15 @@
       return out(m, function (p, w) { var me = p.d === b.p_device, o = { n: me ? p.n : mask(p.n), g: p.g, w: w }; if (me) o.me = p.id; return o; }); }) }; },
     cm_signup: function (s, b) {
       var n = name(b.p_name), g = b.p_member == null, m = find(s, b.p_meet), id = ++s.n;
-      if (!b.p_level) err('level'); if (g && !/^010\d{8}$/.test(String(b.p_phone).replace(/\D/g, ''))) err('phone');
+      if (!b.p_level) err('level'); if (!g && !/^\d{4}$/.test(b.p_tail)) err('tail'); if (g && !/^010\d{8}$/.test(String(b.p_phone).replace(/\D/g, ''))) err('phone');
       if (m.status !== 'open') err('closed'); if (past(m, 'start')) err('started'); if (g && !m.gcap) err('members_only'); if (!g && m.mcap === 0) err('guests_only'); if (g && over(m)) err('guest_closed');
       if (m.people.some(function (p) { return p.d === b.p_device; })) err('already'); if (m.people.some(function (p) { return p.g === g && !g && p.n === n; })) err('dup');
-      m.people.push({ id: id, n: n, g: g, l: b.p_level, t: g ? '01000000000' : null, d: b.p_device, a: false });
+      m.people.push({ id: id, n: n, g: g, l: b.p_level, t: g ? '01000000000' : null, e: g ? null : '0000', d: b.p_device, a: false });
       return { id: id, wait_no: seats(m)[m.people.length - 1] }; },
+    cm_link: function (s, b) { var k = 0; s.meets.forEach(function (m) { if (!past(m, 'end') && !m.people.some(function (p) { return p.d === b.p_device; })) m.people.forEach(function (p) { if (p.n === String(b.p_name).trim() && (p.e || (p.t || '').slice(-4)) === b.p_tail) { p.d = b.p_device; k++; } }); }); return k ? { linked: k } : { linked: 0, error: 'link_wrong' }; },
     cm_cancel: function (s, b) { s.meets.forEach(function (m) { m.people = m.people.filter(function (p) { return !(p.id === b.p_signup && p.d === b.p_device); }); }); return { ok: true }; },
     cm_admin: function (s) { return { club: CLUB, today: s.day, guest_end: true, series: s.series.map(function (r) { return { id: r.id, weekday: new Date(r.first + 'T00:00:00Z').getUTCDay() || 7, start: r.start, end: r.end, cap: r.cap, mcap: r.mcap, gcap: r.gcap, fee: r.fee, note: r.note, gday: r.gday, gtime: r.gtime }; }),
-      meets: sort(s.meets).map(function (m) { return out(m, function (p, w) { return { id: p.id, n: p.n, g: p.g, l: p.l, t: p.t, w: w, a: p.a }; }); }) }; },
+      meets: sort(s.meets).map(function (m) { return out(m, function (p, w) { return { id: p.id, n: p.n, g: p.g, l: p.l, t: p.t, e: p.e, w: w, a: p.a }; }); }) }; },
     cm_admin_save: function (s, b) {
       var c = caps(b), k, m;
       if (b.p_id) { m = find(s, b.p_id); for (k in c) m[k] = c[k]; return { ok: true }; }

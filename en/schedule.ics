@@ -17,21 +17,6 @@ TZNAME:KST
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:hangang-2026-11-29-xd@playpickleballkorea.com
-DTSTAMP:20261229T000000Z
-DTSTART;TZID=Asia/Seoul:20261129T120000
-DTEND;TZID=Asia/Seoul:20261129T150000
-SUMMARY:Weekend Han River League amateur tournament: mixed doubles 2.5 (32
-  teams)
-DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩60\,000 
- per team\nRegistration: November 4 00:00 ~ November 27 15:00 (CameraFi St
- udio app)\n2.5 division: DUPR under 3.0\nSource: 카메라파이 스튜
- 디오 대회 페이지 https://studio.camerafi.com/ko/event/6159\nCheck 
- with the organizer before you go.
-LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
-URL:https://studio.camerafi.com/ko/event/6159
-END:VEVENT
-BEGIN:VEVENT
 UID:jeju-open-2026-12-05@playpickleballkorea.com
 DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20261205

@@ -797,6 +797,13 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 @media(min-width:760px){.mt-g{grid-template-columns:110px minmax(0,1fr)}.mt-g .list{grid-template-columns:1fr 1fr}.mt-g h3{font-size:26px}}
 .mt-none{background:var(--court2);padding:4px 16px 14px;margin:0 0 14px}
 #mt-list em{font-style:normal;display:inline-block}#mt-list em.on{color:var(--ink);font-weight:700}
+/* 하트: 저장한 클럽은 광고 다음 맨 위 (2026-12-29 소유자 요청) */
+.list li:has(>.mt-heart){position:relative}.list li:has(>.mt-heart)>a>b{padding-right:36px}
+.mt-heart{position:absolute;right:3px;top:3px;width:48px;height:48px;padding:12px;border:0;background:none;cursor:pointer}
+.mt-heart svg,#mt-sv svg{display:block;width:24px;height:24px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linejoin:round}.mt-heart:hover svg{stroke:#e0344b}
+#mt-list~#mt-toast,:has(>#mt-list)~#mt-toast{bottom:96px}   /* 휴대폰 하단 탭 위에 */
+.mt-heart[aria-pressed=true] svg,#mt-sv svg{fill:#e0344b;stroke:#e0344b}
+.mt-filter #mt-sv{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:0 10px;flex:none}.mt-res:has(>#mt-sv:not([hidden])){gap:10px}#mt-sv svg{width:20px;height:20px}.mt-filter #mt-sv[hidden]{display:none}#mt-sv[aria-pressed=true] svg{fill:#fff;stroke:#fff}
 /* 홍보하는 클럽: 지도 화면 카드와 같은 금색 테두리와 '광고' 표시 */
 #mt-list .spc>a{border:3px solid #ffc531}.tagad{display:inline-block;margin-left:4px;padding:2px 8px;background:#ffc531;color:#3a2c00;font:700 13px/1.4 "Noto Sans KR",system-ui,sans-serif;vertical-align:2px}
 .mt-box{background:var(--court2);padding:4px 16px 16px;margin:20px 0}.mt-box[hidden]{display:none}.mt-box h2{margin-top:12px}.mt-box ul{list-style:none;padding:0;margin:0 0 12px}.mt-box li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:8px 0;border-top:1px solid var(--line);line-height:1.5;font-size:16px}.mt-box .btn{display:flex;justify-content:center;min-height:54px;font-size:18px}

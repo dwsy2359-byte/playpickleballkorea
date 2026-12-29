@@ -330,7 +330,8 @@
     var k = kd, q = st(cur), wait = !(k === 'm' ? q.ml : q.gl);
     $('mt-dt').textContent = en ? kname(k) + (wait ? ' waitlist' : ' sign-up') : kname(k) + (wait ? ' 대기 신청' : ' 신청');
     $('mt-ds').innerHTML = rows(cur, k !== 'm') + (wait ? '<p>' + (en ? 'Full. You move up when a spot opens.' : '자리가 다 찼어요. 자리가 나면 순서대로 참석돼요.') + '</p>' : '');
-    $('mt-pw').hidden = k !== 'g'; $('mt-go').textContent = wait ? (en ? 'Join the waitlist' : '대기 신청하기') : (en ? 'Sign up' : '신청하기');
+    $('mt-pw').hidden = $('mt-cw').hidden = k !== 'g'; $('mt-pv').hidden = k === 'g';   // 회원은 이름과 레벨만 받아서 동의 칸 없이 안내 링크만 (2026-12-29 소유자 결정)
+    $('mt-go').textContent = wait ? (en ? 'Join the waitlist' : '대기 신청하기') : (en ? 'Sign up' : '신청하기');
   }
   function err(k, t) {   // 틀린 칸 바로 아래에 적고 그 칸으로 옮긴다. k가 없으면 지우기만
     var w = { name: 'n', level: 'l', phone: 'p', consent: 'c' }, x = w[k] || (w[k] = 'z');
@@ -381,10 +382,10 @@
       if (n.length < 2) return err('name', ERR.name);
       if (!l) return err('level', ERR.level);
       if (k === 'g' && !/^01[016789]\d{7,8}$/.test($('mt-p').value.replace(/\D/g, ''))) return err('phone', ERR.phone);
-      if (!$('mt-ok').checked) return err('consent', ERR.consent);
+      if (k === 'g' && !$('mt-ok').checked) return err('consent', ERR.consent);
       function saved() { ls('cm_profile', JSON.stringify({ n: n, l: l })); kept = C.club !== 'sample' && fav(C.club, true); $('mt-dg').close(); }   // 신청한 클럽은 저장한 곳에 (2026-12-29 소유자 요청)
       busy = true; go.disabled = true; go.textContent = en ? 'Sending...' : '신청하는 중이에요...'; err();
-      rpc('cm_signup', { p_meet: cur.id, p_name: n, p_level: l, p_phone: k === 'm' ? null : $('mt-p').value, p_device: dev, p_consent: true, p_member: k === 'm' ? mk : null }).then(function (j) {
+      rpc('cm_signup', { p_meet: cur.id, p_name: n, p_level: l, p_phone: k === 'm' ? null : $('mt-p').value, p_device: dev, p_consent: true /* 게스트는 동의, 회원은 안내 링크를 보인 것. DB는 참만 받고 저장하지 않는다 */, p_member: k === 'm' ? mk : null }).then(function (j) {
         ga('club_meet_signup'); saved(); var m = cur; return load().catch(function () {}).then(function () { done(m, j.wait_no, k === 'g'); });
       }).catch(function (x) {
         var c = ERR[x && x.code] ? x.code : 'net';

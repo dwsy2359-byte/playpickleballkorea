@@ -143,7 +143,7 @@ if(evf){
 var cal=document.querySelector('.cal');
 if(cal){
   cal.classList.add('js');
-  cal.querySelectorAll('.cal-d').forEach(function(d){if(d.dataset.d===today)d.classList.add('today');else if(d.dataset.d<today)d.classList.add('past')});
+  cal.querySelectorAll('.cal-d').forEach(function(d){if(d.dataset.d===today){d.classList.add('today');if(!d.classList.contains('out'))d.querySelector('.cal-n').insertAdjacentHTML('afterend','<em class="cal-td">'+(ko?'오늘':'Today')+'</em>')}else if(d.dataset.d<today)d.classList.add('past')});
   /* weeks that are over: phones fold them together with last month (site.css .wo) */
   cal.querySelectorAll('.cal-m').forEach(function(m){var ds=m.querySelectorAll('.cal-d');for(var i=0;i+6<ds.length;i+=7)if(ds[i+6].dataset.d<today)for(var k=i;k<i+7;k++)ds[k].classList.add('wo')});
   var dlg=document.querySelector('.cal-dlg');
@@ -245,7 +245,7 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
     var a=week();box.querySelector('.opcal-w').textContent=md(a[0])+' ~ '+md(a[6]);P.disabled=wk<=-1;N.disabled=wk>=nW-1;
     D.innerHTML=a.map(function(d,i){var s=ds(d),n=(S[s]||[]).length,out=s<from||s>end;
       return '<button type="button" data-d="'+s+'" class="'+[s===sel?'on':'',s===today?'td':'',s<today?'past':'',n?'has':''].join(' ')+'" aria-pressed="'+(s===sel)+'"'+(out?' disabled':'')+
-        '><span>'+wd[i]+'</span><b>'+d.getUTCDate()+'</b><i>'+(n?n+(en?'':'개'):'')+'</i></button>'}).join('');
+        '>'+(s===today?'<em>'+(en?'Today':'오늘')+'</em>':'')+'<span>'+wd[i]+'</span><b>'+d.getUTCDate()+'</b><i>'+(n?n+(en?'':'개'):'')+'</i></button>'}).join('');
     var d=new Date(sel+'T00:00:00Z'),l=S[sel]||[],hd='<h3>'+md(d)+' ('+wd[(d.getUTCDay()+6)%7]+')</h3>';
     if(bad){L.innerHTML='<p>'+(en?'Could not load the open play schedule.':'일정을 불러오지 못했어요.')+'</p><button type="button" class="btn sm opcal-re">'+(en?'Try again':'다시 시도')+'</button>';return}
     if(!l.length){L.innerHTML=hd+'<p class="small">'+(sel<today?(en?'No open play on this day.':'이 날은 오픈플레이가 없었어요.'):en?'No open play posted for this day yet.':'이 날은 아직 올라온 오픈플레이가 없어요.')+'</p>';return}

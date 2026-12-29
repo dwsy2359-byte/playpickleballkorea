@@ -480,6 +480,19 @@
     nx.firstChild.textContent = T.next(n); nx.hidden = !n || !below || f.hidden;
   }
   function msg(t, bad) { var m = $('op-msg'); m.textContent = t; m.className = 'op-msg' + (bad ? ' bad' : ''); }
+  // 입력 칸 오류: 문구를 그 칸 바로 아래에 보여 주고 화면 가운데로 옮긴다 (2026-12-29: 전에는 신청 버튼 위에만 나와 화면 밖이었음). 인자가 없으면 지움
+  var FLD = { nickname: 'op-nick', gender: 'op-g-l', level: 'op-level', dupr: 'op-dupr', phone: 'op-phone', pin: 'op-pin', consent: 'op-agree' };
+  function ferr(k) {
+    var p = $('op-fe'), old = document.querySelector('#op-form [aria-invalid]');
+    if (p) p.remove();
+    if (old) { old.removeAttribute('aria-invalid'); old.removeAttribute('aria-describedby'); }
+    if (!k) return;
+    var el = $(FLD[k]), box = el.closest('.op-f, .op-agree'), go = k === 'gender' ? box.querySelector('button') : el;
+    p = document.createElement('p'); p.id = 'op-fe'; p.className = 'op-msg bad op-fe'; p.setAttribute('role', 'alert'); p.textContent = T.err[k];
+    box.after(p); go.setAttribute('aria-invalid', 'true'); go.setAttribute('aria-describedby', 'op-fe');
+    go.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' });
+    box.addEventListener(k === 'gender' ? 'click' : 'input', function () { if ($('op-fe') === p) ferr(); }, { once: true });
+  }
   function load() {
     return api('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; $('op-loading').hidden = true; render(); openHash(); });
   }
@@ -534,15 +547,16 @@
   function submit(ev) {
     ev.preventDefault();
     var nick = $('op-nick').value.trim(), level = $('op-level').value, du = $('op-dupr').value.trim();
-    if (nick.length < 2 || nick.length > 12) { msg(T.err.nickname, 1); $('op-nick').focus(); return; }
-    if (!gender) { msg(T.err.gender, 1); return; }
-    if (!level) { msg(T.err.level, 1); $('op-level').focus(); return; }
-    if (du && !/^\d(\.\d{1,3})?$/.test(du)) { msg(T.err.dupr, 1); $('op-dupr').focus(); return; }
+    ferr();
+    if (nick.length < 2 || nick.length > 12) { ferr('nickname'); return; }
+    if (!gender) { ferr('gender'); return; }
+    if (!level) { ferr('level'); return; }
+    if (du && !/^\d(\.\d{1,3})?$/.test(du)) { ferr('dupr'); return; }
     var ph = phoneOk($('op-phone').value);
-    if (!ph) { msg(T.err.phone, 1); $('op-phone').focus(); return; }
+    if (!ph) { ferr('phone'); return; }
     var pin = $('op-pin').value.trim();
-    if (!/^\d{4}$/.test(pin)) { msg(T.err.pin, 1); $('op-pin').focus(); return; }
-    if (!$('op-agree').checked) { msg(T.err.consent, 1); $('op-agree').focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { ferr('pin'); return; }
+    if (!$('op-agree').checked) { ferr('consent'); return; }
     if (!dev) { msg(T.err.device, 1); return; }
     var ids = Object.keys(sel).map(Number), n = ids.length;
     // 새로 고른 모임이 있으면 그 모임만 신청 (친구 이름으로 신청해도 먼저 한 내 신청은 그대로, 2026-12-22).
@@ -575,7 +589,7 @@
       m.innerHTML = '<b>' + T.done + '</b><br>' + (lines.length ? lines.map(esc).join('<br>') : esc(T.r.updated)) +
         (okNames.length ? '<br><button type="button" class="op-share" data-share="' + esc(T.shareTxt(okNames.join(', '))) + '">' + T.share + '</button>' : '');
       return load();
-    }).catch(function (e) { msg(T.err[e.code] || T.err.net, 1); button(); });
+    }).catch(function (e) { if (FLD[e.code]) { msg(''); ferr(e.code); } else { msg(T.err[e.code] || T.err.net, 1); $('op-msg').scrollIntoView({ block: 'center' }); } button(); });
   }
   function cancel(id) {
     var m = (D.mine || []).filter(function (x) { return x.signup_id === id; })[0]; if (!m) return;

@@ -85,6 +85,7 @@ h3{font-size:18px;margin:22px 0 8px}
 .lede{color:var(--muted);margin:0 0 18px}
 .ko-name{font-size:15px;margin:-6px 0 14px}
 .warn{background:light-dark(#fde7d7,#4a2a17);border-radius:10px;padding:10px 14px;font-size:15px}
+.cp-nt{margin:0 0 14px;border:2px solid light-dark(#c2571a,#e08a4a);font-size:16px;line-height:1.55}.cp-nt b{display:block;font-size:17px}
 table.facts{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:16px}
 .facts th,.facts td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
 .facts tr:last-child th,.facts tr:last-child td{border-bottom:0}
@@ -272,6 +273,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-more{font-size:13.5px;color:var(--muted);margin:-6px 0 12px 28px}.op-more summary{cursor:pointer}.op-more p{margin:6px 0 0}
 .op-msg{font-size:15px;margin:8px 0}
 .op-msg.bad{color:light-dark(#b00020,#ff8a8a)}
+.op-fe{margin:0 0 10px;font-weight:700;line-height:1.5}.op-form [aria-invalid=true]{border-color:light-dark(#b00020,#ff8a8a)}
 .op-link{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:18px 0 0}.op-link summary{cursor:pointer;font-weight:700}.op-link[open] summary{margin-bottom:6px}.op-link .btn{margin-top:4px}
 .op-shall{display:flex;width:100%;justify-content:center;min-height:46px;margin:14px 0 0;font:inherit;font-weight:700;cursor:pointer}.op-shall[hidden]{display:none}
 .op-slot{position:relative}.op-t{padding-right:62px}

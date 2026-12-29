@@ -38,9 +38,11 @@
   function link() {   // 링크 하나. 뒤의 키가 있어야 회원으로도 신청할 수 있다
      return location.origin + location.pathname.replace(/admin(-sample)?\.html$/, D.club.id + '.html') + '#m=' + encodeURIComponent(D.club.member_key); }
   function sum(f) {   // 자리 합계와, 새 모임이면 언제 열리는지 한 줄
-    f.querySelector('.sum').textContent = '모두 ' + (+f.mcap.value + +f.gcap.value) + '명';
+    var bad = seatBad(f), q = f.querySelector('.sum'), n = +f.mcap.value + +f.gcap.value;
+    q.textContent = bad ? bad[1] : '모두 ' + n + '명' + (+f.gcap.value ? '' : ' (게스트는 안 받아요)'); q.classList.toggle('bad', !!bad);
+    [f.mcap, f.gcap].forEach(function (x) { x.setAttribute('aria-invalid', !!bad && bad[0] === x); x.previousElementSibling.disabled = +x.value <= +x.dataset.lo; x.nextElementSibling.disabled = n >= 100; });
     if (f.gday) {   // 마감을 고르면 시각 칸과, 실제로 언제까지인지 한 줄
-      var no = f.gcap.value === '0', on = !no && f.gday.value !== '', u = f.querySelector('.due'), s = f.dataset.sr && ser(+f.dataset.f), e = f.dataset.f && !s && D.meets.filter(function (m) { return m.id === +f.dataset.f; })[0], g = { date: f.date ? f.date.value : e ? e.date : '', gday: +f.gday.value, gtime: f.gtime.value };
+      var no = f.gcap.value !== '' && !+f.gcap.value, on = !no && f.gday.value !== '', u = f.querySelector('.due'), s = f.dataset.sr && ser(+f.dataset.f), e = f.dataset.f && !s && D.meets.filter(function (m) { return m.id === +f.dataset.f; })[0], g = { date: f.date ? f.date.value : e ? e.date : '', gday: +f.gday.value, gtime: f.gtime.value };
       f.gday.parentNode.hidden = no; f.gday.parentNode.className = on ? '' : 'w'; f.gtime.parentNode.hidden = !on; f.gtime.disabled = !on;
       u.textContent = !on || !g.gtime ? '' : s ? '게스트는 매주 ' + '월화수목금토일'[(s.weekday + 13 - g.gday) % 7] + '요일 ' + tm1(g.gtime) + '까지 신청해요.' : !g.date ? '' : '게스트는 ' + due(g) + '까지 신청해요.' + (new Date(dueAt(g) + 'T' + g.gtime + ':00+09:00') <= new Date() ? ' 이미 지나서 바로 마감돼요.' : '');
     }
@@ -63,7 +65,15 @@
         (navigator.share && matchMedia('(pointer:coarse)').matches ? [['카톡으로 바로 보내기', function () { navigator.share({ text: t }).catch(function () {}); }]] : []).concat([['확인', null, navigator.share && matchMedia('(pointer:coarse)').matches ? 'ghost' : '']]));
     });
   }
-  function opts(a, v) { if (a.indexOf(v) < 0) a = a.concat(v).sort(function (x, y) { return x - y; }); return a.map(function (n) { return '<option value="' + n + '"' + (n === v ? ' selected' : '') + '>' + (n ? n + '명' : '안 받음') + '</option>'; }).join(''); }
+  // 자리 칸: − / + 버튼과 직접 적는 숫자 칸 (2026-12-29 소유자 요청: 드롭다운은 홀수와 32명 넘는 수를 못 골랐음). 회원은 1명부터, 게스트는 0(안 받음)부터, 합쳐서 2~100명
+  function seat(n, t, v, id) {
+    var lo = n === 'mcap' ? Math.min(1, v) : 0, b = function (d, x, w) { return '<button type="button" data-do="st" data-id="' + d + '" aria-label="' + t + ' 한 명 ' + w + '">' + x + '</button>'; };
+    return '<div class="mt-st w"><label for="mt-' + n + id + '">' + t + '</label><div>' + b(-1, '−', '줄이기') + '<input id="mt-' + n + id + '" name="' + n + '" data-lo="' + lo + '" value="' + v + '" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="3">' + b(1, '+', '늘리기') + '</div></div>';
+  }
+  function seatBad(f) {   // 자리 수가 틀리면 [틀린 칸, 알리는 글]
+    var m = f.mcap, g = f.gcap, n = +m.value + +g.value;
+    return m.value === '' ? [m, '회원 자리를 적어 주세요.'] : g.value === '' ? [g, '게스트 자리를 적어 주세요. 안 받으면 0이에요.'] : +m.value < +m.dataset.lo ? [m, '회원 자리는 1명부터예요.'] : n < 2 ? [m, '모두 합쳐 2명부터 열 수 있어요.'] : n > 100 ? [+g.value > +m.value ? g : m, '모두 ' + n + '명이에요. 합쳐서 100명까지만 돼요.'] : null;
+  }
   function ser(id) { return D.series.filter(function (s) { return s.id === id; })[0]; }
   function same(m, s) { return ['start', 'end', 'cap', 'mcap', 'gcap', 'fee', 'note', 'gday', 'gtime'].every(function (k) { return m[k] === s[k]; }); }
   function bumped(m, mc, gc) {   // 자리를 줄이면 참석에서 대기로 바뀌는 사람 (자리 세는 법은 SQL cm__seats와 같게)
@@ -74,7 +84,7 @@
     return '<form class="mt-f" data-f="' + (m ? m.id : '') + '"' + (sr ? ' data-sr="1"' : '') + '>' +
       (sr ? '<p class="small w">앞으로 매주 모두 바뀌어요. 요일은 못 바꿔요.</p>' : m ? '<p class="small w">' + (m.weekly ? '이 날만 바뀌어요.' : '날짜는 못 바꿔요.') + '</p>' + ((ser(m.sid) || {}).fee == null ? '' : '<button type="button" class="btn sm ghost w" data-do="sedit" data-id="' + m.sid + '">매주 모두 고치기</button>') : '<label class="w">날짜 (매주 열면 첫 모임 날짜)<input type="date" name="date" required min="' + D.today + '" value="' + D.today + '"></label><label class="w">반복<select name="weekly"><option value="1">매주 열기</option><option value="">한 번만 열기</option></select></label>') +
       '<label>시작 시간<input type="time" name="start" required value="' + (m ? m.start : '') + '"></label><label>끝나는 시간<input type="time" name="end" required value="' + (m ? m.end : '') + '"></label>' +
-      '<label>회원 자리<select name="mcap">' + opts([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32], m ? (m.mcap == null ? m.cap - m.gcap : m.mcap) : 8) + '</select></label><label>게스트 자리<select name="gcap">' + opts([0, 1, 2, 3, 4, 5, 6, 8, 10, 12], m ? m.gcap : 4) + '</select></label><p class="small sum"></p>' +
+      seat('mcap', '회원 자리', m ? (m.mcap == null ? m.cap - m.gcap : m.mcap) : 8, id) + seat('gcap', '게스트 자리', m ? m.gcap : 4, id) + '<p class="small sum" aria-live="polite"></p>' +
       (D.guest_end ? '<label class="w">게스트 신청 마감<select name="gday"><option value="">모임 시작할 때까지</option>' + GD.map(function (t, i) { return '<option value="' + i + '"' + (m && m.gday === i ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label><label hidden>마감 시간<input type="time" name="gtime" required value="' + (m && m.gtime || '21:00') + '"></label><p class="small w due"></p>' : '') +
       '<label class="w">게스트 비용<input name="fee" maxlength="30" placeholder="예: 5,000원, 무료" value="' + esc(m ? m.fee : '') + '"></label><label class="w">안내 한마디 (안 적어도 돼요)<input name="note" maxlength="60" placeholder="예: 실내 운동화를 챙겨 주세요" value="' + esc(m ? m.note : '') + '"></label>' +
       (m ? '' : '<p class="pre w" hidden></p>') + '<p class="mt-er w" role="alert"></p><button class="btn w" id="mt-s' + id + '">' + (m ? '고친 내용 저장하기' : '이대로 모임 열기') + '</button>' + (m ? '<button type="button" class="btn ghost w" data-do="' + (sr ? 'nosedit' : 'noedit') + '">고치지 않고 돌아가기</button>' : '') + '</form>';
@@ -132,17 +142,21 @@
     else if (a === 'nosedit') { sedit = null; draw(); go('mt-series'); }
     else if (a === 'q') { var t = C.times[D.club.id][id], f = b.closest('.mt-dt,.mt-new').querySelector('form'), d = day(D.today); while ((d.getDay() + 6) % 7 !== t[0] - 1) d.setDate(d.getDate() + 1); if (iso(d) === D.today && new Date(D.today + 'T' + t[2] + ':00+09:00') <= new Date()) d.setDate(d.getDate() + 7); f.date.value = iso(d); f.start.value = t[1]; f.end.value = t[2];
       b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); dirty = true; sum(f); }
+    else if (a === 'st') { var x = b.parentNode.querySelector('input'); x.value = Math.max(+x.dataset.lo, +x.value + id); dirty = true; sum(b.closest('form')); }
     else if (a === 'rm') ask(b.dataset.n + ' 님을 명단에서 뺄까요?', ['알림은 가지 않아요.'], '네, 뺄게요', function () { run(function () { return rpc('cm_admin_remove', { p_signup: id }); }, b.dataset.n + ' 님을 뺐어요.'); });
     else if (a === 'off') ask(ds(m) + ' 모임을 쉴까요?', m.people.length ? ['신청한 ' + m.people.length + '명에게 직접 알려 주세요.'] : [], '네, 쉴게요', function () { opened['m' + id] = true; run(function () { return rpc('cm_admin_status', { p_id: id, p_status: 'cancelled' }); }, '쉬는 날로 바꿨어요.', null, function () { go('m' + id); }); });
     else if (a === 'open') { opened['m' + id] = true; run(function () { return rpc('cm_admin_status', { p_id: id, p_status: 'open' }); }, '다시 열었어요.'); }
     else if (a === 'stop') ask('이 모임을 그만 열까요?', ['신청자가 있는 날은 남아요.'], '네, 그만 열게요', function () { run(function () { return rpc('cm_admin_stop', { p_series: id }); }, function (j) { return j.kept ? '이제 매주 열리지 않아요. 신청자가 있는 모임 ' + j.kept + '개는 남겨 뒀어요.' : '이제 매주 열리지 않아요.'; }); });
     else if (a === 'new') ask('링크를 새로 만들까요?', ['예전 링크로는 회원 신청이 안 돼요.'], '네, 새로 만들게요', function () { run(function () { return rpc('cm_admin_newlink', {}); }, '새 링크를 만들었어요. 카톡방에 다시 올려 주세요.'); });
   });
-  root.addEventListener('input', function () { dirty = true; });
-  root.addEventListener('change', function (e) { var f = e.target.closest('.mt-f'); if (f) sum(f); });
+  root.addEventListener('input', function (e) { dirty = true; var x = e.target; if (x.dataset.lo) { var v = x.value.replace(/\D/g, ''); if (v !== x.value) x.value = v; sum(x.form); } });
+  root.addEventListener('change', function (e) { var x = e.target, f = x.closest('.mt-f'); if (x.dataset.lo && x.value) x.value = +x.value; if (f) sum(f); });
+  root.addEventListener('focusin', function (e) { var x = e.target; if (x.dataset.lo) setTimeout(function () { if (document.activeElement === x) x.setSelectionRange(0, 3); }, 0); });   // 누르면 적힌 수가 선택돼서 바로 새 수를 친다
+  root.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset.lo) { e.preventDefault(); e.target.blur(); } });   // 숫자 키보드의 완료가 모임을 열어 버리지 않게
   root.addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target;
     if (f.dataset.add) return run(function () { return rpc('cm_admin_add', { p_meet: +f.dataset.add, p_name: f.n.value, p_guest: !!f.g.value }); }, function (j) { return f.n.value + ' 님을 ' + (j.wait_no ? '대기 ' + j.wait_no + '번으로 넣었어요.' : '명단에 넣었어요.'); }, f);
+    var no = seatBad(f); if (no) { sum(f); no[0].scrollIntoView({ block: 'center' }); no[0].focus({ preventScroll: true }); return; }
     var mc = +f.mcap.value, gc = +f.gcap.value, sr = f.dataset.sr && ser(+f.dataset.f), hit = [];
     if (f.dataset.f) D.meets.forEach(function (m) { if (m.past || m.status !== 'open' || !(sr ? m.sid === sr.id && same(m, sr) : m.id === +f.dataset.f)) return;
       var b = bumped(m, mc, gc); if (b.length) hit.push([b.length, ds(m) + ': ' + b.map(function (p) { return p.n; }).join(', ')]); });
@@ -151,7 +165,7 @@
     ask('참석하는 ' + hit.reduce(function (n, x) { return n + x[0]; }, 0) + '명이 대기로 바뀌어요', hit.map(function (x) { return x[1]; }).concat('알림은 가지 않아요. 직접 알려 주세요.'), '네, 자리를 줄일게요', go2);
   });
   function end(f, b) {   // 게스트 마감 칸. 예전 SQL이면 칸이 없고 값도 안 보낸다
-    if (f.gday) { var on = f.gday.value !== '' && f.gcap.value !== '0'; b.p_gday = on ? +f.gday.value : null; b.p_gtime = on ? f.gtime.value : null; } return b;
+    if (f.gday) { var on = f.gday.value !== '' && +f.gcap.value > 0; b.p_gday = on ? +f.gday.value : null; b.p_gtime = on ? f.gtime.value : null; } return b;
   }
   function saveSeries(f, id) {
     run(function () { return rpc('cm_admin_series_save', end(f, { p_series: id, p_start: f.start.value, p_end: f.end.value, p_mcap: +f.mcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value })); },

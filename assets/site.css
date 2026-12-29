@@ -755,7 +755,7 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 .mt-a button{min-height:68px;border:0;padding:6px 16px;font:inherit;font-size:17px;font-weight:700;line-height:1.35;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
 .mt-a button+button{border-left:1px solid var(--line)}
 .mt-a .go{background:var(--court);color:#fff}.mt-a .w{background:var(--court2);color:var(--ink)}.mt-a .x{color:light-dark(#b8430f,#ff9a68)}
-.mt-a.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.mt-a [data-in]{flex-direction:column;gap:1px;padding:6px 4px}.mt-a [data-in] b{line-height:1.3}.mt-a small{font-size:15px;font-weight:400}.mt-a.two [data-share]{padding:6px 12px}.mt-a i{display:inline-block;width:11px;height:11px;border-radius:50%!important;border:1px solid #14213d;margin-right:6px}.mt-a .go i{border-color:#fff}
+.mt-a button:disabled{color:var(--muted);cursor:default}.mt-a.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.mt-a [data-in]{flex-direction:column;gap:1px;padding:6px 4px}.mt-a [data-in] b{line-height:1.3}.mt-a small{font-size:15px;font-weight:400}.mt-a.two [data-share]{padding:6px 12px}.mt-a i{display:inline-block;width:11px;height:11px;border-radius:50%!important;border:1px solid #14213d;margin-right:6px}.mt-a .go i{border-color:#fff}
 .mt-a button:focus-visible{outline-offset:-4px}.mt-a .go:focus-visible{outline-color:#e4f03c}
 .mt-more{width:100%;justify-content:center;min-height:54px}.mt-more[hidden]{display:none}
 .mt-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:14px 0;padding:10px 16px;background:var(--court2);line-height:1.5}.mt-info[hidden]{display:none}.mt-info b{grid-column:1;font-size:15px;font-weight:400;color:var(--muted)}.mt-info span{grid-column:1;font-weight:700}.mt-info a{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;min-height:48px;font-weight:700;white-space:nowrap}
@@ -822,10 +822,10 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .mt-dt>summary,.mt-sub>summary{cursor:pointer;font-size:18px;font-weight:700;min-height:58px;display:flex;align-items:center;list-style:none}.mt-dt>summary::before,.mt-sub>summary::before{content:"+";width:22px;flex:none;font-size:22px}.mt-dt[open]>summary::before,.mt-sub[open]>summary::before{content:"-"}
 .mt-dt>summary::-webkit-details-marker,.mt-sub>summary::-webkit-details-marker{display:none}.mt-dt>p,.mt-new>p{margin:6px 0}
 .mt-sub{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0}.mt-sub[open]{padding-bottom:16px}
-.mt-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;max-width:560px;margin-top:14px}.mt-f p{margin:0}.mt-f .sum:empty,.mt-sum:empty{display:none}.mt-f .sum{grid-column:1/-1;font-size:16px}
+.mt-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;max-width:560px;margin-top:14px}.mt-f p{margin:0}.mt-f .due:empty,.mt-f label[hidden],.mt-f .sum:empty,.mt-sum:empty{display:none}.mt-f .sum{grid-column:1/-1;font-size:16px}
 .mt-f .w{grid-column:1/-1}.mt-f>label{grid-template-columns:minmax(0,1fr);align-content:end}.mt-f>label>input,.mt-f>label>select{min-width:0;height:56px}.mt-f .pre{background:var(--court2);padding:12px 14px;line-height:1.55}.mt-f .pre[hidden]{display:none}.mt-f .pre b{font-size:18px}
 .mt-add{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px 8px;max-width:560px;margin-top:10px}.mt-add .btn,.mt-add .mt-er{grid-column:1/-1;margin:0}
-@media(max-width:699px){.mt-cards .mt-card:not(.off){min-height:501px}}
+@media(max-width:699px){.mt-cards .mt-card:not(.off){min-height:501px}.mt-cards:has(.mt-due) .mt-card:not(.off){min-height:531px}}
 @media(max-width:374px){.mt-t{grid-template-columns:minmax(0,1fr) 84px;column-gap:8px}.mt-t dl{column-gap:8px}}
 @media(max-width:345px){.mt-t{grid-template-columns:minmax(0,1fr)}.mt-t .mt-c,.mt-a i{display:none}.mt-t .mt-hd{flex-direction:column-reverse}.mt-card .mt-tags{flex-direction:row}.mt-dg .mt-ok{font-size:15px;gap:8px}}
 .mt-my a>span.w{background:var(--court2);color:var(--ink)}

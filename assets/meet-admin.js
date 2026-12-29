@@ -3,7 +3,7 @@
   'use strict';
   var C = window.OPCFG || {}, key = decodeURIComponent(location.hash.slice(1)), D, tm, busy = false, edit = null, sedit = null, all = false, dirty = false, opened = {}, fresh = 0;
   var $ = function (i) { return document.getElementById(i); }, root = $('opa'), WD = ['일', '월', '화', '수', '목', '금', '토'];
-  var ERR = { bad_key: '모임장 링크가 맞지 않아요. 받은 링크를 끝까지 복사했는지 확인해 주세요.', time: '끝나는 시간이 시작보다 늦어야 해요.', capacity: '자리는 모두 합쳐 2~100명이어야 해요.', text: '글이 너무 길어요.', date: '날짜는 오늘부터 6개월 안으로 골라 주세요.',
+  var ERR = { bad_key: '모임장 링크가 맞지 않아요. 받은 링크를 끝까지 복사했는지 확인해 주세요.', time: '끝나는 시간이 시작보다 늦어야 해요.', guest_end: '게스트 마감은 모임 시작보다 늦을 수 없어요.', capacity: '자리는 모두 합쳐 2~100명이어야 해요.', text: '글이 너무 길어요.', date: '날짜는 오늘부터 6개월 안으로 골라 주세요.',
     past: '이미 끝난 시간이에요. 날짜를 확인해 주세요.',
     exists: '같은 요일이나 날짜, 같은 시작 시간의 모임이 이미 있어요.', name: '이름을 2~12자로 적어 주세요. / 같은 기호는 못 써요.', dup: '이미 명단에 있는 이름이에요. 다른 분이면 김민수B처럼 글자를 붙여 주세요.', not_found: '이미 지났거나 없는 모임이에요. 명단 새로고침을 눌러 주세요.', limit: '더 넣을 수 없어요. 지난 모임이나 필요 없는 모임을 정리해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -23,6 +23,10 @@
     return x + ' ' + f(a) + '~' + (x === y || (x === '낮' && y === '오후') ? '' : y + ' ') + f(b);
   }
   function when(m) { return ds(m) + ' ' + ts(m.start, m.end); }
+  var GD = ['모임 날', '하루 전', '2일 전', '3일 전', '4일 전', '5일 전', '6일 전', '7일 전'];
+  function tm1(t) { t = t.split(':'); var h = +t[0]; return (h < 12 ? '오전 ' : h === 12 ? '낮 ' : '오후 ') + (h ? h % 12 || 12 : 0) + ':' + t[1]; }
+  function dueAt(m) { var d = day(m.date); d.setDate(d.getDate() - m.gday); return iso(d); }   // 게스트 신청 마감 날짜
+  function due(m) { return ds({ date: dueAt(m) }) + ' ' + tm1(m.gtime); }
   function toast(t) { $('mt-toast').textContent = t; clearTimeout(tm); tm = setTimeout(function () { $('mt-toast').textContent = ''; }, 7000); }
   document.body.insertAdjacentHTML('beforeend', '<dialog class="mt-dg" id="mt-rs" aria-labelledby="mt-rt"><h2 id="mt-rt" tabindex="-1" autofocus></h2><div class="mt-sum" id="mt-rb"></div><div id="mt-rf"></div></dialog>');
   function pop(title, html, btns) {   // btns: [글자, 할 일, 모양]
@@ -35,6 +39,11 @@
      return location.origin + location.pathname.replace(/admin(-sample)?\.html$/, D.club.id + '.html') + '#m=' + encodeURIComponent(D.club.member_key); }
   function sum(f) {   // 자리 합계와, 새 모임이면 언제 열리는지 한 줄
     f.querySelector('.sum').textContent = '모두 ' + (+f.mcap.value + +f.gcap.value) + '명';
+    if (f.gday) {   // 마감을 고르면 시각 칸과, 실제로 언제까지인지 한 줄
+      var no = f.gcap.value === '0', on = !no && f.gday.value !== '', u = f.querySelector('.due'), s = f.dataset.sr && ser(+f.dataset.f), e = f.dataset.f && !s && D.meets.filter(function (m) { return m.id === +f.dataset.f; })[0], g = { date: f.date ? f.date.value : e ? e.date : '', gday: +f.gday.value, gtime: f.gtime.value };
+      f.gday.parentNode.hidden = no; f.gday.parentNode.className = on ? '' : 'w'; f.gtime.parentNode.hidden = !on; f.gtime.disabled = !on;
+      u.textContent = !on || !g.gtime ? '' : s ? '게스트는 매주 ' + '월화수목금토일'[(s.weekday + 13 - g.gday) % 7] + '요일 ' + tm1(g.gtime) + '까지 신청해요.' : !g.date ? '' : '게스트는 ' + due(g) + '까지 신청해요.' + (new Date(dueAt(g) + 'T' + g.gtime + ':00+09:00') <= new Date() ? ' 이미 지나서 바로 마감돼요.' : '');
+    }
     var p = f.querySelector('.pre'); if (!p || !f.date) return;
     var ok = f.date.value && f.start.value && f.end.value, m = { date: f.date.value }, w = f.weekly.value; p.hidden = !ok; if (!ok) return;
     p.innerHTML = '<b>' + esc(w ? '매주 ' + WD[day(m.date).getDay()] + '요일 ' + ts(f.start.value, f.end.value) : ds(m) + ' ' + ts(f.start.value, f.end.value)) + '</b><br>' + (w ? '첫 모임 ' + ds(m) : '한 번만');
@@ -42,7 +51,7 @@
   function text(m) {
     var y = m.people.filter(function (p) { return !p.w; }), g = y.filter(function (p) { return p.g; }).length, n = y.length - g, c = m.mcap == null ? m.cap - m.gcap : m.mcap;
     return '[' + D.club.name + '] 모임 신청\n' + when(m) + '\n' + D.club.place + (c ? '\n회원 ' + c + '명 중 ' + n + '명 참석' : '') + (m.gcap ? '\n게스트 ' + m.gcap + '명 중 ' + g + '명 참석' : '') +
-      (m.gcap && m.fee ? '\n게스트 비용: ' + m.fee : '') + (m.note ? '\n' + m.note : '') + '\n신청: ' + link();
+      (m.gcap && m.fee ? '\n게스트 비용: ' + m.fee : '') + (m.gcap && m.gday != null ? '\n게스트 신청 마감: ' + due(m) : '') + (m.note ? '\n' + m.note : '') + '\n신청: ' + link();
   }
   function put(t) {   // 카카오톡 안 화면처럼 clipboard가 막힌 곳에서는 예전 방식으로 복사
     function old() { var x = document.createElement('textarea'), ok = false; x.value = t; x.readOnly = true; x.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0, t.length); try { ok = document.execCommand('copy'); } catch (e) {} x.remove(); return ok; }
@@ -56,7 +65,7 @@
   }
   function opts(a, v) { if (a.indexOf(v) < 0) a = a.concat(v).sort(function (x, y) { return x - y; }); return a.map(function (n) { return '<option value="' + n + '"' + (n === v ? ' selected' : '') + '>' + (n ? n + '명' : '안 받음') + '</option>'; }).join(''); }
   function ser(id) { return D.series.filter(function (s) { return s.id === id; })[0]; }
-  function same(m, s) { return ['start', 'end', 'cap', 'mcap', 'gcap', 'fee', 'note'].every(function (k) { return m[k] === s[k]; }); }
+  function same(m, s) { return ['start', 'end', 'cap', 'mcap', 'gcap', 'fee', 'note', 'gday', 'gtime'].every(function (k) { return m[k] === s[k]; }); }
   function bumped(m, mc, gc) {   // 자리를 줄이면 참석에서 대기로 바뀌는 사람 (자리 세는 법은 SQL cm__seats와 같게)
     var a = 0, b = 0; return m.people.filter(function (p) { return !(p.g ? b++ < gc : a++ < mc) && !p.w; });
   }
@@ -66,6 +75,7 @@
       (sr ? '<p class="small w">앞으로 매주 모두 바뀌어요. 요일은 못 바꿔요.</p>' : m ? '<p class="small w">' + (m.weekly ? '이 날만 바뀌어요.' : '날짜는 못 바꿔요.') + '</p>' + ((ser(m.sid) || {}).fee == null ? '' : '<button type="button" class="btn sm ghost w" data-do="sedit" data-id="' + m.sid + '">매주 모두 고치기</button>') : '<label class="w">날짜 (매주 열면 첫 모임 날짜)<input type="date" name="date" required min="' + D.today + '" value="' + D.today + '"></label><label class="w">반복<select name="weekly"><option value="1">매주 열기</option><option value="">한 번만 열기</option></select></label>') +
       '<label>시작 시간<input type="time" name="start" required value="' + (m ? m.start : '') + '"></label><label>끝나는 시간<input type="time" name="end" required value="' + (m ? m.end : '') + '"></label>' +
       '<label>회원 자리<select name="mcap">' + opts([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32], m ? (m.mcap == null ? m.cap - m.gcap : m.mcap) : 8) + '</select></label><label>게스트 자리<select name="gcap">' + opts([0, 1, 2, 3, 4, 5, 6, 8, 10, 12], m ? m.gcap : 4) + '</select></label><p class="small sum"></p>' +
+      (D.guest_end ? '<label class="w">게스트 신청 마감<select name="gday"><option value="">모임 시작할 때까지</option>' + GD.map(function (t, i) { return '<option value="' + i + '"' + (m && m.gday === i ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label><label hidden>마감 시간<input type="time" name="gtime" required value="' + (m && m.gtime || '21:00') + '"></label><p class="small w due"></p>' : '') +
       '<label class="w">게스트 비용<input name="fee" maxlength="30" placeholder="예: 5,000원, 무료" value="' + esc(m ? m.fee : '') + '"></label><label class="w">안내 한마디 (안 적어도 돼요)<input name="note" maxlength="60" placeholder="예: 실내 운동화를 챙겨 주세요" value="' + esc(m ? m.note : '') + '"></label>' +
       (m ? '' : '<p class="pre w" hidden></p>') + '<p class="mt-er w" role="alert"></p><button class="btn w" id="mt-s' + id + '">' + (m ? '고친 내용 저장하기' : '이대로 모임 열기') + '</button>' + (m ? '<button type="button" class="btn ghost w" data-do="' + (sr ? 'nosedit' : 'noedit') + '">고치지 않고 돌아가기</button>' : '') + '</form>';
   }
@@ -84,7 +94,7 @@
     if (!off && !m.past) o += (step ? '<h4>2. 카톡방에 글 붙이기</h4>' : '') +
       '<div class="mt-b col">' + '<button type="button" class="btn" data-do="cm" data-id="' + m.id + '">카톡방에 붙일 글 복사</button>' + '</div>';
     if (off && !m.past) o += '<div class="mt-b col"><button type="button" class="btn" data-do="co" data-id="' + m.id + '">쉰다고 알리는 글 복사</button><button type="button" class="btn ghost" data-do="open" data-id="' + m.id + '">다시 열기</button></div>';
-    o += '<h4>' + (step ? '3. ' : '') + '신청 명단 <span>회원 ' + (y.length - g) + (m.mcap == null ? '' : '/' + m.mcap) + '명, 게스트 ' + g + '/' + m.gcap + '명</span></h4>' + (y.length ? '<ol class="mt-ol">' + [false, true].map(function (x) { return y.filter(function (p) { return p.g === x; }).map(person).join(''); }).join('') + '</ol>' : '<p class="small">아직 신청한 사람이 없어요.</p>') +
+    o += '<h4>' + (step ? '3. ' : '') + '신청 명단 <span>회원 ' + (y.length - g) + (m.mcap == null ? '' : '/' + m.mcap) + '명, 게스트 ' + g + '/' + m.gcap + '명</span></h4>' + (m.gday == null || !m.gcap || off ? '' : '<p class="small">게스트 신청 마감: ' + due(m) + (m.gover ? ' (마감됐어요)' : '') + '</p>') + (y.length ? '<ol class="mt-ol">' + [false, true].map(function (x) { return y.filter(function (p) { return p.g === x; }).map(person).join(''); }).join('') + '</ol>' : '<p class="small">아직 신청한 사람이 없어요.</p>') +
       (wt.length ? '<h4>대기 명단</h4><ol class="mt-ol">' + wt.map(person).join('') + '</ol>' : '');
     if (!off) o += '<details class="mt-sub" data-k="a' + m.id + '"' + (opened['a' + m.id] ? ' open' : '') + '><summary>이름 직접 넣기</summary><form class="mt-add" data-add="' + m.id + '"><label>이름<input name="n" maxlength="12" required placeholder="예: 김민수"></label><label>구분<select name="g"><option value="">회원</option><option value="1">게스트</option></select></label><p class="mt-er" role="alert"></p><button class="btn">명단에 넣기</button></form></details>';
     if (!off && !m.past) o += '<div class="mt-b two"><button type="button" class="btn ghost" data-do="edit" data-id="' + m.id + '">시간, 자리 고치기</button><button type="button" class="btn ghost red" data-do="off" data-id="' + m.id + '">이 날은 쉬기</button></div>';
@@ -99,7 +109,7 @@
         : '<div class="mt-h"><h2>앞으로의 모임</h2><button type="button" data-do="re">명단 새로고침</button></div>' + show.map(function (m) { return meet(m, next.indexOf(m)); }).join('') +
           (next.length > show.length ? '<button type="button" class="btn ghost mt-more" data-do="all">그 뒤 모임 ' + (next.length - show.length) + '개 더 보기</button>' : '')) +
       (first ? '' : '<h2>모임 관리</h2>' + dt('new', '새 모임 열기', newForm())) +
-      (D.series.length ? dt('series', '매주 여는 모임 ' + D.series.length + '개', '<ul class="mt-ol">' + D.series.filter(function (s) { return !sedit || s.id === sedit; }).map(function (s) { return '<li><div><b>' + '월화수목금토일'[s.weekday - 1] + '요일 ' + ts(s.start, s.end) + '</b><span>' + (s.mcap == null ? '모두 ' + s.cap + '명, 게스트는 ' + s.gcap + '명까지' : '회원 ' + s.mcap + '명, 게스트 ' + s.gcap + '명') + '</span></div>' + (sedit ? '' : (s.fee == null ? '' : '<button type="button" class="k" data-do="sedit" data-id="' + s.id + '">고치기</button>') + '<button type="button" data-do="stop" data-id="' + s.id + '">그만 열기</button>') + '</li>'; }).join('') + '</ul>' + (sedit ? form(ser(sedit), true) : '')) : '') +
+      (D.series.length ? dt('series', '매주 여는 모임 ' + D.series.length + '개', '<ul class="mt-ol">' + D.series.filter(function (s) { return !sedit || s.id === sedit; }).map(function (s) { return '<li><div><b>' + '월화수목금토일'[s.weekday - 1] + '요일 ' + ts(s.start, s.end) + '</b><span>' + (s.mcap == null ? '모두 ' + s.cap + '명, 게스트는 ' + s.gcap + '명까지' : '회원 ' + s.mcap + '명, 게스트 ' + s.gcap + '명') + (s.gday == null || !s.gcap ? '' : '<br>게스트 마감 ' + GD[s.gday] + ' ' + tm1(s.gtime)) + '</span></div>' + (sedit ? '' : (s.fee == null ? '' : '<button type="button" class="k" data-do="sedit" data-id="' + s.id + '">고치기</button>') + '<button type="button" data-do="stop" data-id="' + s.id + '">그만 열기</button>') + '</li>'; }).join('') + '</ul>' + (sedit ? form(ser(sedit), true) : '')) : '') +
       (first ? '' : dt('links', '신청 링크', '<div class="mt-b col"><button type="button" class="btn" data-do="lm">신청 링크 복사</button><button type="button" class="btn ghost red" data-do="new">링크 새로 만들기</button></div>')) +
       (past.length ? dt('past', '지난 7일 모임 ' + past.length + '개', past.map(meet).join('')) : '');
     dirty = false; root.querySelectorAll('.mt-f').forEach(sum);
@@ -140,13 +150,16 @@
     if (!hit.length) return go2();
     ask('참석하는 ' + hit.reduce(function (n, x) { return n + x[0]; }, 0) + '명이 대기로 바뀌어요', hit.map(function (x) { return x[1]; }).concat('알림은 가지 않아요. 직접 알려 주세요.'), '네, 자리를 줄일게요', go2);
   });
+  function end(f, b) {   // 게스트 마감 칸. 예전 SQL이면 칸이 없고 값도 안 보낸다
+    if (f.gday) { var on = f.gday.value !== '' && f.gcap.value !== '0'; b.p_gday = on ? +f.gday.value : null; b.p_gtime = on ? f.gtime.value : null; } return b;
+  }
   function saveSeries(f, id) {
-    run(function () { return rpc('cm_admin_series_save', { p_series: id, p_start: f.start.value, p_end: f.end.value, p_mcap: +f.mcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value }); },
+    run(function () { return rpc('cm_admin_series_save', end(f, { p_series: id, p_start: f.start.value, p_end: f.end.value, p_mcap: +f.mcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value })); },
       function (j) { return '앞으로 매주 모두 바꿨어요.' + (j.kept ? ' 따로 고쳤던 ' + j.kept + '개 모임은 그대로예요.' : ''); }, f, function () { go('mt-series'); });
   }
   function save(f) {
     var id = f.dataset.f ? +f.dataset.f : null, w = !id && !!f.weekly.value, dv = !id && f.date.value, sv = f.start.value;
-    run(function () { return rpc('cm_admin_save', { p_id: id, p_date: id ? null : dv, p_start: sv, p_end: f.end.value, p_cap: +f.mcap.value + +f.gcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value, p_weekly: w, p_mcap: +f.mcap.value }); }, function (j) { return id ? '고쳤어요.' : w ? '매주 모임을 열었어요.' + (j.kept ? ' 이미 있던 모임 ' + j.kept + '개는 자리와 명단이 그대로예요.' : '') : '모임을 열었어요.'; }, f, function () {
+    run(function () { return rpc('cm_admin_save', end(f, { p_id: id, p_date: id ? null : dv, p_start: sv, p_end: f.end.value, p_cap: +f.mcap.value + +f.gcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value, p_weekly: w, p_mcap: +f.mcap.value })); }, function (j) { return id ? '고쳤어요.' : w ? '매주 모임을 열었어요.' + (j.kept ? ' 이미 있던 모임 ' + j.kept + '개는 자리와 명단이 그대로예요.' : '') : '모임을 열었어요.'; }, f, function () {
       var m = id ? { id: id } : D.meets.filter(function (x) { return x.date === dv && x.start === sv && x.status === 'open'; })[0]; if (!m) return;
       if (!id) { opened = {}; opened['m' + m.id] = true; fresh = m.id; draw(); } go('m' + m.id); });
   }

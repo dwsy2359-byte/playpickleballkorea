@@ -47,10 +47,10 @@
   var LV = { '처음': 'First time', '초급': 'Beginner', '중급': 'Intermediate', '상급': 'Advanced' };
   var ERR = en ? { phone: 'Please check the phone number (starts with 010).', name: 'Please enter a name of 2 to 12 letters.', chars: 'Please leave out symbols like / and phone numbers.', level: 'Please choose your level. Not sure? Tap First time.', consent: 'Please tick the privacy box.', member: 'The link has changed. Open the new link from the group chat.',
       already: 'You already signed up for this meet.', dup: 'This name is already on the list. If it is you, open the link in the app you signed up with. If not, add a letter, for example Kim B.', dupg: 'This name and phone number are already on the list. Open the link in the app you signed up with to see it.', closed: 'This meet is not taking sign-ups.', started: 'This meet has already started.',
-      members_only: 'This meet is for members only.', guests_only: 'This meet is for guests only.', limit: 'Too many sign-ups today. Please try again tomorrow.', full: 'The waitlist is full too.', not_yours: 'Cancel in the browser you signed up with, or ask the club.', net: 'Could not connect. Please try again.', slow: 'No answer yet. Please try again in a moment. Tapping twice will not sign you up twice.' }
+      members_only: 'This meet is for members only.', guests_only: 'This meet is for guests only.', guest_closed: 'Guest sign-up has closed.', limit: 'Too many sign-ups today. Please try again tomorrow.', full: 'The waitlist is full too.', not_yours: 'Cancel in the browser you signed up with, or ask the club.', net: 'Could not connect. Please try again.', slow: 'No answer yet. Please try again in a moment. Tapping twice will not sign you up twice.' }
     : { phone: '전화번호를 확인해 주세요. 010부터 숫자 11자리예요.', name: '이름을 두 글자 이상 적어 주세요.', chars: '이름에 / 같은 기호나 전화번호는 넣을 수 없어요.', level: '레벨을 하나 골라 주세요. 잘 모르면 처음을 누르세요.', consent: '개인정보 동의 칸을 눌러 체크해 주세요.', member: '링크가 바뀌었어요. 카톡방의 새 링크로 들어와 주세요.',
       already: '이미 신청한 모임이에요.', dup: '이미 명단에 있는 이름이에요. 본인이면 신청할 때 쓴 앱(카톡이나 인터넷)에서 여세요. 다른 분이면 김민수B처럼 글자를 붙여 주세요.', dupg: '이 이름과 전화번호로 이미 신청했어요. 신청할 때 쓴 앱(카톡이나 인터넷)에서 열면 보여요.', closed: '지금은 신청을 받지 않는 모임이에요.', started: '이미 시작한 모임이에요.',
-      members_only: '회원만 신청하는 모임이에요.', guests_only: '게스트만 신청하는 모임이에요.', limit: '오늘은 신청이 너무 많아요. 내일 다시 해 주세요.', full: '대기 자리도 다 찼어요.', not_yours: '신청할 때 쓴 휴대폰과 앱에서만 취소할 수 있어요. 안 되면 모임장에게 말해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.', slow: '답이 늦어요. 잠시 뒤 다시 눌러 주세요. 두 번 눌러도 한 번만 신청돼요.' };
+      members_only: '회원만 신청하는 모임이에요.', guests_only: '게스트만 신청하는 모임이에요.', guest_closed: '게스트 신청이 마감됐어요.', limit: '오늘은 신청이 너무 많아요. 내일 다시 해 주세요.', full: '대기 자리도 다 찼어요.', not_yours: '신청할 때 쓴 휴대폰과 앱에서만 취소할 수 있어요. 안 되면 모임장에게 말해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.', slow: '답이 늦어요. 잠시 뒤 다시 눌러 주세요. 두 번 눌러도 한 번만 신청돼요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function rpc(fn, body) {
@@ -85,7 +85,13 @@
   function cnt(n, cap) { return en ? n + ' of ' + cap + ' in' : cap + '명 중 ' + n + '명'; }
   function gfee(m) { return m.fee ? '<dt>' + (en ? 'Guest fee' : '게스트 비용') + '</dt><dd>' + esc(m.fee) + '</dd>' : ''; }
 
-  function gtxt(n) { return n ? (en ? 'Guest spots left: ' + n : '게스트 ' + n + '자리 남음') : (en ? 'Guest spots full, waitlist only' : '게스트 자리 다 참, 대기만'); }   // 목록과 클럽 페이지가 같은 말을 쓴다
+  function gdue(m) {   // 게스트 신청 마감: 모임 gday일 전 gtime까지. 비어 있으면 시작할 때까지라 안 적는다
+    if (m.gday == null || !m.gcap) return '';
+    var d = day(m.date), c = clock(mins(m.gtime)); d.setDate(d.getDate() - m.gday);
+    return '<dt>' + (en ? 'Guests until' : '게스트 마감') + '</dt><dd class="mt-due"><span class="nb">' + dstr({ date: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() }) + '</span> <span class="nb">' + (en ? c.t + ' ' + c.p : c.p + ' ' + c.t) + '</span></dd>';
+  }
+
+  function gtxt(n, over) { return over ? (en ? 'Guest sign-up closed' : '게스트 신청 마감') : n ? (en ? 'Guest spots left: ' + n : '게스트 ' + n + '자리 남음') : (en ? 'Guest spots full, waitlist only' : '게스트 자리 다 참, 대기만'); }   // 목록과 클럽 페이지가 같은 말을 쓴다
 
   // ---------- 모집 목록 (meet/) ----------
   // 열린 모임은 그 동호회 카드 안 '다가오는 모임' 상자에 (오픈플레이 카드처럼, 2026-12-29 소유자 요청): 가까운 3개, 나머지 수, 신청 버튼
@@ -94,12 +100,12 @@
     rpc('cm_open').then(function (a) {
       var by = {}; (a || []).forEach(function (m) { (by[m.club] = by[m.club] || []).push(m); }); OPEN = by;
       [].slice.call(document.querySelectorAll('#mt-list li[data-m]')).forEach(function (li) {
-        var ms = by[li.dataset.m], u = li.dataset.m + '.html', more, room; if (!ms) return;
-        more = ms.length - 3; room = ms.some(left);
+        var ms = by[li.dataset.m], u = li.dataset.m + '.html', more, room, on; if (!ms) return;
+        more = ms.length - 3; on = ms.filter(function (m) { return !m.gover; }); room = on.some(left);   // on: 게스트 마감 전
         li.classList.add('mtl'); li.dataset.wd = ms.map(function (m) { return '일월화수목금토'[day(m.date).getDay()]; }).join('');
         li.insertAdjacentHTML('beforeend', '<div class="mt-box"><h3>' + (en ? 'Upcoming meets' : '다가오는 모임') + '</h3><ul>' + ms.slice(0, 3).map(function (m) {
-          return '<li><b>' + whenH(m) + '</b> <span>' + gtxt(left(m)) + '</span></li>'; }).join('') +
-          '</ul>' + (more > 0 ? '<a class="mt-mo" href="' + u + '">' + (en ? more + ' more' : '외 ' + more + '개 더 보기') + '</a>' : '') + '<a class="btn" href="' + u + '">' + (room ? (en ? 'Sign up' : '신청하기') : (en ? 'Join the waitlist' : '대기 신청하기')) + '</a></div>');
+          return '<li><b>' + whenH(m) + '</b> <span>' + gtxt(left(m), m.gover) + '</span></li>'; }).join('') +
+          '</ul>' + (more > 0 ? '<a class="mt-mo" href="' + u + '">' + (en ? more + ' more' : '외 ' + more + '개 더 보기') + '</a>' : '') + '<a class="btn" href="' + u + '">' + (room ? (en ? 'Sign up' : '신청하기') : on.length ? (en ? 'Join the waitlist' : '대기 신청하기') : en ? 'See meets' : '모임 보기') + '</a></div>');
       });
       relist();
     }).catch(function () {});
@@ -133,7 +139,7 @@
   function left(m) { return Math.max(0, Math.min(m.cap - m.n, m.gcap - m.g)); }
   function kst() { return new Date(Date.now() + 324e5); }
   function mins(t) { t = t.split(':'); return t[0] * 60 + +t[1]; }
-  function clock(n) { var h = Math.floor(n / 60); return { p: ap(h), t: (h % 12 || 12) + ':' + ('0' + n % 60).slice(-2) }; }
+  function clock(n) { var h = Math.floor(n / 60); return { p: ap(h), t: (h % 12 || (h || en ? 12 : 0)) + ':' + ('0' + n % 60).slice(-2) }; }
   function inSeason(t, mo) { return !t[3] || (t[3][0] <= t[3][1] ? mo >= t[3][0] && mo <= t[3][1] : mo >= t[3][0] || mo <= t[3][1]); }
 
   function list() {
@@ -156,7 +162,7 @@
     }
     function ses(o, date) {   // 그 동호회의 그날 모임: a 시작, z 끝(0이면 모름), open이면 신청을 받는 모임. 오늘 이미 끝난 것은 뺀다
       var x = day(date), w = '일월화수목금토'[x.getDay()], n = kst(), now = date === today ? n.getUTCHours() * 60 + n.getUTCMinutes() : -1;
-      if (OPEN[o.m]) return OPEN[o.m].filter(function (m) { return m.date === date; }).map(function (m) { return { o: o, a: mins(m.start), z: mins(m.end), open: true, n: left(m) }; });
+      if (OPEN[o.m]) return OPEN[o.m].filter(function (m) { return m.date === date; }).map(function (m) { return { o: o, a: mins(m.start), z: mins(m.end), open: true, n: left(m), over: m.gover }; });
       return o.ts.filter(function (t) { return t[0].indexOf(w) >= 0 && inSeason(t, x.getMonth() + 1) && (t[1] < 0 || (t[2] || t[1]) > now); }).map(function (t) { return { o: o, a: t[1], z: t[2] }; });
     }
     function week() {   // 날짜 단추 7개. 자정이 지나면 다시 만든다
@@ -172,7 +178,7 @@
       return '<li' + (ad ? ' class="spc"' : '') + '><a href="' + esc(s.open ? o.m + '.html' : o.u) + '"><b>' + esc(o.nm) + (o.sp ? ' <i class="tagad">' + (en ? 'Ad' : '광고') + '</i>' : '') + '</b><span>' + esc(o.at) +
         (ad ? '</span><span class="mt-tm">' + (s.a < 0 ? (en ? 'Evening' : '저녁') : en ? a.t + ' ' + a.p + (s.z ? ' to ' + z.t + ' ' + z.p : '') : a.p + ' ' + a.t + '~' + (s.z ? (z.p === a.p ? '' : z.p + ' ') + z.t : ''))
           : ', ' + (s.a < 0 ? (en ? 'ask for the exact time' : '정확한 시간은 문의') : s.z ? end : en ? 'end time not listed' : '끝나는 시간은 문의')) + '</span>' +
-        (s.open ? '<span class="mt-go' + (s.n ? '' : ' f') + '">' + (s.n ? (en ? 'Guest spots left: ' + s.n + ', sign up' : '게스트 ' + s.n + '자리 남음, 신청하기') : en ? 'Guest spots full, join the waitlist' : '게스트 자리 다 참, 대기 신청하기') + '</span>' : '') + '</a></li>';
+        (s.open ? '<span class="mt-go' + (s.n && !s.over ? '' : ' f') + '">' + (s.over ? gtxt(0, true) : s.n ? (en ? 'Guest spots left: ' + s.n + ', sign up' : '게스트 ' + s.n + '자리 남음, 신청하기') : en ? 'Guest spots full, join the waitlist' : '게스트 자리 다 참, 대기 신청하기') + '</span>' : '') + '</a></li>';
     }
     function sched(date, a) {   // 홍보하는 곳(그날 모일 때만) 다음에 시작 시간별로. 같은 시간이면 신청받는 모임 먼저
       var g = {}, top = '';
@@ -227,7 +233,7 @@
     rpc('cm_week', { p_club: C.club }).then(function (j) {
       var a = j.meets.filter(function (m) { return m.status === 'open' && !m.started; }).slice(0, 3);
       if (!a.length) return;
-      $('mt-ul').innerHTML = a.map(function (m) { return '<li><b>' + whenH(m) + '</b> <span>' + (m.gcap ? gtxt(st(m).gl) : en ? 'Members only' : '회원만') + '</span></li>'; }).join('');
+      $('mt-ul').innerHTML = a.map(function (m) { return '<li><b>' + whenH(m) + '</b> <span>' + (m.gcap ? gtxt(st(m).gl, m.gover) : en ? 'Members only' : '회원만') + '</span></li>'; }).join('');
       $('mt-box').hidden = false;
     }).catch(function () {});
   }
@@ -266,12 +272,13 @@
     var q = st(m), off = m.status !== 'open', k = kinds(m), live = !off && !m.started, btn = '', tag = '';
     if (live && q.me) btn = '<button type="button" class="x" data-out="' + q.me.me + '">' + (en ? 'Cancel my spot' : '신청 취소하기') + '</button>';
     else if (live) btn = k.split('').map(function (x) { var n = x === 'm' ? q.ml : q.gl, t = kname(x);   // 남은 자리는 버튼 안에
+      if (x === 'g' && m.gover) return '<button type="button" class="w" data-in="' + m.id + '" data-kind="g" disabled><b><i class="g"></i>' + (en ? t : t + ' 신청') + '</b><small>' + (en ? 'Closed' : '마감됐어요') + '</small></button>';
       return '<button type="button" class="' + (n ? 'go' : 'w') + '" data-in="' + m.id + '" data-kind="' + x + '"><b><i class="' + x + '"></i>' + (en ? t : t + (n ? ' 신청' : ' 대기')) + '</b><small>' + (n ? (en ? n + (n === 1 ? ' spot left' : ' spots left') : n + '자리 남음') : (en ? 'Join waitlist' : '자리 다 참')) + '</small></button>'; }).join('');
     if (live && k.length < 2) tag = ' <span class="mt-d f">' + (en ? kname(k) + 's only' : kname(k) + '만 받아요') + '</span>';
     return '<article class="mt-card' + (off ? ' off' : '') + (q.me && !off ? ' my' : '') + '" id="m' + m.id + '">' +
       (q.me && !off ? '<p class="mt-mine' + (q.me.w ? ' w' : '') + '"><b>' + (q.me.w ? (en ? 'You are no. ' + q.me.w + ' on the waitlist' : '대기 ' + q.me.w + '번으로 신청했어요') : (en ? 'You are in, ' + mynth(m, q.me).replace(/^./, function (x) { return x.toLowerCase(); }) : mynth(m, q.me) + '로 참석해요')) + '</b>' + (q.me.w ? '<br>' + (en ? 'You move up when a spot opens. No alerts, so check back.' : '자리가 나면 저절로 참석돼요. 알림은 없어요.') : '') + '</p>' : '') +
       '<div class="mt-t"><div class="mt-hd"><h3><span>' + esc(dstr(m)) + '</span><span>' + esc(tstr(m)) + '</span></h3><p class="mt-tags"><span class="mt-d' + (live ? '' : ' f') + '">' + (off ? (en ? 'Cancelled' : '이 날은 쉬어요') : m.started ? (en ? 'Started' : '이미 시작했어요') : dday(m, D.today)) + '</span>' + tag + '</p></div>' +
-      (off ? '' : '<dl><dt>' + (en ? 'Signed up' : '신청') + '</dt><dd>' + cnt(q.y.length, m.cap) + '</dd>' + gfee(m) + '</dl>' +
+      (off ? '' : '<dl><dt>' + (en ? 'Signed up' : '신청') + '</dt><dd>' + cnt(q.y.length, m.cap) + '</dd>' + gfee(m) + gdue(m) + '</dl>' +
         court(m.cap, m.mcap == null ? q.y.map(dot) : seats(m, q.y.filter(function (p) { return !p.g; }).map(dot), q.y.filter(function (p) { return p.g; }).map(dot))) +
         '<div class="mt-nm">' + (m.note ? '<p class="mt-nt">' + esc(m.note) + '</p>' : '') + names(m, q) + (m.people.length ? '<p class="mt-all"><span>' + (q.w ? (en ? q.w + ' waiting' : '대기 ' + q.w + '명') : '') + '</span><button type="button" data-all="' + m.id + '">' + (en ? 'Full list' : '명단 모두 보기') + '</button></p>' : '') + '</div>') + '</div>' +
       (btn ? '<div class="mt-a' + (live && !q.me && k.length > 1 ? ' two' : '') + '">' + btn + '<button type="button" data-share="' + m.id + '">' + (en ? 'Share' : '공유') + '</button></div>' : '') + '</article>';

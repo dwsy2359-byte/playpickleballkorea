@@ -163,7 +163,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-dlg{border:0;border-radius:16px;padding:22px 22px 18px;width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .cal-dlg::backdrop{background:rgba(0,0,0,.35)}
 .cal-dlg>div{display:flex;flex-direction:column;gap:5px}
-.cal-dlg b{font-size:17px;padding-right:26px}
+.cal-dlg b{font-size:17px;padding-right:34px}
 .cal-dlg span{font-size:14.5px;color:var(--muted)}
 .cal-dlg a{color:var(--court)}
 .cal-x{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer}

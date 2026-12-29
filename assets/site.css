@@ -862,3 +862,29 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .ct-ads summary{min-height:32px;line-height:32px}.ct-ads .facts{margin:6px 0 8px}
 @media(max-width:600px){.ct-two{grid-template-columns:minmax(0,1fr)}}
 .ct-form dl .more{border-bottom:0}
+/* ===== 2026-12-29 디자인 검토 뒤 다듬기 ===== */
+/* schedule on phones: short tournament cards, larger calendar letters */
+.evc-m,.evc-st{display:none}
+.evc-go small{font-size:14px}
+.cal-ev>b.lg{font-size:14px;letter-spacing:-.4px;line-height:17px}
+@media(max-width:560px){html[lang=ko] .cal-ev,html[lang=ko] .cal-ev.lim{font-size:min(12.5px,3.2vw)}html[lang=ko] .cal-ev>b.lg{font-size:min(14px,3.7vw)}}
+@media(max-width:800px){
+ li.cx .evc>div:not(:first-child),li.cx .evc-note,.list.plain li.cx a.btn.evc-go{display:none}
+ li.cx .evc-st{display:inline-block;margin-left:4px}
+ .list li .evc-m{display:block;order:9;align-self:stretch;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid var(--line);background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+}
+.cal-dlg .evc-m,.cal-dlg .evc-st{display:none!important}
+/* PC: club meets, what's new and contact start at the same left edge as the other menu pages and use the width */
+@media(min-width:900px){
+ .page:has(>section>#mt-f),.page:has(>.up2),.page:has(>.ct-send){max-width:1156px}
+ .up2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}
+ .up-o{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #mt-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #mt-list .mtl{grid-column:1/-1}
+ .mt-top{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .page:has(>.ct-send)>:is(p,ul){max-width:760px}
+ .page:has(>.ct-send) .ct-send .btn{min-width:220px}
+}
+@media(min-width:1100px){#mt-day .mt-g .list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ct-form .ct-go{min-height:44px;margin-left:8px}.ct-two .ct-go{width:100%;justify-content:center;margin:8px 0 0}.ct-form .ct-go[hidden]{display:none}
+@media(max-width:600px){.ct-form .ct-go{width:100%;justify-content:center;margin:8px 0 0}}

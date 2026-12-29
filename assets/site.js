@@ -35,7 +35,7 @@ document.querySelectorAll('[data-share]').forEach(function(b){
 var wk=document.querySelector('.cp .week');
 if(wk){var wi=(new Date(Date.now()+9*36e5).getUTCDay()+6)%7;if(wk.children[wi])wk.children[wi].insertAdjacentHTML('afterbegin','<em>'+(ko?'오늘':'Today')+'</em>')}
 document.querySelectorAll('[data-copy]').forEach(function(b){var t=b.textContent;
-  b.addEventListener('click',function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent=b.dataset.done;setTimeout(function(){b.textContent=t},1600)},function(){})})});
+  b.addEventListener('click',function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent=b.dataset.done;var nx=b.nextElementSibling;if(nx&&nx.classList.contains('ct-go'))nx.hidden=false;setTimeout(function(){b.textContent=t},1600)},function(){})})});
 
 /* home screen: Android/desktop Chrome shows the install prompt, iPhone gets a short how-to */
 var box=document.getElementById('install');
@@ -159,6 +159,20 @@ if(cal){
   }
 }
 
+/* schedule page on phones: each tournament shows its name, date, sign-up state and place; the rest opens on a tap (2026-12-29). A link to one tournament (#id) opens it */
+if(cal){
+  document.querySelectorAll('li.evc-li').forEach(function(li){
+    var dl=li.querySelector('.evc'),st=li.querySelector('.evst'),w=li.querySelector('.evc-when');if(!dl||!w)return;
+    if(st){var c=st.cloneNode(true);c.classList.add('evc-st');w.appendChild(document.createTextNode(' '));w.appendChild(c)}
+    var b=document.createElement('button'),on=ko?'참가비, 접수 방법 보기':'Fees and how to enter',off=ko?'접기':'Show less';b.type='button';b.className='evc-m';b.textContent=on;b.setAttribute('aria-expanded','false');
+    var nm=li.querySelector('b');if(nm)b.setAttribute('aria-label',nm.textContent+' '+on);
+    dl.insertAdjacentElement('afterend',b);li.classList.add('cx');
+    b.addEventListener('click',function(){var o=!li.classList.toggle('cx');b.setAttribute('aria-expanded',o);b.textContent=o?off:on;if(nm)b.setAttribute('aria-label',nm.textContent+' '+b.textContent);if(o)plView(plId(li.querySelector('[data-pl]')))});
+  });
+  var evOpen=function(){var t=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t&&t.classList.contains('cx')){t.querySelector('.evc-m').click();if(t.getBoundingClientRect)t.scrollIntoView()}};
+  addEventListener('hashchange',evOpen);setTimeout(evOpen,0);
+}
+
 /* outside link buttons (KakaoTalk, Daangn, booking site, phone, map): count taps in GA4 and in our own counter (op_click, for openplay/clicks.html), by place and channel.
    Only links inside [data-pl="group|name [id]"] count; our own report channels and payment links do not. No link address is sent */
 var CH=[[/^open\.kakao\.com$/,'카카오톡 오픈채팅'],[/(^|\.)kakao\.com$/,'카카오톡 채널'],[/(^|\.)instagram\.com$/,'인스타그램'],[/(^|\.)daangn\.com$/,'당근'],[/(^|\.)band\.us$/,'밴드'],
@@ -219,7 +233,8 @@ document.querySelectorAll('.ct[data-op-url]').forEach(function(b){
 window.plCt=ctApply;
 // 모임 레벨을 영어로: 관리 화면에서 직접 적는 글자라 '올레벨2'처럼 뒤에 숫자가 붙을 수 있음. op.js LV_EN, build.py lv(첫 화면)와 같이 고칠 것
 var LV={'초급':'Beginner','초중급':'Adv. beginner','중급':'Intermediate','중상급':'Upper int.','상급':'Advanced','올레벨':'All levels','전체':'All levels','드릴':'Drills'};
-function lvEn(v){return String(v).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g,function(m,a,d){return LV[a]+(d?' ':'')})}
+function lvKo(v){return String(v==null?'':v).replace(/올레벨\s*\d+/g,'올레벨')} // '올레벨2'는 '올레벨'로 (2026-12-29 소유자 요청)
+function lvEn(v){return lvKo(v).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g,function(m,a,d){return LV[a]+(d?' ':'')})}
 // 오픈플레이 달력 (guide/solo.html, en/guide/visitors.html): 모집판 코트의 지난 7일과 오늘부터 15일치 칸, 주 단위, 화살표로 넘김
 document.querySelectorAll('[data-opcal]').forEach(function(box){
   var en=box.dataset.lang==='en',courts=[];try{courts=JSON.parse(box.dataset.opcal)}catch(e){}
@@ -279,7 +294,7 @@ document.querySelectorAll('[data-op-box]').forEach(function(b){
       pri.href=su.href;pri.textContent=en?'Sign up for open play':'오픈플레이 신청';['target','rel','data-ch'].forEach(function(n){pri.removeAttribute(n)})}
     var more=a.length-3;a=a.slice(0,3);if(!a.length)return;
     b.querySelector('ul').innerHTML=a.map(function(s){var d=new Date(s.play_date+'T00:00:00'),full=s.confirmed>=s.capacity;
-      return '<li><b>'+wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+s.start_time.slice(0,5)+'</b> '+String(en?lvEn(s.level):s.level).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+
+      return '<li><b>'+wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+s.start_time.slice(0,5)+'</b> '+String(en?lvEn(s.level):lvKo(s.level)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+
       (more>0&&su?'<li><a class="opbox-m" href="'+su.getAttribute('href')+'">'+(en?more+' more':'외 '+more+'개 더 보기')+'</a></li>':'');
     b.hidden=false}).catch(function(){});
 });

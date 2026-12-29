@@ -115,7 +115,9 @@
   function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
   var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels', '드릴': 'Drills', '레벨 미정': 'Level not set' };
   // 관리 화면에서 직접 적는 글자라 '올레벨2', '초급&중급'처럼 섞여 있을 수 있음: 아는 말만 영어로 바꾸고 원래 글자를 괄호에 둠
+  // 코트가 구분하려고 붙인 '올레벨2'의 숫자는 이용자가 뜻을 알 수 없어 빼고 보여 준다 (2026-12-29 소유자 요청). site.js, template.html도 같음. 저장된 이름은 그대로
   function lv(x) {
+    x = String(x == null ? '' : x).replace(/올레벨\s*\d+/g, '올레벨');
     if (ko) return x;
     var t = String(x).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g, function (m, a, d) { return LV_EN[a] + (d ? ' ' : ''); });
     return t === String(x) ? x : t + ' (' + x + ')';
@@ -420,7 +422,10 @@
     // 끝난 모임은 목록에서 뺌. 화면을 켜 둔 채 모임이 끝나도 그때 다시 그림
     var now = Date.now(), ends = [];
     D.sessions.forEach(function (s) { var en = endOf(s); if (now < en) { w[weekIdx(s)].push(s); ends.push(en); } else delete sel[s.session_id]; });
-    clearTimeout(endTimer); if (ends.length) endTimer = setTimeout(render, Math.min.apply(null, ends) - now + 500);
+    // 이미 시작해 신청할 수 없는 모임은 그 주의 맨 아래로 (2026-12-29 소유자 요청). 모임이 시작할 때도 다시 그림
+    w = w.map(function (a) { var on = function (s) { return now >= startOf(s); }; return a.filter(function (s) { return !on(s); }).concat(a.filter(on)); });
+    var nxt = ends.concat(D.sessions.map(startOf).filter(function (t) { return t > now; }));
+    clearTimeout(endTimer); if (ends.length) endTimer = setTimeout(render, Math.min(2147483647, Math.min.apply(null, nxt) - now + 500));
     $('op-slots0').innerHTML = w[0].map(slotHtml).join('');
     $('op-slots1').innerHTML = w[1].map(slotHtml).join('');
     $('op-slots2').innerHTML = w[2].map(slotHtml).join('');

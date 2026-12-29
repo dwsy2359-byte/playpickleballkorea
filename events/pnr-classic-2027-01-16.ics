@@ -15,16 +15,18 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:pnr-classic-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261222T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T160000
 SUMMARY:PnR CUP CLASSIC 송도 (남자복식 C6\, 혼합복식 C6)
 DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 팀 110\,000원 (얼
  리버드 96\,000원은 12월 9일 마감)\n접수: 12월 2일 15:00 ~ 20
  27년 1월 15일 18:00 (픽앤런 (정원이 차면 조기 마감))\n팀 
- 합산 DUPR 6.000 미만\, 개인 3.500 미만. 대한피클볼연맹(PKF
- ) 공인\n출처: PnR TOUR 공식 사이트 https://picknrun.co.kr/ko/eve
- nts/rBkB8AQ7LxG2\n최신 정보는 주최 측 안내를 확인하세요.
+ 합산 DUPR 6.000 미만\, 개인 3.500 미만. 1월 9일 18시까지 취
+ 소하면 전액 환불\, 그 뒤에는 환불 없음 (부상\, 질병 
+ 포함). 대한피클볼연맹(PKF) 공인\n출처: PnR TOUR 공식 사
+ 이트 https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2\n최신 정보는 
+ 주최 측 안내를 확인하세요.
 LOCATION:인천 연수구 하모니로178번길 11 (피클볼 코트 1층)
 URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
 END:VEVENT

@@ -15,17 +15,18 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:pnr-cup-2027-01-02@playpickleballkorea.com
-DTSTAMP:20261222T000000Z
+DTSTAMP:20261229T000000Z
 DTSTART;TZID=Asia/Seoul:20270102T090000
 DTEND;TZID=Asia/Seoul:20270102T150000
 SUMMARY:PnR CUP 화성 (남자복식 C7.5\, C8)
 DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 팀 110\,000원 (얼
  리버드 96\,000원은 12월 9일 마감)\n접수: 12월 2일 15:00 ~ 20
  27년 1월 1일 18:00 (픽앤런 (정원이 차면 조기 마감))\n두 
- 선수 모두 DUPR 계정을 픽앤런에 연동해야 함. 대한피클
- 볼연맹(PKF) 공인\n출처: PnR TOUR 공식 사이트 https://picknrun
- .co.kr/ko/events/4lc6NnN8MrZW\n최신 정보는 주최 측 안내를 확
- 인하세요.
+ 선수 모두 DUPR 계정을 픽앤런에 연동해야 함. 12월 26일 1
+ 8시가 지나 이제 취소해도 환불 없음 (부상\, 질병 포함)
+ . 대한피클볼연맹(PKF) 공인\n출처: PnR TOUR 공식 사이트 ht
+ tps://picknrun.co.kr/ko/events/4lc6NnN8MrZW\n최신 정보는 주최 측 
+ 안내를 확인하세요.
 LOCATION:화성피클러 (경기 화성시 안녕남로82번길 14)
 URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
 END:VEVENT

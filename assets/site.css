@@ -734,17 +734,17 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 .opcal-l.ld{min-height:300px}
 
 /* 동호회 모집 (meet/, 2026-12-28): 모임 카드, 자리 그림, 신청 창, 모임장 화면. 중장년이 쓰는 화면이라 글자는 15px 이상, 누르는 곳은 48px 이상으로 둔다 */
-.mt-cards{display:grid;gap:16px;margin:16px 0}
-@media(min-width:700px){.mt-cards{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}}   /* 카드 크기를 모두 같게 (소유자 2026-12-29) */
+.mt-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:16px 0}
+@media(min-width:700px){.mt-cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}}   /* 카드 크기를 모두 같게 (소유자 2026-12-29) */
 .mt-card{display:block;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;scroll-margin-top:16px}.mt-cards .mt-card{display:flex;flex-direction:column}
 .mt-card.off{border-style:dashed}.mt-card.my{border:2px solid var(--court)}
 .mt-card p{margin:0}.mt-card .nb,.mt-my .nb,.mt-sum .nb,.mt-box .nb{white-space:nowrap}
-.mt-t{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto auto 1fr;gap:12px;padding:16px;font-size:17px;line-height:1.5}
-.mt-t .mt-hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-start;gap:4px 10px}.mt-t h3{font-size:22px;line-height:1.35;margin:0}.mt-t h3 span{display:block;white-space:nowrap}
+.mt-t{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;padding:16px;font-size:17px;line-height:1.5}
+.mt-t .mt-hd{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 10px}.mt-t h3{font-size:22px;line-height:1.35;margin:0}.mt-t h3 span{display:block;white-space:nowrap}
 .mt-card .mt-tags{display:flex;flex-direction:column;align-items:flex-end;gap:6px;white-space:nowrap}
 .mt-d{display:inline-block;background:#1b2f5e;color:#fff;font-weight:700;font-size:15px;line-height:1.9;padding:0 10px}.mt-d.f{background:var(--court2);color:var(--ink)}
 .mt-t dl{margin:0;align-self:center;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}.mt-t dt,.mt-sum dt{color:var(--muted);font-size:15px}.mt-t dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.mt-t .mt-nm{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}.mt-card .mt-nt{margin:0 0 10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-nm .mt-names{height:3.1em;overflow:hidden}.mt-nm .mt-names:has(>.nb>.m){height:4.65em}.mt-all{display:flex;justify-content:space-between;align-items:center;margin-top:4px!important}.mt-all button{min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mt-card .mt-nt{margin:0 0 10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-nm .mt-names{height:3.1em;overflow:hidden}.mt-nm .mt-names:has(>.nb>.m){height:4.65em}.mt-all{display:flex;justify-content:space-between;align-items:center;margin-top:4px!important}.mt-all button{min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .mt-full .mt-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:2px 6px}.mt-full .mt-names br{display:none}.mt-full .mt-names.w{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.mt-full .mt-names>.nb{margin:0}.mt-full .me{grid-column:span 2;justify-self:start}.mt-full .mt-names>.nb:first-child{grid-column:1/-1}.mt-full .mt-names+.mt-names{margin-top:14px!important}
 .mt-c{display:block;width:100%;align-self:center}.mt-c .bg{fill:#1b2f5e}.mt-c .ln{fill:none;stroke:#ffffff55;stroke-width:1.5}.mt-c .no{fill:none;stroke:#ffffff99;stroke-width:1.5}
 .mt-c .ng{stroke:#8fd0ff}.mt-c .m{fill:#e4f03c}.mt-c .g{fill:#8fd0ff}.mt-c .me{fill:#ff8a4a}
@@ -837,7 +837,11 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 @media(max-width:359px){.mt-f>label{grid-column:1/-1}.mt-b .btn.sm{padding-left:10px;padding-right:10px}.mt-st>div{grid-template-columns:48px minmax(0,1fr) 48px}}@media(max-width:319px){.mt-st{grid-template-columns:minmax(0,1fr);gap:5px}}   /* 글자를 크게 키운 휴대폰: 이름 아래에 칸 */
 .mt-f .w{grid-column:1/-1}.mt-f>label{grid-template-columns:minmax(0,1fr);align-content:end}.mt-f>label>input,.mt-f>label>select{min-width:0;height:56px}.mt-f .pre{background:var(--court2);padding:12px 14px;line-height:1.55}.mt-f .pre[hidden]{display:none}.mt-f .pre b{font-size:18px}
 .mt-add{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px 8px;max-width:560px;margin-top:10px}.mt-add .btn,.mt-add .mt-er{grid-column:1/-1;margin:0}
-@media(max-width:699px){.mt-cards .mt-card:not(.off){min-height:501px}.mt-cards:has(.mt-due) .mt-card:not(.off){min-height:531px}}
+/* 화면 비율에 맞추기 (소유자 2026-12-29): 짧은 화면에서는 신청 버튼이 화면 맨 아래에 붙고, 아직 신청이 없으면 카드의 빈 자리를 화면 높이만큼만 둔다 */
+.mt-cards .mt-t{flex:none}.mt-card.off .mt-t{flex:1}.mt-lo{flex:1;display:flex;flex-direction:column}.mt-lo .mt-nm{flex:1;margin:-4px 16px 0;padding:12px 0 16px;border-top:1px solid var(--line);font-size:17px;line-height:1.5}
+.mt-lo .mt-a{position:sticky;bottom:0;z-index:1;background:var(--card)}
+@media(max-width:300px){.mt-t h3 span,.mt-card .nb,.mt-my .nb,.mt-sum .nb{white-space:normal}}
+@media(max-width:699px){.mt-cards{--mh:501px;--ml:403px}.mt-cards:has(.mt-due){--mh:531px;--ml:433px}.mt-cards .mt-card:not(.off){min-height:var(--mh)}.mt-cards:not(:has(.mt-all)) .mt-card:not(.off){min-height:clamp(var(--ml),100vh - 282px,var(--mh));min-height:clamp(var(--ml),100svh - 282px,var(--mh))}}
 @media(max-width:374px){.mt-t{grid-template-columns:minmax(0,1fr) 84px;column-gap:8px}.mt-t dl{column-gap:8px}}
 @media(max-width:345px){.mt-t{grid-template-columns:minmax(0,1fr)}.mt-t .mt-c,.mt-a i{display:none}.mt-t .mt-hd{flex-direction:column-reverse}.mt-card .mt-tags{flex-direction:row}.mt-dg .mt-ok{font-size:15px;gap:8px}}
 .mt-my a>span.w{background:var(--court2);color:var(--ink)}

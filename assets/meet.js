@@ -299,8 +299,8 @@
       '<div class="mt-t"><div class="mt-hd"><h3><span>' + esc(dstr(m)) + '</span><span>' + esc(tstr(m)) + '</span></h3><p class="mt-tags"><span class="mt-d' + (live ? '' : ' f') + '">' + (off ? (en ? 'Cancelled' : '이 날은 쉬어요') : m.started ? (en ? 'Started' : '이미 시작했어요') : dday(m, D.today)) + '</span>' + tag + '</p></div>' +
       (off ? '' : '<dl><dt>' + (en ? 'Signed up' : '신청') + '</dt><dd>' + cnt(q.y.length, m.cap) + '</dd>' + gfee(m) + gdue(m) + '</dl>' +
         court(m.cap, m.mcap == null ? q.y.map(dot) : seats(m, q.y.filter(function (p) { return !p.g; }).map(dot), q.y.filter(function (p) { return p.g; }).map(dot))) +
-        '<div class="mt-nm">' + (m.note ? '<p class="mt-nt">' + esc(m.note) + '</p>' : '') + names(m, q) + (m.people.length ? '<p class="mt-all"><span>' + (q.w ? (en ? q.w + ' waiting' : '대기 ' + q.w + '명') : '') + '</span><button type="button" data-all="' + m.id + '">' + (en ? 'Full list' : '명단 모두 보기') + '</button></p>' : '') + '</div>') + '</div>' +
-      (btn ? '<div class="mt-a' + (live && !q.me && k.length > 1 ? ' two' : '') + '">' + btn + '<button type="button" data-share="' + m.id + '">' + (en ? 'Share' : '공유') + '</button></div>' : '') + '</article>';
+        '</div><div class="mt-lo"><div class="mt-nm">' + (m.note ? '<p class="mt-nt">' + esc(m.note) + '</p>' : '') + names(m, q) + (m.people.length ? '<p class="mt-all"><span>' + (q.w ? (en ? q.w + ' waiting' : '대기 ' + q.w + '명') : '') + '</span><button type="button" data-all="' + m.id + '">' + (en ? 'Full list' : '명단 모두 보기') + '</button></p>' : '') + '</div>') + (off ? '</div>' : '') +
+      (btn ? '<div class="mt-a' + (live && !q.me && k.length > 1 ? ' two' : '') + '">' + btn + '<button type="button" data-share="' + m.id + '">' + (en ? 'Share' : '공유') + '</button></div>' : '') + (off ? '' : '</div>') + '</article>';   // mt-lo: 명단과 버튼. 버튼은 이 안에서만 화면 아래에 붙어서 날짜를 가리지 않는다
   }
   function draw() {
     var a = D.meets, n = 0, cut = all ? 99 : 4, mine = a.filter(function (m) { return m.status === 'open' && st(m).me; });   // 처음에는 가까운 모임 4개만. 내가 신청한 모임은 항상 보인다

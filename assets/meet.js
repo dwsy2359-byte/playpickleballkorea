@@ -50,7 +50,7 @@
       members_only: 'This meet is for members only.', guests_only: 'This meet is for guests only.', guest_closed: 'Guest sign-up has closed.', limit: 'Too many sign-ups today. Please try again tomorrow.', full: 'The waitlist is full too.', not_yours: 'Tap "I can\'t see the cancel button" at the bottom, or ask the club.', net: 'Could not connect. Please try again.', slow: 'No answer yet. Please try again in a moment. Tapping twice will not sign you up twice.' }
     : { phone: '전화번호를 확인해 주세요. 010부터 숫자 11자리예요.', name: '이름을 두 글자 이상 적어 주세요.', chars: '이름에 / 같은 기호나 전화번호는 넣을 수 없어요.', level: '레벨을 하나 골라 주세요. 잘 모르면 처음을 누르세요.', consent: '개인정보 동의 칸을 눌러 체크해 주세요.', member: '링크가 바뀌었어요. 카톡방의 새 링크로 들어와 주세요.',
       already: '이미 신청한 모임이에요.', tail: '휴대폰 번호 뒤 4자리를 숫자로 적어 주세요.', link_wrong: '맞는 신청이 없어요. 이름과 번호 4자리를 확인해 주세요. 안 되면 모임장에게 말해 주세요.', locked: '여러 번 틀려서 30분 동안 찾을 수 없어요. 급하면 모임장에게 말해 주세요.', dup: '번호가 다른 같은 이름이 명단에 있어요. 다른 분이면 김민수B처럼 글자를 붙여 주세요.', dupg: '이 이름과 전화번호로 이미 신청했어요.', closed: '지금은 신청을 받지 않는 모임이에요.', started: '이미 시작한 모임이에요.',
-      members_only: '회원만 신청하는 모임이에요.', guests_only: '게스트만 신청하는 모임이에요.', guest_closed: '게스트 신청이 마감됐어요.', limit: '오늘은 신청이 너무 많아요. 내일 다시 해 주세요.', full: '대기 자리도 다 찼어요.', not_yours: '맨 아래 "취소 단추가 안 보여요"를 눌러 주세요. 안 되면 모임장에게 말해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.', slow: '답이 늦어요. 잠시 뒤 다시 눌러 주세요. 두 번 눌러도 한 번만 신청돼요.' };
+      members_only: '회원만 신청하는 모임이에요.', guests_only: '게스트만 신청하는 모임이에요.', guest_closed: '게스트 신청이 마감됐어요.', limit: '오늘은 신청이 너무 많아요. 내일 다시 해 주세요.', full: '대기 자리도 다 찼어요.', not_yours: '맨 아래 "취소 버튼이 안 보여요"를 눌러 주세요. 안 되면 모임장에게 말해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.', slow: '답이 늦어요. 잠시 뒤 다시 눌러 주세요. 두 번 눌러도 한 번만 신청돼요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function favs() { try { var a = JSON.parse(ls('pl_fav')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -135,7 +135,7 @@
     return false;
   }
   var relist;
-  // 날짜 단추 (2026-12-29 소유자 선택 '나안'): 처음에는 오늘(남은 모임이 없으면 다음 날)의 모임을 시작 시간순으로. '전체'나 가까운 순이면 동호회 카드 목록
+  // 날짜 버튼 (2026-12-29 소유자 선택 '나안'): 처음에는 오늘(남은 모임이 없으면 다음 날)의 모임을 시작 시간순으로. '전체'나 가까운 순이면 동호회 카드 목록
   // 날짜를 직접 고르지 않았으면(auto) 이름 검색은 전체에서 찾는다: 오늘 안 모이는 동호회도 나오게
   // 신청을 받는 동호회는 모임장이 연 날만 날짜에 나온다: 쉬기로 한 날에 정기 시간이 보이지 않게
   var OPEN = {}, HOL = ['01-01', '03-01', '05-05', '06-06', '08-15', '10-03', '10-09', '12-25'];   // 날짜가 고정된 공휴일만 (template.html HOL과 같게)
@@ -172,7 +172,7 @@
       if (OPEN[o.m]) return OPEN[o.m].filter(function (m) { return m.date === date; }).map(function (m) { return { o: o, a: mins(m.start), z: mins(m.end), open: true, n: left(m), over: m.gover }; });
       return o.ts.filter(function (t) { return t[0].indexOf(w) >= 0 && inSeason(t, x.getMonth() + 1) && (t[1] < 0 || (t[2] || t[1]) > now); }).map(function (t) { return { o: o, a: t[1], z: t[2] }; });
     }
-    function week() {   // 날짜 단추 7개. 자정이 지나면 다시 만든다
+    function week() {   // 날짜 버튼 7개. 자정이 지나면 다시 만든다
       var t = kst(), s = t.toISOString().slice(0, 10); if (s === today) return;
       today = s; dates = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return new Date(Date.parse(s) + i * 864e5).toISOString().slice(0, 10); });
       db.innerHTML = '<button type="button" data-d="">' + (en ? 'All' : '전체') + '</button>' + dates.map(function (x, i) {

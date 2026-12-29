@@ -1,17 +1,19 @@
 // 동호회 모임장 화면 (meet/admin.html#모임장키). 한국어만, 방문 통계와 광고 없음. 데이터베이스 함수는 supabase/club_meets.sql
 (function () {
   'use strict';
-  var C = window.OPCFG || {}, key = decodeURIComponent(location.hash.slice(1)), D, tm, busy = false, edit = null, all = false, dirty = false, opened = {}, fresh = 0;
+  var C = window.OPCFG || {}, key = decodeURIComponent(location.hash.slice(1)), D, tm, busy = false, edit = null, sedit = null, all = false, dirty = false, opened = {}, fresh = 0;
   var $ = function (i) { return document.getElementById(i); }, root = $('opa'), WD = ['일', '월', '화', '수', '목', '금', '토'];
   var ERR = { bad_key: '모임장 링크가 맞지 않아요. 받은 링크를 끝까지 복사했는지 확인해 주세요.', time: '끝나는 시간이 시작보다 늦어야 해요.', capacity: '자리는 모두 합쳐 2~100명이어야 해요.', text: '글이 너무 길어요.', date: '날짜는 오늘부터 6개월 안으로 골라 주세요.',
     past: '이미 끝난 시간이에요. 날짜를 확인해 주세요.',
-    exists: '같은 요일이나 날짜, 같은 시작 시간의 모임이 이미 있어요.', name: '이름을 2~12자로 적어 주세요.', not_found: '이미 지났거나 없는 모임이에요. 명단 새로고침을 눌러 주세요.', limit: '더 넣을 수 없어요. 지난 모임이나 필요 없는 모임을 정리해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.' };
+    exists: '같은 요일이나 날짜, 같은 시작 시간의 모임이 이미 있어요.', name: '이름을 2~12자로 적어 주세요. / 같은 기호는 못 써요.', dup: '이미 명단에 있는 이름이에요. 다른 분이면 김민수B처럼 글자를 붙여 주세요.', not_found: '이미 지났거나 없는 모임이에요. 명단 새로고침을 눌러 주세요.', limit: '더 넣을 수 없어요. 지난 모임이나 필요 없는 모임을 정리해 주세요.', net: '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function rpc(fn, body) {
     var h = { 'Content-Type': 'application/json', apikey: C.key }; if (/^eyJ/.test(C.key)) h.Authorization = 'Bearer ' + C.key;
     body.p_key = key;
-    return fetch(C.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) {
-      return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok) throw { code: (j && j.message) || 'net' }; return j; }); });
+    var ac = window.AbortController ? new AbortController() : null, w = setTimeout(function () { if (ac) ac.abort(); }, 15000);   // 15초 안에 답이 없으면 멈추고 알린다
+    return fetch(C.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ac ? ac.signal : undefined }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok) throw { code: (j && j.message) || 'net' }; return j; }); })
+      .then(function (j) { clearTimeout(w); return j; }, function (e) { clearTimeout(w); throw { code: e && typeof e.code === 'string' ? e.code : 'net' }; });
   }
   function day(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -53,14 +55,19 @@
     });
   }
   function opts(a, v) { if (a.indexOf(v) < 0) a = a.concat(v).sort(function (x, y) { return x - y; }); return a.map(function (n) { return '<option value="' + n + '"' + (n === v ? ' selected' : '') + '>' + (n ? n + '명' : '안 받음') + '</option>'; }).join(''); }
-  function form(m) {   // m이 있으면 고치기
+  function ser(id) { return D.series.filter(function (s) { return s.id === id; })[0]; }
+  function same(m, s) { return ['start', 'end', 'cap', 'mcap', 'gcap', 'fee', 'note'].every(function (k) { return m[k] === s[k]; }); }
+  function bumped(m, mc, gc) {   // 자리를 줄이면 참석에서 대기로 바뀌는 사람 (자리 세는 법은 SQL cm__seats와 같게)
+    var a = 0, b = 0; return m.people.filter(function (p) { return !(p.g ? b++ < gc : a++ < mc) && !p.w; });
+  }
+  function form(m, sr) {   // m이 있으면 고치기. sr이면 m은 매주 모임: 앞으로 매주 모두 바꾼다
     var id = m ? 'e' : 'n';
-    return '<form class="mt-f" data-f="' + (m ? m.id : '') + '">' +
-      (m ? '<p class="small w">' + (m.weekly ? '이 날만 바뀌어요.' : '날짜는 못 바꿔요.') + '</p>' : '<label class="w">날짜 (매주 열면 첫 모임 날짜)<input type="date" name="date" required min="' + D.today + '" value="' + D.today + '"></label><label class="w">반복<select name="weekly"><option value="1">매주 열기</option><option value="">한 번만 열기</option></select></label>') +
+    return '<form class="mt-f" data-f="' + (m ? m.id : '') + '"' + (sr ? ' data-sr="1"' : '') + '>' +
+      (sr ? '<p class="small w">앞으로 매주 모두 바뀌어요. 요일은 못 바꿔요.</p>' : m ? '<p class="small w">' + (m.weekly ? '이 날만 바뀌어요.' : '날짜는 못 바꿔요.') + '</p>' + ((ser(m.sid) || {}).fee == null ? '' : '<button type="button" class="btn sm ghost w" data-do="sedit" data-id="' + m.sid + '">매주 모두 고치기</button>') : '<label class="w">날짜 (매주 열면 첫 모임 날짜)<input type="date" name="date" required min="' + D.today + '" value="' + D.today + '"></label><label class="w">반복<select name="weekly"><option value="1">매주 열기</option><option value="">한 번만 열기</option></select></label>') +
       '<label>시작 시간<input type="time" name="start" required value="' + (m ? m.start : '') + '"></label><label>끝나는 시간<input type="time" name="end" required value="' + (m ? m.end : '') + '"></label>' +
       '<label>회원 자리<select name="mcap">' + opts([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32], m ? (m.mcap == null ? m.cap - m.gcap : m.mcap) : 8) + '</select></label><label>게스트 자리<select name="gcap">' + opts([0, 1, 2, 3, 4, 5, 6, 8, 10, 12], m ? m.gcap : 4) + '</select></label><p class="small sum"></p>' +
       '<label class="w">게스트 비용<input name="fee" maxlength="30" placeholder="예: 5,000원, 무료" value="' + esc(m ? m.fee : '') + '"></label><label class="w">안내 한마디 (안 적어도 돼요)<input name="note" maxlength="60" placeholder="예: 실내 운동화를 챙겨 주세요" value="' + esc(m ? m.note : '') + '"></label>' +
-      (m ? '' : '<p class="pre w" hidden></p>') + '<p class="mt-er w" role="alert"></p><button class="btn w" id="mt-s' + id + '">' + (m ? '고친 내용 저장하기' : '이대로 모임 열기') + '</button>' + (m ? '<button type="button" class="btn ghost w" data-do="noedit">고치지 않고 돌아가기</button>' : '') + '</form>';
+      (m ? '' : '<p class="pre w" hidden></p>') + '<p class="mt-er w" role="alert"></p><button class="btn w" id="mt-s' + id + '">' + (m ? '고친 내용 저장하기' : '이대로 모임 열기') + '</button>' + (m ? '<button type="button" class="btn ghost w" data-do="' + (sr ? 'nosedit' : 'noedit') + '">고치지 않고 돌아가기</button>' : '') + '</form>';
   }
   function dt(k, title, body, def) { return '<details class="mt-dt" id="mt-' + k + '" data-k="' + k + '"' + ((k in opened ? opened[k] : def) ? ' open' : '') + '><summary>' + title + '</summary>' + body + '</details>'; }
   function newForm() {
@@ -84,6 +91,7 @@
     return o + '</details>';
   }
   function draw() {
+    if (sedit && !ser(sedit)) sedit = null;
     var next = D.meets.filter(function (m) { return !m.past; }), past = D.meets.filter(function (m) { return m.past; }).reverse(), cut = all ? 999 : 4, first = !next.length;
     var show = next.filter(function (m, i) { return i < cut || opened['m' + m.id] || edit === m.id; });
     root.innerHTML = '<h1>' + esc(D.club.name) + ' 모임장 화면</h1><p class="mt-safe"><b>모임장 전용.</b> 이 주소를 남에게 보내지 마세요.</p>' +
@@ -91,7 +99,7 @@
         : '<div class="mt-h"><h2>앞으로의 모임</h2><button type="button" data-do="re">명단 새로고침</button></div>' + show.map(function (m) { return meet(m, next.indexOf(m)); }).join('') +
           (next.length > show.length ? '<button type="button" class="btn ghost mt-more" data-do="all">그 뒤 모임 ' + (next.length - show.length) + '개 더 보기</button>' : '')) +
       (first ? '' : '<h2>모임 관리</h2>' + dt('new', '새 모임 열기', newForm())) +
-      (D.series.length ? dt('series', '매주 여는 모임 ' + D.series.length + '개', '<ul class="mt-ol">' + D.series.map(function (s) { return '<li><div><b>' + '월화수목금토일'[s.weekday - 1] + '요일 ' + ts(s.start, s.end) + '</b><span>' + (s.mcap == null ? '모두 ' + s.cap + '명, 게스트는 ' + s.gcap + '명까지' : '회원 ' + s.mcap + '명, 게스트 ' + s.gcap + '명') + '</span></div><button type="button" data-do="stop" data-id="' + s.id + '">그만 열기</button></li>'; }).join('') + '</ul>') : '') +
+      (D.series.length ? dt('series', '매주 여는 모임 ' + D.series.length + '개', '<ul class="mt-ol">' + D.series.filter(function (s) { return !sedit || s.id === sedit; }).map(function (s) { return '<li><div><b>' + '월화수목금토일'[s.weekday - 1] + '요일 ' + ts(s.start, s.end) + '</b><span>' + (s.mcap == null ? '모두 ' + s.cap + '명, 게스트는 ' + s.gcap + '명까지' : '회원 ' + s.mcap + '명, 게스트 ' + s.gcap + '명') + '</span></div>' + (sedit ? '' : (s.fee == null ? '' : '<button type="button" class="k" data-do="sedit" data-id="' + s.id + '">고치기</button>') + '<button type="button" data-do="stop" data-id="' + s.id + '">그만 열기</button>') + '</li>'; }).join('') + '</ul>' + (sedit ? form(ser(sedit), true) : '')) : '') +
       (first ? '' : dt('links', '신청 링크', '<div class="mt-b col"><button type="button" class="btn" data-do="lm">신청 링크 복사</button><button type="button" class="btn ghost red" data-do="new">링크 새로 만들기</button></div>')) +
       (past.length ? dt('past', '지난 7일 모임 ' + past.length + '개', past.map(meet).join('')) : '');
     dirty = false; root.querySelectorAll('.mt-f').forEach(sum);
@@ -99,7 +107,7 @@
   function load() { return rpc('cm_admin', {}).then(function (j) { D = j; draw(); }); }
   function run(p, ok, f, after) {   // f가 있으면 오류를 그 칸 바로 위에 적는다
     if (busy) return; busy = true; var er = f && f.querySelector('.mt-er'), sb = f && f.querySelector('button.btn:not([type=button])'); if (er) er.textContent = ''; if (sb) sb.disabled = true;
-    p().then(function (j) { edit = null; return load().then(function () { toast(typeof ok === 'function' ? ok(j) : ok); if (after) after(); }); }).catch(function (e) { var t = ERR[e && e.code] || ERR.net; if (er && er.isConnected) er.textContent = t; else toast(t); }).then(function () { busy = false; if (sb) sb.disabled = false; }); }
+    p().then(function (j) { edit = sedit = null; return load().then(function () { toast(typeof ok === 'function' ? ok(j) : ok); if (after) after(); }, function () { toast('저장은 됐어요. 인터넷을 확인하고 명단 새로고침을 눌러 주세요.'); }); }).catch(function (e) { var t = ERR[e && e.code] || ERR.net; if (er && er.isConnected) er.textContent = t; else toast(t); }).then(function () { busy = false; if (sb) sb.disabled = false; }); }
   function go(id) { var x = $(id); if (x) x.scrollIntoView({ block: 'start' }); }
   root.addEventListener('toggle', function (e) { if (e.target.dataset.k && e.target.isConnected) opened[e.target.dataset.k] = e.target.open; }, true);
   root.addEventListener('click', function (e) {
@@ -109,7 +117,9 @@
     else if (a === 'lm') copy(link(), '카톡방');
     else if (a === 're') run(function () { return Promise.resolve(); }, '명단을 새로 불러왔어요.');
     else if (a === 'all') { all = true; draw(); }
-    else if (a === 'edit' || a === 'noedit') { edit = a === 'edit' ? id : null; var k = b.closest('.mt-card').id; draw(); go(k); }
+    else if (a === 'edit' || a === 'noedit') { edit = a === 'edit' ? id : null; sedit = null; var k = b.closest('.mt-card').id; draw(); go(k); }
+    else if (a === 'sedit') { edit = null; sedit = id; opened.series = true; draw(); go('mt-series'); }
+    else if (a === 'nosedit') { sedit = null; draw(); go('mt-series'); }
     else if (a === 'q') { var t = C.times[D.club.id][id], f = b.closest('.mt-dt,.mt-new').querySelector('form'), d = day(D.today); while ((d.getDay() + 6) % 7 !== t[0] - 1) d.setDate(d.getDate() + 1); if (iso(d) === D.today && new Date(D.today + 'T' + t[2] + ':00+09:00') <= new Date()) d.setDate(d.getDate() + 7); f.date.value = iso(d); f.start.value = t[1]; f.end.value = t[2];
       b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); dirty = true; sum(f); }
     else if (a === 'rm') ask(b.dataset.n + ' 님을 명단에서 뺄까요?', ['알림은 가지 않아요.'], '네, 뺄게요', function () { run(function () { return rpc('cm_admin_remove', { p_signup: id }); }, b.dataset.n + ' 님을 뺐어요.'); });
@@ -123,12 +133,24 @@
   root.addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target;
     if (f.dataset.add) return run(function () { return rpc('cm_admin_add', { p_meet: +f.dataset.add, p_name: f.n.value, p_guest: !!f.g.value }); }, function (j) { return f.n.value + ' 님을 ' + (j.wait_no ? '대기 ' + j.wait_no + '번으로 넣었어요.' : '명단에 넣었어요.'); }, f);
+    var mc = +f.mcap.value, gc = +f.gcap.value, sr = f.dataset.sr && ser(+f.dataset.f), hit = [];
+    if (f.dataset.f) D.meets.forEach(function (m) { if (m.past || m.status !== 'open' || !(sr ? m.sid === sr.id && same(m, sr) : m.id === +f.dataset.f)) return;
+      var b = bumped(m, mc, gc); if (b.length) hit.push([b.length, ds(m) + ': ' + b.map(function (p) { return p.n; }).join(', ')]); });
+    function go2() { if (sr) saveSeries(f, sr.id); else save(f); }
+    if (!hit.length) return go2();
+    ask('참석하는 ' + hit.reduce(function (n, x) { return n + x[0]; }, 0) + '명이 대기로 바뀌어요', hit.map(function (x) { return x[1]; }).concat('알림은 가지 않아요. 직접 알려 주세요.'), '네, 자리를 줄일게요', go2);
+  });
+  function saveSeries(f, id) {
+    run(function () { return rpc('cm_admin_series_save', { p_series: id, p_start: f.start.value, p_end: f.end.value, p_mcap: +f.mcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value }); },
+      function (j) { return '앞으로 매주 모두 바꿨어요.' + (j.kept ? ' 따로 고쳤던 ' + j.kept + '개 모임은 그대로예요.' : ''); }, f, function () { go('mt-series'); });
+  }
+  function save(f) {
     var id = f.dataset.f ? +f.dataset.f : null, w = !id && !!f.weekly.value, dv = !id && f.date.value, sv = f.start.value;
-    run(function () { return rpc('cm_admin_save', { p_id: id, p_date: id ? null : dv, p_start: sv, p_end: f.end.value, p_cap: +f.mcap.value + +f.gcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value, p_weekly: w, p_mcap: +f.mcap.value }); }, id ? '고쳤어요.' : w ? '매주 모임을 열었어요.' : '모임을 열었어요.', f, function () {
+    run(function () { return rpc('cm_admin_save', { p_id: id, p_date: id ? null : dv, p_start: sv, p_end: f.end.value, p_cap: +f.mcap.value + +f.gcap.value, p_gcap: +f.gcap.value, p_fee: f.fee.value, p_note: f.note.value, p_weekly: w, p_mcap: +f.mcap.value }); }, function (j) { return id ? '고쳤어요.' : w ? '매주 모임을 열었어요.' + (j.kept ? ' 이미 있던 모임 ' + j.kept + '개는 자리와 명단이 그대로예요.' : '') : '모임을 열었어요.'; }, f, function () {
       var m = id ? { id: id } : D.meets.filter(function (x) { return x.date === dv && x.start === sv && x.status === 'open'; })[0]; if (!m) return;
       if (!id) { opened = {}; opened['m' + m.id] = true; fresh = m.id; draw(); } go('m' + m.id); });
-  });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !busy && !dirty && edit === null && !$('mt-rs').open) load().catch(function () {}); });   // 카톡에 다녀오면 새 명단. 적던 글이 있으면 그대로 둔다
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !busy && !dirty && edit === null && sedit === null && !$('mt-rs').open) load().catch(function () {}); });   // 카톡에 다녀오면 새 명단. 적던 글이 있으면 그대로 둔다
   if (!key) root.innerHTML = '<p>카톡으로 받은 모임장 링크를 눌러 들어와 주세요.</p>';
   else load().catch(function (e) { root.innerHTML = '<p>' + (ERR[e && e.code] || '연결이 안 돼요. 인터넷을 확인하고 링크를 다시 눌러 주세요.') + '</p>'; });
 })();

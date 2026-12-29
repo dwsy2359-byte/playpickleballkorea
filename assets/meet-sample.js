@@ -11,7 +11,7 @@
   function save(s) { mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   function err(c) { throw { code: c }; }
   function meet(s, r, date) { var m = { id: ++s.n, sid: r.id || null, date: date, start: r.start, end: r.end, cap: r.cap, gcap: r.gcap, mcap: r.mcap, fee: r.fee, note: r.note, status: 'open', people: [] }; s.meets.push(m); return m; }
-  function gen(s) { s.series.forEach(function (r) { for (var d = r.first; d <= day(27); d = add(d, 7)) if (!s.meets.some(function (m) { return m.sid === r.id && m.date === d; })) meet(s, r, d); }); }
+  function gen(s) { s.series.forEach(function (r) { for (var d = r.first; d <= day(27) || d === r.first; d = add(d, 7)) if (!s.meets.some(function (m) { return m.sid === r.id && m.date === d; })) meet(s, r, d); }); }
   function seed() {
     var s = { day: day(0), n: 100, series: [], meets: [] }, put = function (m, a) { a.forEach(function (x) { var g = x[0] === '*'; m.people.push({ id: ++s.n, n: x.replace('*', ''), g: g, l: ['처음', '초급', '중급'][s.n % 3], t: g ? '01000000000' : null, d: 'x', a: false }); }); };
     s.series.push({ id: ++s.n, first: day(2), start: '19:00', end: '21:00', cap: 12, gcap: 4, mcap: 8, fee: '5,000원', note: '실내 운동화를 챙겨 주세요' });
@@ -29,7 +29,7 @@
   function name(v) { v = String(v || '').trim().replace(/\s+/g, ' '); if (!/^[가-힣A-Za-z0-9 ._-]{2,12}$/.test(v)) err('name'); return v; }
   function find(s, id) { return s.meets.filter(function (m) { return m.id === +id; })[0] || err('not_found'); }
   function sort(a) { return a.sort(function (x, y) { return (x.date + x.start) < (y.date + y.start) ? -1 : 1; }); }
-  function out(m, f) { var q = seats(m); return { id: m.id, date: m.date, start: m.start, end: m.end, cap: m.cap, mcap: m.mcap, gcap: m.gcap, fee: m.fee, note: m.note, status: m.status, weekly: !!m.sid, started: past(m, 'start'), past: past(m, 'end'), people: m.people.map(function (p, i) { return f(p, q[i]); }) }; }
+  function out(m, f) { var q = seats(m); return { id: m.id, date: m.date, start: m.start, end: m.end, cap: m.cap, mcap: m.mcap, gcap: m.gcap, fee: m.fee, note: m.note, status: m.status, weekly: !!m.sid, sid: m.sid, started: past(m, 'start'), past: past(m, 'end'), people: m.people.map(function (p, i) { return f(p, q[i]); }) }; }
   function caps(b) { var c = b.p_mcap == null ? +b.p_cap : +b.p_mcap + +b.p_gcap; if (!b.p_start || !b.p_end || b.p_end <= b.p_start) err('time'); if (!(c >= 2 && c <= 100) || b.p_gcap < 0 || b.p_gcap > c) err('capacity');
     return { start: b.p_start, end: b.p_end, cap: c, gcap: +b.p_gcap, mcap: b.p_mcap == null ? null : +b.p_mcap, fee: (b.p_fee || '').trim(), note: (b.p_note || '').trim() }; }
   var CLUB = { id: 'sample', name: '예시 동호회', place: '예시 체육관', member_key: MK }, F = {
@@ -43,18 +43,28 @@
       m.people.push({ id: id, n: n, g: g, l: b.p_level, t: g ? '01000000000' : null, d: b.p_device, a: false });
       return { id: id, wait_no: seats(m)[m.people.length - 1] }; },
     cm_cancel: function (s, b) { s.meets.forEach(function (m) { m.people = m.people.filter(function (p) { return !(p.id === b.p_signup && p.d === b.p_device); }); }); return { ok: true }; },
-    cm_admin: function (s) { return { club: CLUB, today: s.day, series: s.series.map(function (r) { return { id: r.id, weekday: new Date(r.first + 'T00:00:00Z').getUTCDay() || 7, start: r.start, end: r.end, cap: r.cap, mcap: r.mcap, gcap: r.gcap }; }),
+    cm_admin: function (s) { return { club: CLUB, today: s.day, series: s.series.map(function (r) { return { id: r.id, weekday: new Date(r.first + 'T00:00:00Z').getUTCDay() || 7, start: r.start, end: r.end, cap: r.cap, mcap: r.mcap, gcap: r.gcap, fee: r.fee, note: r.note }; }),
       meets: sort(s.meets).map(function (m) { return out(m, function (p, w) { return { id: p.id, n: p.n, g: p.g, l: p.l, t: p.t, w: w, a: p.a }; }); }) }; },
     cm_admin_save: function (s, b) {
       var c = caps(b), k, m;
       if (b.p_id) { m = find(s, b.p_id); for (k in c) m[k] = c[k]; return { ok: true }; }
       if (!b.p_date || b.p_date < s.day || b.p_date > day(183)) err('date'); if (past({ date: b.p_date, end: c.end }, 'end')) err('past');
-      if (s.meets.some(function (x) { return x.date === b.p_date && x.start === c.start && x.status === 'open'; })) err('exists');
-      if (b.p_weekly) { c.id = ++s.n; c.first = b.p_date; s.series.push(c); gen(s); } else meet(s, c, b.p_date);
-      return { ok: true }; },
+      var wd = function (x) { return new Date(x + 'T00:00:00Z').getUTCDay(); }, n = 0;
+      if (b.p_weekly ? s.series.some(function (r) { return wd(r.first) === wd(b.p_date) && r.start === c.start; }) : s.meets.some(function (x) { return x.date === b.p_date && x.start === c.start && x.status === 'open'; })) err('exists');
+      if (!b.p_weekly) meet(s, c, b.p_date);
+      else { c.id = ++s.n; c.first = b.p_date; s.series.push(c);   // 같은 요일, 시간에 이미 있는 모임은 새 반복에 넣는다
+        s.meets.forEach(function (x) { if (x.date >= b.p_date && wd(x.date) === wd(b.p_date) && x.start === c.start && !s.series.some(function (r) { return r.id === x.sid; }) && (x.status === 'open' || x.date > b.p_date)) { x.sid = c.id; if (x.status === 'open') n++; } });
+        gen(s); }
+      return { ok: true, kept: n }; },
+    cm_admin_series_save: function (s, b) {
+      var c = caps(b), r = s.series.filter(function (x) { return x.id === b.p_series; })[0] || err('not_found'), wd = function (x) { return new Date(x + 'T00:00:00Z').getUTCDay(); }, K = ['start', 'end', 'cap', 'mcap', 'gcap', 'fee', 'note'], n = 0, k = 0,
+        eq = function (m) { return K.every(function (x) { return m[x] === r[x]; }); }, mine = s.meets.filter(function (m) { return m.sid === r.id && !past(m, 'start'); });
+      if (c.start !== r.start && (s.series.some(function (x) { return x !== r && wd(x.first) === wd(r.first) && x.start === c.start; }) || s.meets.some(function (o) { return o.status === 'open' && o.start === c.start && mine.some(function (m) { return m !== o && m.date === o.date; }); }))) err('exists');
+      mine.forEach(function (m) { if (eq(m)) { K.forEach(function (x) { m[x] = c[x]; }); n++; } else if (m.status === 'open') k++; }); K.forEach(function (x) { r[x] = c[x]; });
+      return { changed: n, kept: k }; },
     cm_admin_status: function (s, b) { find(s, b.p_id).status = b.p_status; return { ok: true }; },
     cm_admin_stop: function (s, b) { s.series = s.series.filter(function (r) { return r.id !== b.p_series; }); s.meets = s.meets.filter(function (m) { return m.sid !== b.p_series || m.people.length; }); return { kept: s.meets.filter(function (m) { return m.sid === b.p_series; }).length }; },
-    cm_admin_add: function (s, b) { var m = find(s, b.p_meet); m.people.push({ id: ++s.n, n: name(b.p_name), g: !!b.p_guest, l: '', t: null, d: 'x', a: true }); return { wait_no: seats(m)[m.people.length - 1] }; },
+    cm_admin_add: function (s, b) { var m = find(s, b.p_meet), nm = name(b.p_name); if (m.people.some(function (p) { return p.g === !!b.p_guest && p.n === nm; })) err('dup'); m.people.push({ id: ++s.n, n: nm, g: !!b.p_guest, l: '', t: null, d: 'x', a: true }); return { wait_no: seats(m)[m.people.length - 1] }; },
     cm_admin_remove: function (s, b) { s.meets.forEach(function (m) { m.people = m.people.filter(function (p) { return p.id !== b.p_signup; }); }); return { ok: true }; },
     cm_admin_newlink: function () { return { member_key: MK }; }
   };

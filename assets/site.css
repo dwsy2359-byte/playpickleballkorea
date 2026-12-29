@@ -786,6 +786,7 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 @media(max-width:430px){html[lang=en] #mt-near{padding:0 8px}}
 @media(max-width:343px){html[lang=ko] .mt-filter>#mt-days{grid-template-columns:minmax(0,1.35fr) repeat(7,minmax(0,1fr))}}   /* 아주 작은 휴대폰: '전체'가 두 줄로 꺾이지 않게 */
 .mt-filter #mt-days button{min-height:60px;font-size:19px;line-height:1.2}.mt-filter #mt-days button:first-child{font-size:16px}#mt-days small{display:block;font-size:14px;font-weight:500;white-space:nowrap}@media(max-width:374px){html[lang=en] #mt-days small{font-size:12.5px;letter-spacing:-.3px}}
+@media(max-width:430px){.mt-filter>#mt-days,html[lang=ko] .mt-filter>#mt-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mt-filter #mt-days button{min-height:54px}}   /* 휴대폰: 여덟 칸을 네 칸씩 두 줄로 (한 줄이면 칸 폭이 31~41px라 누르기 어려움) */
 /* 날짜를 고르면: 시작 시간별 일정표 (2026-12-29 소유자 선택) */
 #mt-day[hidden],#mt-list[hidden],#mt-oth[hidden]{display:none}
 .mt-hol{margin:0 0 12px;padding:10px 14px;background:var(--court2);font-size:16px}
@@ -833,7 +834,7 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .mt-st{display:grid;grid-template-columns:92px minmax(146px,210px);justify-content:space-between;align-items:center;gap:10px}.mt-st label{white-space:nowrap}.mt-st>div{display:grid;grid-template-columns:56px minmax(0,1fr) 56px}   /* 자리 칸: − 숫자 + */
 .mt-st button{font:inherit;font-size:24px;font-weight:700;line-height:1;height:56px;padding:0;border:1px solid var(--muted);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.mt-st button:active{background:var(--court2)}.mt-st button:disabled{color:var(--muted);opacity:.5;cursor:default}
 .mt-f .mt-st input{position:relative;z-index:1;font-size:22px;font-weight:700;text-align:center;padding:0;border-width:1px 0;border-radius:0}.mt-f .mt-st input[aria-invalid=true]{border-color:#b8430f;box-shadow:inset 0 0 0 1px #b8430f}.mt-f .sum{margin-top:-6px}.mt-f .sum.bad{color:light-dark(#b8430f,#ff9a68);font-weight:700}
-@media(max-width:359px){.mt-st>div{grid-template-columns:48px minmax(0,1fr) 48px}}@media(max-width:319px){.mt-st{grid-template-columns:minmax(0,1fr);gap:5px}}   /* 글자를 크게 키운 휴대폰: 이름 아래에 칸 */
+@media(max-width:359px){.mt-f>label{grid-column:1/-1}.mt-b .btn.sm{padding-left:10px;padding-right:10px}.mt-st>div{grid-template-columns:48px minmax(0,1fr) 48px}}@media(max-width:319px){.mt-st{grid-template-columns:minmax(0,1fr);gap:5px}}   /* 글자를 크게 키운 휴대폰: 이름 아래에 칸 */
 .mt-f .w{grid-column:1/-1}.mt-f>label{grid-template-columns:minmax(0,1fr);align-content:end}.mt-f>label>input,.mt-f>label>select{min-width:0;height:56px}.mt-f .pre{background:var(--court2);padding:12px 14px;line-height:1.55}.mt-f .pre[hidden]{display:none}.mt-f .pre b{font-size:18px}
 .mt-add{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px 8px;max-width:560px;margin-top:10px}.mt-add .btn,.mt-add .mt-er{grid-column:1/-1;margin:0}
 @media(max-width:699px){.mt-cards .mt-card:not(.off){min-height:501px}.mt-cards:has(.mt-due) .mt-card:not(.off){min-height:531px}}

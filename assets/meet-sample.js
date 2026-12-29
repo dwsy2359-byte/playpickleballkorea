@@ -1,4 +1,4 @@
-// 동호회 모집 예시 (meet/sample.html, meet/admin-sample.html, 2026-12-28 소유자 요청: 예시로 만들어 실제 사이트에)
+// 클럽 모집 예시 (meet/sample.html, meet/admin-sample.html, 2026-12-28 소유자 요청: 예시로 만들어 실제 사이트에)
 // meet.js와 meet-admin.js를 그대로 쓰고, 서버 대신 이 파일이 답한다. 서버로는 아무것도 보내지 않는다
 // 값은 이 브라우저(localStorage cm_sample)에만 있고 하루가 지나면 처음으로 돌아간다. 적은 전화번호는 저장하지 않고 010-0000-0000으로 바꾼다
 // 규칙은 supabase/club_meets.sql과 같게: 자리(cm__seats), 이름 가리기, 오류 이름
@@ -32,7 +32,7 @@
   function out(m, f) { var q = seats(m); return { id: m.id, date: m.date, start: m.start, end: m.end, cap: m.cap, mcap: m.mcap, gcap: m.gcap, fee: m.fee, note: m.note, status: m.status, weekly: !!m.sid, sid: m.sid, started: past(m, 'start'), past: past(m, 'end'), people: m.people.map(function (p, i) { return f(p, q[i]); }) }; }
   function caps(b) { var c = b.p_mcap == null ? +b.p_cap : +b.p_mcap + +b.p_gcap; if (!b.p_start || !b.p_end || b.p_end <= b.p_start) err('time'); if (!(c >= 2 && c <= 100) || b.p_gcap < 0 || b.p_gcap > c) err('capacity');
     return { start: b.p_start, end: b.p_end, cap: c, gcap: +b.p_gcap, mcap: b.p_mcap == null ? null : +b.p_mcap, fee: (b.p_fee || '').trim(), note: (b.p_note || '').trim() }; }
-  var CLUB = { id: 'sample', name: '예시 동호회', place: '예시 체육관', member_key: MK }, F = {
+  var CLUB = { id: 'sample', name: '예시 클럽', place: '예시 체육관', member_key: MK }, F = {
     cm_week: function (s, b) { return { club: { name: CLUB.name, place: CLUB.place }, member: b.p_member === MK, today: s.day, meets: sort(s.meets.filter(function (m) { return !past(m, 'end'); })).map(function (m) {
       return out(m, function (p, w) { var me = p.d === b.p_device, o = { n: me ? p.n : mask(p.n), g: p.g, w: w }; if (me) o.me = p.id; return o; }); }) }; },
     cm_signup: function (s, b) {

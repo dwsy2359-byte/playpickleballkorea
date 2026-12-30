@@ -157,9 +157,9 @@
     var off = m.status !== 'open', y = m.people.filter(function (p) { return !p.w; }), wt = m.people.filter(function (p) { return p.w; }), g = y.filter(function (p) { return p.g; }).length, k = 'm' + m.id, on = k in opened ? opened[k] : !i && !m.past, step = !off && !m.past && !m.people.length && (!i || fresh === m.id);
     var o = '<details class="mt-card in' + (off ? ' off' : '') + '" id="' + k + '" data-k="' + k + '"' + (on || edit === m.id ? ' open' : '') + '><summary><h3><span class="nb">' + esc(ds(m)) + '</span> <span class="nb">' + esc(ts(m.start, m.end)) + '</span></h3><p>' + (off ? '<span class="mt-d f">이 날은 쉬어요</span>' : m.cap + '명 중 <b>' + y.length + '명</b> 참석' + (wt.length ? ', 대기 ' + wt.length + '명' : '')) + '</p></summary>';
     if (edit === m.id) return o + form(m) + '</details>';
-    if (!off && !m.past) o += (step ? '<h4>2. 카톡방에 ' + (SH ? '보내기' : '글 붙이기') + '</h4>' : '') +
-      '<div class="mt-b col">' + sendBtn('cm', m.id, '카톡방에 보내기', '글 복사하기', '카톡방에 붙일 글 복사') + '</div>';
-    if (off && !m.past) o += '<div class="mt-b col">' + sendBtn('co', m.id, '쉰다고 카톡방에 알리기', '글 복사하기', '쉰다고 알리는 글 복사') + '<button type="button" class="btn ghost" data-do="open" data-id="' + m.id + '">다시 열기</button></div>';
+    if (!off && !m.past) o += (step ? '<h4>2. ' + (SH ? '일정 공유하기' : '카톡방에 글 붙이기') + '</h4>' : '') +
+      '<div class="mt-b col">' + sendBtn('cm', m.id, '일정 공유하기', '글 복사하기', '카톡방에 붙일 글 복사') + '</div>';
+    if (off && !m.past) o += '<div class="mt-b col">' + sendBtn('co', m.id, '쉰다고 알리기', '글 복사하기', '쉰다고 알리는 글 복사') + '<button type="button" class="btn ghost" data-do="open" data-id="' + m.id + '">다시 열기</button></div>';
     o += '<h4>' + (step ? '3. ' : '') + '신청 명단 <span>회원 ' + (y.length - g) + (m.mcap == null ? '' : '/' + m.mcap) + '명, 게스트 ' + g + '/' + m.gcap + '명</span></h4>' + (m.gday == null || !m.gcap || off ? '' : '<p class="small">게스트 신청 마감: ' + due(m) + (m.gover ? ' (마감됐어요)' : '') + '</p>') + (y.length ? '<ol class="mt-ol">' + [false, true].map(function (x) { return y.filter(function (p) { return p.g === x; }).map(person).join(''); }).join('') + '</ol>' : '<p class="small">아직 신청한 사람이 없어요.</p>') +
       (wt.length ? '<h4>대기 명단</h4><ol class="mt-ol">' + wt.map(person).join('') + '</ol>' : '');
     if (!off) o += '<details class="mt-sub" data-k="a' + m.id + '"' + (opened['a' + m.id] ? ' open' : '') + '><summary>이름 직접 넣기</summary><form class="mt-add" data-add="' + m.id + '"><label>이름<input name="n" maxlength="12" required placeholder="예: 김민수"></label><label>구분<select name="g"><option value="">회원</option><option value="1">게스트</option></select></label><p class="mt-er" role="alert"></p><button class="btn">명단에 넣기</button></form></details>';
@@ -171,12 +171,12 @@
     var next = D.meets.filter(function (m) { return !m.past; }), past = D.meets.filter(function (m) { return m.past; }).reverse(), cut = all ? 999 : 4, first = !next.length;
     var show = next.filter(function (m, i) { return i < cut || opened['m' + m.id] || edit === m.id; });
     root.innerHTML = '<h1>' + esc(D.club.name) + ' 모임장 화면</h1><p class="mt-safe"><b>모임장 전용.</b> 이 주소를 남에게 보내지 마세요.</p>' +
-      (first ? '<section class="mt-new" id="mt-new"><h2>1. 모임 열기</h2>' + newForm() + '</section><section class="mt-new wait"><h2>2. 카톡방에 ' + (SH ? '보내기' : '글 붙이기') + '</h2><p>모임을 열면 ' + (SH ? '보내기' : '복사') + ' 버튼이 나와요.</p></section><section class="mt-new wait"><h2>3. 명단 보기</h2><p>신청한 사람이 나와요.</p></section>'
+      (first ? '<section class="mt-new" id="mt-new"><h2>1. 모임 열기</h2>' + newForm() + '</section><section class="mt-new wait"><h2>2. ' + (SH ? '일정 공유하기' : '카톡방에 글 붙이기') + '</h2><p>모임을 열면 ' + (SH ? '공유' : '복사') + ' 버튼이 나와요.</p></section><section class="mt-new wait"><h2>3. 명단 보기</h2><p>신청한 사람이 나와요.</p></section>'
         : '<div class="mt-h"><h2>앞으로의 모임</h2><button type="button" data-do="re">명단 새로고침</button></div>' + show.map(function (m) { return meet(m, next.indexOf(m)); }).join('') +
           (next.length > show.length ? '<button type="button" class="btn ghost mt-more" data-do="all">그 뒤 모임 ' + (next.length - show.length) + '개 더 보기</button>' : '')) +
       (first ? '' : '<h2>모임 관리</h2>' + dt('new', '새 모임 열기', newForm())) +
       (D.series.length ? dt('series', '매주 여는 모임 ' + D.series.length + '개', '<ul class="mt-ol">' + D.series.filter(function (s) { return !sedit || s.id === sedit; }).map(function (s) { return '<li><div><b>' + '월화수목금토일'[s.weekday - 1] + '요일 ' + ts(s.start, s.end) + '</b><span>' + (s.mcap == null ? '모두 ' + s.cap + '명, 게스트는 ' + s.gcap + '명까지' : '회원 ' + s.mcap + '명, 게스트 ' + s.gcap + '명') + (s.gday == null || !s.gcap ? '' : '<br>게스트 마감 ' + gsay(s)) + '</span></div>' + (sedit ? '' : (s.fee == null ? '' : '<button type="button" class="k" data-do="sedit" data-id="' + s.id + '">고치기</button>') + '<button type="button" data-do="stop" data-id="' + s.id + '">그만 열기</button>') + '</li>'; }).join('') + '</ul>' + (sedit ? form(ser(sedit), true) : '')) : '') +
-      (first ? '' : dt('links', '신청 링크', '<div class="mt-b col">' + sendBtn('lm', '', '신청 링크 보내기', '신청 링크 복사', '신청 링크 복사') + '<button type="button" class="btn ghost red" data-do="new">링크 새로 만들기</button></div>')) +
+      (first ? '' : dt('links', '신청 링크', '<div class="mt-b col">' + sendBtn('lm', '', '신청 링크 공유하기', '신청 링크 복사', '신청 링크 복사') + '<button type="button" class="btn ghost red" data-do="new">링크 새로 만들기</button></div>')) +
       (past.length ? dt('past', '지난 7일 모임 ' + past.length + '개', past.map(meet).join('')) : '');
     dirty = false; root.querySelectorAll('.mt-f').forEach(sum);
   }

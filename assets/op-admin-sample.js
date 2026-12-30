@@ -139,8 +139,8 @@
     var fri = addDays(monday(TODAY), 11), sat = addDays(monday(TODAY), 12);
     events = [{ id: nid++, kind: '무료 강습', title: '신년 맞이 무료 강습 (예시)', body: '피클볼이 처음이어도 괜찮아요. 매주 4명만 모여서 배워요.\n\n한 번 참여한 분은 다시 신청할 수 없어요.', status: 'open', blocked: false, signups: [],
       days: [{ id: 1, dates: [0, 7, 14, 21].map(function (n) { return addDays(fri, n); }), s: '16:00', e: '17:00' }, { id: 2, dates: [2, 9, 16].map(function (n) { return addDays(fri, n); }), s: null, e: null }],
-      who: '피클볼이 처음인 분, 완전 초급자', cap_per: 'week', capacity: 4, fee_won: 0, how: 'link', url: 'https://www.instagram.com/pickle.lab.korea/', steps: '계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요. 뽑힌 분께 인스타 메시지로 알려 드려요.' },
-    { id: nid++, kind: '번개 모임', title: '토요일 번개, 같이 쳐요 (예시)', body: '', status: 'open', blocked: false, days: [{ id: 1, dates: [sat], s: '14:00', e: '16:00' }], who: '누구나', cap_per: 'each', capacity: 8, fee_won: 10000, how: 'site', url: '', steps: '', bank: '예시은행', account: '000-000-000000', holder: '예시',
+      who: '', cap_per: 'all', capacity: 4, fee_won: 0, how: 'link', url: 'https://www.instagram.com/pickle.lab.korea/', steps: '계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요. 뽑힌 분께 인스타 메시지로 알려 드려요.' },
+    { id: nid++, kind: '번개 모임', title: '토요일 번개, 같이 쳐요 (예시)', body: '', status: 'open', blocked: false, days: [{ id: 1, dates: [sat], s: '14:00', e: '16:00' }], who: '', cap_per: 'each', capacity: 8, fee_won: 10000, how: 'site', url: '', steps: '', bank: '예시은행', account: '000-000-000000', holder: '예시',
       signups: [0, 1, 2].map(function (k) { var p = person(k); return { id: nid++, day: 1, date: sat, name: p.nickname, phone: p.phone }; }) }];
   }
   function own() { if (me.role !== 'owner') err('forbidden'); }

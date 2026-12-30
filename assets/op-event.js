@@ -25,11 +25,7 @@ window.EV = (function () {
     return W ? [day(L[0], en) + ' ~ ' + day(L[L.length - 1], en), (en ? 'Every ' : '매주 ') + W.map(function (i) { return (en ? WE : WK)[i - 1]; }).join(', ') + ' ' + time(x, en)] : [list(L, en), time(x, en)];
   }
   function fee(n, en) { return !n ? (en ? 'Free' : '무료') : en ? '₩' + Number(n).toLocaleString('en-US') : Number(n).toLocaleString('ko-KR') + '원'; }
-  function cap(e, en) {
-    if (!e.capacity) return '';
-    var n = e.days.reduce(function (a, x) { return a + dates(x).length; }, 0), p = n < 2 ? 'one' : e.cap_per;
-    return en ? e.capacity + ({ one: '', all: ' in total', week: ' per week', each: ' per date' })[p] : ({ one: '', all: '전체 ', week: '매주 ', each: '날짜마다 ' })[p] + e.capacity + '명';
-  }
+  function cap(e, en) { return e.capacity ? e.capacity + (en ? '' : '명') : ''; }   // 정원: 사이트에서 신청받으면 날짜마다 이만큼 받는다
   function goText(u, en) {   // 버튼 글자는 주소를 보고 정한다
     var h = (/^https:\/\/([^/?#]+)/i.exec(u || '') || [])[1] || '';
     return /(^|\.)instagram\.com$/i.test(h) ? (en ? 'Apply on Instagram' : '인스타에서 신청하기') : /(^|\.)kakao\.com$/i.test(h) ? (en ? 'Apply on KakaoTalk' : '카톡에서 신청하기') :
@@ -39,7 +35,7 @@ window.EV = (function () {
   function card(e, o) {
     var en = o.en, D = [];
     e.days.forEach(function (x) { var l = lines(x, en); if (l.length) D.push(l.map(esc).join('<br>')); });
-    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'For' : '대상', esc(e.who)], [en ? 'Spots' : '인원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
+    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'Spots' : '정원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
     var safe = /^https:\/\//i.test(e.url || '');
     return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + esc(en ? KE[e.kind] || 'Event' : e.kind || '종류') + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + esc(e.title || '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +

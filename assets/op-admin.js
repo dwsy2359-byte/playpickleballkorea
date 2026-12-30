@@ -63,11 +63,7 @@ window.EV = (function () {
     return W ? [day(L[0], en) + ' ~ ' + day(L[L.length - 1], en), (en ? 'Every ' : '매주 ') + W.map(function (i) { return (en ? WE : WK)[i - 1]; }).join(', ') + ' ' + time(x, en)] : [list(L, en), time(x, en)];
   }
   function fee(n, en) { return !n ? (en ? 'Free' : '무료') : en ? '₩' + Number(n).toLocaleString('en-US') : Number(n).toLocaleString('ko-KR') + '원'; }
-  function cap(e, en) {
-    if (!e.capacity) return '';
-    var n = e.days.reduce(function (a, x) { return a + dates(x).length; }, 0), p = n < 2 ? 'one' : e.cap_per;
-    return en ? e.capacity + ({ one: '', all: ' in total', week: ' per week', each: ' per date' })[p] : ({ one: '', all: '전체 ', week: '매주 ', each: '날짜마다 ' })[p] + e.capacity + '명';
-  }
+  function cap(e, en) { return e.capacity ? e.capacity + (en ? '' : '명') : ''; }   // 정원: 사이트에서 신청받으면 날짜마다 이만큼 받는다
   function goText(u, en) {   // 버튼 글자는 주소를 보고 정한다
     var h = (/^https:\/\/([^/?#]+)/i.exec(u || '') || [])[1] || '';
     return /(^|\.)instagram\.com$/i.test(h) ? (en ? 'Apply on Instagram' : '인스타에서 신청하기') : /(^|\.)kakao\.com$/i.test(h) ? (en ? 'Apply on KakaoTalk' : '카톡에서 신청하기') :
@@ -77,7 +73,7 @@ window.EV = (function () {
   function card(e, o) {
     var en = o.en, D = [];
     e.days.forEach(function (x) { var l = lines(x, en); if (l.length) D.push(l.map(esc).join('<br>')); });
-    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'For' : '대상', esc(e.who)], [en ? 'Spots' : '인원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
+    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'Spots' : '정원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
     var safe = /^https:\/\//i.test(e.url || '');
     return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + esc(en ? KE[e.kind] || 'Event' : e.kind || '종류') + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + esc(e.title || '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
@@ -518,10 +514,10 @@ window.EV = (function () {
       body().innerHTML = '<p class="warn">' + esc(ERR[e.code] && e.code !== 'net' ? ERR[e.code] : '이벤트를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.') + '</p>'; });
   }
   function evNew() { var P = ME.pay || {}; return {   // 설정에 저장한 계좌가 있으면 미리 넣는다 (대표에게만 온다)
-      id: null, title: '', kind: '', own: false, body: '', days: [evDay(1)], how: '', url: '', steps: '', who: '', cap_per: 'all', capacity: '', free: true, fee: '', bank: P.bank || '', account: P.account || '', holder: P.holder || '' }; }
+      id: null, title: '', kind: '', own: false, body: '', days: [evDay(1)], how: '', url: '', steps: '', capacity: '', free: true, fee: '', bank: P.bank || '', account: P.account || '', holder: P.holder || '' }; }
   function evDay(id) { return { id: id, dates: [], tba: false, s: '', e: '' }; }
   function evEdit(v) {
-    return { id: v.id, title: v.title, kind: v.kind, own: KINDS.indexOf(v.kind) < 0, body: v.body, how: v.how, url: v.url, steps: v.steps, who: v.who, cap_per: v.how === 'site' ? 'all' : v.cap_per, capacity: v.capacity == null ? '' : String(v.capacity), free: !v.fee_won, fee: v.fee_won ? String(v.fee_won) : '', bank: v.bank || '', account: v.account || '', holder: v.holder || '',
+    return { id: v.id, title: v.title, kind: v.kind, own: KINDS.indexOf(v.kind) < 0, body: v.body, how: v.how, url: v.url, steps: v.steps, capacity: v.capacity == null ? '' : String(v.capacity), free: !v.fee_won, fee: v.fee_won ? String(v.fee_won) : '', bank: v.bank || '', account: v.account || '', holder: v.holder || '',
       days: v.days.map(function (x) { return { id: x.id, dates: x.dates.slice(), tba: !x.s, s: x.s || '', e: x.e ? endI(x.e) : '' }; }) };
   }
   function evUrl(u) {   // @아이디, www.로 시작하는 주소도 받는다
@@ -533,7 +529,7 @@ window.EV = (function () {
   function evAcct(d) { return !d.free && d.how === 'site'; }   // 계좌는 사이트에서 신청받고 참가비가 있을 때만: 누가 신청했는지 알아야 그 사람에게만 보여 줄 수 있다
   function evOut(d) {   // 화면 값 -> 저장할 값
     var ac = evAcct(d); return { bank: ac ? d.bank.trim() : '', account: ac ? d.account.trim() : '', holder: ac ? d.holder.trim() : '',
-      title: d.title.trim(), kind: d.kind.trim().replace(/\s+/g, ' '), body: d.body.trim(), how: d.how, url: d.how === 'link' ? evUrl(d.url) : '', steps: d.how === 'link' ? d.steps.trim() : '', who: d.who.trim(), cap_per: d.how === 'site' ? 'each' : d.cap_per,
+      title: d.title.trim(), kind: d.kind.trim().replace(/\s+/g, ' '), body: d.body.trim(), how: d.how, url: d.how === 'link' ? evUrl(d.url) : '', steps: d.how === 'link' ? d.steps.trim() : '', who: '', cap_per: d.how === 'site' ? 'each' : 'all',
       capacity: num(d.capacity), fee_won: d.free ? 0 : num(d.fee) || 0,
       days: d.days.map(function (x) { return { id: x.id, dates: x.dates.slice().sort(), s: x.tba || !x.s ? null : x.s, e: x.tba || !x.e ? null : x.e === '00:00' ? '24:00' : x.e }; }) };
   }
@@ -541,6 +537,7 @@ window.EV = (function () {
     if (!d.title.trim()) return ['제목을 써 주세요.', 1, 'title'];
     if (d.own && d.kind.trim().length < 2) return ['종류를 2~12자로 써 주세요.', 1, 'kind'];
     if (!d.kind) return ['종류를 골라 주세요. 맞는 것이 없으면 "직접 입력"을 눌러 주세요.', 1, 'kinds'];
+    if (d.capacity.trim() && !/^([1-9]\d?|[1-4]\d\d|500)$/.test(d.capacity.trim())) return ['정원은 1부터 500까지 숫자로 써 주세요.', 1, 'capacity'];
     for (var i = 0; i < d.days.length; i++) {
       var x = d.days[i], nm = d.days.length > 1 ? '일정 ' + (i + 1) + ': ' : '';
       if (!x.dates.length) return [nm + '달력에서 하는 날을 눌러 주세요.', 2, 'cal' + i];
@@ -550,8 +547,7 @@ window.EV = (function () {
     }
     if (!d.how) return ['신청을 어디서 받을지 골라 주세요.', 3, 'how'];
     if (d.how === 'link' && !/^https:\/\/[^\s\/@"'<>\\]+\.[^\s"'<>\\]+$/i.test(evUrl(d.url))) return [d.url.trim() ? '주소를 다시 확인해 주세요. 인스타나 카톡에서 "링크 복사"를 눌러 그대로 붙여 넣으면 돼요.' : '신청받을 곳의 주소를 붙여 넣어 주세요.', 3, 'url'];
-    if (d.how === 'site' && !d.capacity) return ['몇 명을 받을지 숫자로 써 주세요.', 4, 'capacity'];
-    if (d.capacity && !/^([1-9]\d?|[1-4]\d\d|500)$/.test(d.capacity)) return ['인원은 1부터 500까지 숫자로 써 주세요.', 4, 'capacity'];
+    if (d.how === 'site' && !d.capacity.trim()) return ['정원을 숫자로 써 주세요. 이 사이트에서 신청을 받으려면 필요해요.', 1, 'capacity'];
     if (!d.free && !(/^\d+$/.test(d.fee) && +d.fee > 0 && +d.fee <= 1000000)) return ['참가비를 숫자로 써 주세요. 무료면 "무료"를 눌러 주세요.', 4, 'fee'];
     if (evAcct(d) && (d.bank.trim() || d.account.trim() || d.holder.trim())) {
       if (!d.bank.trim()) return ['은행 이름을 써 주세요. 현장에서 받으면 은행, 계좌번호, 예금주를 모두 비워 주세요.', 4, 'bank'];
@@ -582,10 +578,6 @@ window.EV = (function () {
       (x.tba ? '<p class="small">사이트에는 "시간은 따로 안내"라고 나와요.</p>' : '<div class="oea-2"><label>시작 ' + tSel('data-ek="s" data-i="' + i + '"', x.s) + '</label><label>끝 ' + tSel('data-ek="e" data-i="' + i + '"', x.e, true, x.s) + '</label></div>') + '</div>';
   }
   function evMany() { return ED.days.reduce(function (a, x) { return a + x.dates.length; }, 0) > 1; }
-  function evPer() {   // 날짜가 여럿이고 인원을 썼을 때만: 그 인원이 전체인지, 매주인지, 날짜마다인지
-    var d = ED, n = d.capacity.trim(); if (d.how === 'site' || !evMany() || !/^[1-9]\d{0,2}$/.test(n)) return '';
-    return '<div class="oea-c" role="group" aria-label="모집 인원 기준">' + [['all', '전체 '], ['week', '매주 '], ['each', '날짜마다 ']].map(function (q) { return evBtn('per', 0, q[0], d.cap_per === q[0], q[1] + n + '명'); }).join('') + '</div>';
-  }
   function evPreview() { var o = evOut(ED); o.days.forEach(function (x, i) { x.need = !ED.days[i].tba && !(x.s && x.e); }); return EV.card(o, { pre: 1, act: o.how === 'site' ? '<span class="btn oe-go" aria-hidden="true">신청하기</span>' : '' }) + (o.account ? '<p class="oea-l">신청한 분에게만 이렇게 보여요</p>' + EV.pay(o, o.fee_won, 1).replace(/<button.*?<\/button>/, '') : ''); }
   function evForm() {
     var d = ED, old = d.id && EVS.filter(function (v) { return v.id === d.id; })[0], n = old ? old.signups.filter(function (g) { return g.date >= ME.today; }).length : 0;
@@ -594,17 +586,15 @@ window.EV = (function () {
     return '<form class="oea" id="f-ev" novalidate><h2>' + (d.id ? '이벤트 고치기' : '새 이벤트 만들기') + '</h2>' +
       (n ? '<p class="warn">이미 ' + n + '명이 신청했어요. 날짜, 시간, 참가비, 계좌를 바꾸면 신청한 분에게 직접 알려 주세요. 사이트가 알림을 보내지 않아요.</p>' : '') +
       step(1, '어떤 이벤트예요?', '<label>제목 <input data-ek="title" maxlength="40" value="' + esc(d.title) + '" placeholder="예: 신년 맞이 무료 강습"></label><p class="oea-l">종류</p><div class="oea-c" data-f="kinds">' + KINDS.map(function (k) { return evBtn('kind', 0, k, !d.own && d.kind === k, k); }).join('') + evBtn('own', 0, 1, d.own, '직접 입력') + '</div>' +
-        (d.own ? '<label>종류 이름 <small>(12자까지)</small><input data-ek="kind" maxlength="12" value="' + esc(d.kind) + '" placeholder="예: 패들 시타회"></label>' : '') + '' +
+        (d.own ? '<label>종류 이름 <small>(12자까지)</small><input data-ek="kind" maxlength="12" value="' + esc(d.kind) + '" placeholder="예: 패들 시타회"></label>' : '') +
+        '<label>정원 <small>(명' + (d.how === 'site' ? '' : ', 안 써도 돼요') + ')</small><input data-ek="capacity" inputmode="numeric" maxlength="3" value="' + esc(d.capacity) + '" placeholder="예: 4"></label>' +
         '<label>설명 <small>(안 써도 돼요, 500자까지)</small><textarea data-ek="body" maxlength="500" rows="5" placeholder="예: 처음이어도 괜찮아요. 운동화만 신고 오세요.">' + esc(d.body) + '</textarea></label>') +
       step(2, '언제 해요?', d.days.map(function (x, i) { return evDayForm(x, i, d.days.length); }).join('') + (d.days.length < 10 ? '<button type="button" class="oea-add" data-ea="dayadd">+ 시간이 다른 날 더 넣기<small>예: 금요일은 16시, 일요일은 다른 시간에 할 때</small></button>' : '')) +
-      step(3, '신청은 어디서 받아요?', '<div data-f="how">' + how('link', '인스타, 카톡 등 다른 곳에서', '사이트의 신청 버튼을 누르면 그곳으로 가요. 댓글이나 추첨으로 뽑을 때 골라 주세요.') + how('site', '이 사이트에서 선착순으로', '이름과 전화번호를 받아요. 먼저 신청한 분부터 자리가 차고, 명단은 이 화면에 나와요.') + '</div>' +
+      step(3, '신청은 어디서 받아요?', '<div data-f="how">' + how('link', '인스타, 카톡 등 다른 곳에서', '사이트의 신청 버튼을 누르면 그곳으로 가요. 댓글이나 추첨으로 뽑을 때 골라 주세요.') + how('site', '이 사이트에서 선착순으로', '이름과 전화번호를 받아요. 먼저 신청한 분부터 자리가 차고, 명단은 이 화면에 나와요.' + (evMany() ? ' 날짜가 여러 개라서 날짜마다 정원까지 받아요.' : '')) + '</div>' +
         (d.how === 'link' ? '<label>신청받을 곳 주소 <input type="url" data-ek="url" inputmode="url" autocapitalize="off" maxlength="300" value="' + esc(d.url) + '" placeholder="여기에 붙여 넣기"></label><p class="small">인스타 이벤트 글이나 카톡방에서 "링크 복사"를 누른 뒤 여기에 붙여 넣어 주세요. 인스타는 @아이디만 써도 돼요.</p>' +
           '<label>신청 방법 안내 <small>(안 써도 돼요, 300자까지)</small><textarea data-ek="steps" maxlength="300" rows="3" placeholder="예: 계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요.">' + esc(d.steps) + '</textarea></label>' : '')) +
-      step(4, '대상, 인원, 참가비', '<label>대상 <small>(안 써도 돼요)</small><input data-ek="who" maxlength="60" value="' + esc(d.who) + '" placeholder="예: 피클볼이 처음인 분"></label>' +
-        '<label>' + (d.how === 'site' && evMany() ? '하루 모집 인원' : '모집 인원') + (d.how === 'site' ? '' : ' <small>(안 써도 돼요)</small>') + '<input data-ek="capacity" inputmode="numeric" maxlength="3" value="' + esc(d.capacity) + '" placeholder="예: 4"></label>' +
-        (d.how === 'site' && evMany() ? '<p class="small">날짜마다 따로 이 인원까지 받아요.</p>' : '') +
-        '<div id="ev-per">' + evPer() + '</div>' +
-        '<p class="oea-l">참가비</p><div class="oea-c">' + evBtn('free', 0, '1', d.free, '무료') + evBtn('free', 0, '', !d.free, '참가비 있음') + '</div>' +
+      step(4, '참가비',
+        '<div class="oea-c">' + evBtn('free', 0, '1', d.free, '무료') + evBtn('free', 0, '', !d.free, '참가비 있음') + '</div>' +
         (d.free ? '' : '<label>한 사람 참가비(원) <input data-ek="fee" inputmode="numeric" maxlength="7" value="' + esc(d.fee) + '" placeholder="예: 10000"></label>' + (d.how === 'link' ? '<p class="small">신청을 다른 곳에서 받으면 계좌는 그곳에서 신청한 분에게 직접 알려 주세요. 이 사이트에 쓰면 아무나 볼 수 있어요.</p>' :
           '<p class="oea-l">참가비 받을 계좌 <small>(현장에서 받으면 비워 두세요)</small></p><div class="oea-2"><label>은행 <input data-ek="bank" maxlength="30" autocomplete="off" value="' + esc(d.bank) + '" placeholder="예: 국민은행"></label><label>예금주 <input data-ek="holder" maxlength="30" autocomplete="off" value="' + esc(d.holder) + '"></label></div>' +
           '<label>계좌번호 <input data-ek="account" inputmode="numeric" maxlength="40" autocomplete="off" value="' + esc(d.account) + '"></label>' +
@@ -625,7 +615,7 @@ window.EV = (function () {
     var st = v.blocked ? ['cancelled', '사이트 운영자가 내림'] : v.ended ? ['closed', '끝남'] : { open: ['open', '사이트에 보임'], closed: ['closed', '신청 마감, 사이트에 보임'], hidden: ['cancelled', '숨김'] }[v.status];
     var b = function (a, t, c) { return '<button type="button" data-ea="' + a + '" data-v="' + v.id + '"' + (c ? ' class="danger"' : '') + '>' + t + '</button>'; };
     return '<section class="opa-s"><h3>' + esc(v.title) + ' <span class="sst sst-' + st[0] + '">' + st[1] + '</span></h3>' + v.days.map(function (x) { return '<p>' + esc(EV.lines(x).join(', ')) + '</p>'; }).join('') +
-      '<p class="small">' + esc([v.kind, EV.cap(v), EV.fee(v.fee_won), v.how === 'site' ? '사이트에서 선착순' : '다른 곳에서 신청'].filter(Boolean).join(' | ')) + '</p>' +
+      '<p class="small">' + esc([v.kind, v.capacity ? '정원 ' + v.capacity + '명' : '', EV.fee(v.fee_won), v.how === 'site' ? '사이트에서 선착순' : '다른 곳에서 신청'].filter(Boolean).join(' | ')) + '</p>' +
       '<p class="opa-btns">' + (v.ended ? '' : b('edit', '고치기') + (v.status === 'open' ? b('closed', '신청 마감하기') + b('hidden', '사이트에서 숨기기') : b('open', v.status === 'closed' ? '신청 다시 받기' : '사이트에 다시 보이기'))) + b('del', '지우기', 1) + '</p>' + evRoster(v) + '</section>';
   }
   function renderEvents() {
@@ -648,7 +638,6 @@ window.EV = (function () {
     if (i === undefined) ED[k] = t.value;
     else ED.days[i][k] = t.value;
     if (k === 'how') return evRedraw('[data-ek=how][value=' + ED.how + ']');
-    if (k === 'capacity') document.getElementById('ev-per').innerHTML = evPer();
     document.getElementById('ev-pre').innerHTML = evPreview();
   }
   function evClick(ev) {
@@ -659,7 +648,6 @@ window.EV = (function () {
     if (a === 'cancel') { if (evLeave()) { renderEvents(); evTop(); } return; }
     if (a === 'kind') { ED.kind = v; ED.own = false; return evRedraw(me); }
     if (a === 'own') { if (!ED.own) { ED.own = true; ED.kind = ''; } return evRedraw('[data-ek=kind]'); }
-    if (a === 'per') { ED.cap_per = v; return evRedraw(me); }
     if (a === 'free') { ED.free = !!v; return evRedraw(me); }
     if (a === 'day') { var k = x.dates.indexOf(v); if (k >= 0) x.dates.splice(k, 1); else x.dates.push(v); return evRedraw(me); }
     if (a === 'mon') { MO[x.id] = evMon(MO[x.id], +v); return evRedraw(me); }

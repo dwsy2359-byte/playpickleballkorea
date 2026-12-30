@@ -67,12 +67,12 @@ window.EV = (function () {
     } catch (e) { return null; }
   }
   document.querySelectorAll('[data-oe]').forEach(function (B) {
-    var en = B.dataset.lang === 'en', mode = B.dataset.mode, court = B.dataset.oe, L = [], open = 0, busy = false, note = {};
+    var en = B.dataset.lang === 'en', mode = B.dataset.mode, court = B.dataset.oe, L = [], open = 0, busy = false, note = {}, V = null, at = 0;   // V: 신청하는 사이 자리가 차서 다시 그릴 때 그대로 둘 이름과 전화번호 (이 화면에서만, 저장하지 않음)
     var say = function (k, e) { return en ? e : k; };
     var ERR = { nickname: say('이름은 2~12자로 써 주세요. 전화번호나 링크는 쓸 수 없어요.', 'Please enter a name of 2 to 12 characters.'), phone: say('휴대폰 번호를 확인해 주세요 (예: 010-1234-5678).', 'Please check the Korean mobile number (e.g. 010-1234-5678).'),
       consent: say('개인정보 수집, 이용에 동의해 주세요.', 'Please agree to the privacy notice.'), pick: say('날짜를 골라 주세요.', 'Please pick a date.'), device: say('이 화면에서는 신청할 수 없어요. 사파리나 크롬에서 열어 주세요.', 'Sign-up does not work in this browser. Please open it in Safari or Chrome.'),
       full: say('방금 자리가 다 찼어요.', 'This date just filled up.'), closed: say('신청이 마감됐어요.', 'Sign-up is closed.'), started: say('이미 시작했어요.', 'It has already started.'), dup: say('이미 신청한 이름이에요.', 'This name is already signed up.'),
-      limit: say('하루에 할 수 있는 신청 수를 넘었어요. 코트에 문의해 주세요.', 'Too many sign-ups today. Please contact the court.'), not_found: say('이벤트 내용이 바뀌었어요. 다시 골라 주세요.', 'This event has changed. Please pick again.'), net: say('연결이 안 돼요. 잠시 뒤 다시 해 주세요.', 'Connection failed. Please try again.') };
+      taken: say('방금 그 날짜의 자리가 다 찼어요. 다른 날을 골라 주세요. 적은 이름과 전화번호는 그대로 있어요.', 'That date just filled up. Please pick another date. Your name and number are still filled in.'), limit: say('하루에 할 수 있는 신청 수를 넘었어요. 코트에 문의해 주세요.', 'Too many sign-ups today. Please contact the court.'), not_found: say('이벤트 내용이 바뀌었어요. 다시 골라 주세요.', 'This event has changed. Please pick again.'), net: say('연결이 안 돼요. 잠시 뒤 다시 해 주세요.', 'Connection failed. Please try again.') };
     function rpc(fn, body) {
       if (window.OEAPI) return window.OEAPI(fn, body);   // 예시 화면
       var k = B.dataset.opKey, h = { 'Content-Type': 'application/json', apikey: k }; if (/^eyJ/.test(k)) h.Authorization = 'Bearer ' + k;
@@ -94,8 +94,8 @@ window.EV = (function () {
       if (open !== e.id) return h + seats + '<button type="button" class="btn oe-go" data-oo="' + e.id + '">' + (e.mine.length ? say(e.slots.length > 1 ? '다른 날이나 다른 사람 신청하기' : '다른 사람도 신청하기', 'Sign up again') : say('신청하기', 'Sign up')) + '</button>';
       return h + '<form class="oe-f" data-of="' + e.id + '" novalidate><fieldset><legend>' + (e.slots.length > 1 ? say('언제 올까요?', 'Which date?') : say('날짜', 'Date')) + '</legend>' + e.slots.map(function (s, k) { var no = s.n >= e.capacity;
         return '<label class="oe-r"><input type="radio" name="slot" value="' + k + '"' + (no ? ' disabled' : '') + (e.slots.length === 1 ? ' checked' : '') + '><span>' + esc(slotTxt(s)) + ' <b>' + left(e, s) + '</b></span></label>'; }).join('') + '</fieldset>' +
-        '<label class="op-f"><b>' + say('이름 (실명)', 'Name') + '</b><input name="n" maxlength="12" autocomplete="name"></label><label class="op-f"><b>' + say('연락받을 전화번호', 'Mobile number') + '</b><input name="p" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel" placeholder="010-1234-5678"></label>' +
-        '<label class="op-agree"><input type="checkbox" name="c"> <span>' + say('개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', 'I agree to the collection and use of my personal information. If you are under 14, a parent should contact the court.') + '</span></label>' +
+        '<label class="op-f"><b>' + say('이름 (실명)', 'Name') + '</b><input name="n" maxlength="12" autocomplete="name"' + (V ? ' value="' + esc(V.n) + '"' : '') + '></label><label class="op-f"><b>' + say('연락받을 전화번호', 'Mobile number') + '</b><input name="p" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel" placeholder="010-1234-5678"' + (V ? ' value="' + esc(V.p) + '"' : '') + '></label>' +
+        '<label class="op-agree"><input type="checkbox" name="c"' + (V ? ' checked' : '') + '> <span>' + say('개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', 'I agree to the collection and use of my personal information. If you are under 14, a parent should contact the court.') + '</span></label>' +
         '<details class="op-more"><summary>' + say('자세히', 'Details') + '</summary><p>' + say('이름과 전화번호를 명단 확인과 연락, 중복 신청을 막는 데 써요. 이 코트의 운영자만 보고, 이벤트 날짜 30일 뒤에 지워요. 동의하지 않으면 코트에 직접 문의해 주세요.', 'Your name and number are used for the list, for contact and to stop duplicate sign-ups. Only this court\'s organizers see them, and they are deleted 30 days after the event. If you do not agree, please contact the court directly.') + ' <a href="../privacy.html#events">' + say('개인정보처리방침', 'Privacy policy') + '</a></p></details>' +
         '<p class="op-msg bad" role="alert" hidden></p><button class="btn oe-go">' + say('신청 보내기', 'Send') + '</button></form>';
     }
@@ -106,7 +106,7 @@ window.EV = (function () {
         (en ? '<p class="small">Titles and details are written by the court, in Korean.</p>' : '') + L.map(function (e) { return EV.card(e, { en: en, act: act(e) }); }).join(''));
       B.hidden = false;
     }
-    function load() { return rpc('op_events', { p_court: court, p_device: token() }).then(function (a) { L = Array.isArray(a) ? a : []; draw(); }); }
+    function load() { return rpc('op_events', { p_court: court, p_device: token() }).then(function (a) { L = Array.isArray(a) ? a : []; at = Date.now(); draw(); }); }
     function copy(s, t) {
       var ok = function () { t.textContent = say('복사됨', 'Copied'); setTimeout(function () { t.textContent = say('복사', 'Copy'); }, 1600); };
       var old = function () { var a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} a.remove(); };
@@ -116,7 +116,7 @@ window.EV = (function () {
     B.addEventListener('click', function (ev) {
       var t = ev.target.closest('[data-oo],[data-oc],[data-ocopy]'); if (!t) return;
       if (t.dataset.ocopy) { copy(t.dataset.ocopy, t); return; }
-      if (t.dataset.oo) { open = +t.dataset.oo; note = {}; draw(); var f = B.querySelector('form'); (f.querySelector('input:not(:disabled):not(:checked)') || f).focus(); return; }
+      if (t.dataset.oo) { open = +t.dataset.oo; note = {}; V = null; draw(); var f = B.querySelector('form'); (f.querySelector('input:not(:disabled):not(:checked)') || f).focus(); return; }
       if (busy || !(window.OEAPI || confirm(say('신청을 취소할까요?', 'Cancel this sign-up?')))) return; busy = true;
       rpc('op_event_cancel', { p_signup: +t.dataset.oc, p_device: token() }).then(function () { var id = +t.closest('.oe').id.slice(1); note = {}; note[id] = say('취소했어요.', 'Cancelled.'); return load(); })
         .catch(function (e) { alert(e.code === 'started' ? say('이미 시작해서 여기서는 취소할 수 없어요. 코트에 문의해 주세요.', 'It has started. Please contact the court.') : ERR.net); }).then(function () { busy = false; });
@@ -131,7 +131,10 @@ window.EV = (function () {
       var dev = token(1); if (!dev) return bad(f, ERR.device);
       var s = e.slots[+r.value]; busy = true;
       rpc('op_event_signup', { p_event: id, p_day: s.day, p_date: s.date, p_name: n, p_phone: p, p_device: dev, p_consent: true }).then(function (j) {
-        if (j.result !== 'confirmed') { bad(f, ERR[j.result] || ERR.net); if (/^(full|closed|started)$/.test(j.result)) { note = {}; note[id] = ERR[j.result]; open = 0; return load(); } return; }
+        if (j.result !== 'confirmed') { bad(f, ERR[j.result] || ERR.net); if (/^(full|closed|started)$/.test(j.result)) {
+          V = { n: n, p: f.elements.p.value };   // 남은 날이 있으면 적던 신청서를 그대로 두고 다른 날을 고르게 한다
+          return load().then(function () { V = null; var g = B.querySelector('.oe-f'); if (g) { bad(g, j.result === 'full' ? ERR.taken : ERR[j.result]); g.querySelector('.op-msg').scrollIntoView({ block: 'center' }); } else { open = 0; note = {}; note[id] = ERR[j.result]; draw(); } },
+            function (x) { V = null; throw x; }); } return; }
         open = 0; note = {}; note[id] = say('취소는 이 화면에서 할 수 있어요. 취소 버튼이 안 보이면 코트에 연락해 주세요.', 'You can cancel on this page. If you do not see the cancel button, please contact the court.');
         return load().then(function () { var c = document.getElementById('e' + id); if (c) c.querySelector('.oe-me').scrollIntoView({ block: 'center' }); });
       }).catch(function (x) { bad(f, ERR[x.code] || ERR.net); }).then(function () { busy = false; });
@@ -141,6 +144,9 @@ window.EV = (function () {
       var j = document.getElementById('oe-jump'); if (j) { j.hidden = false; j.querySelector('a').textContent = say('이벤트 ' + L.length + '개 보기', L.length + (L.length > 1 ? ' events' : ' event') + ' at this court'); }
       if (mode !== 'list' && /^#(events|e\d+)$/.test(location.hash)) { var x = document.getElementById(location.hash.slice(1)); if (x) x.scrollIntoView(); }
     }).catch(function () {});
+    // 다른 앱을 보다 돌아오면 남은 자리를 새로 불러온다. 신청서를 쓰는 중이면 그대로 둔다
+    var back = function () { if (document.visibilityState === 'visible' && !open && !busy && Date.now() - at > 10000) { at = Date.now(); load().catch(function () {}); } };
+    document.addEventListener('visibilitychange', back); window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
     B.oeLoad = load;
   });
 })();

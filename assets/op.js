@@ -63,7 +63,7 @@
       pin: '비밀번호는 숫자 4자리로 써 주세요.', consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '모임을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
       not_active: '이미 취소된 신청이에요.', same_day: '이용 당일에는 취소할 수 없어요.', expired: '결제 대기 시간이 지나 자리가 다음 분께 넘어갔어요.', not_hold: '결제 대기 중인 신청이 아니에요.', started: '이미 시작한 모임은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 모임', lateFor: '늦은 취소한 모임', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
-    copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', payAsk: '참가비 안내', payAskT: '참가비 내는 방법은 코트에 문의해 주세요.', done: '신청 결과', share: '신청 내용 복사',
+    copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', gone: '고른 모임 가운데 이제 신청할 수 없는 것은 뺐어요.', payAsk: '참가비 안내', payAskT: '참가비 내는 방법은 코트에 문의해 주세요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, mineEmpty: '',
     sh: '공유', shHead: function (n) { return n + ' 오픈플레이'; }, shAll: function (n) { return n + ' 오픈플레이 일정'; }, shN: function (n, c) { return n + '/' + c + '명 모임'; }, shWait: '대기 신청', shLink: '신청: ', shAt: function (t) { return '인원은 ' + t + ' 기준'; },
     shCopied: '복사했어요. 단톡방에 붙여 넣으세요.', shManual: '아래 글을 복사해 주세요',
@@ -97,7 +97,7 @@
       pin: 'Please enter a 4-digit PIN.', consent: 'Please agree to the notice.', device: 'Sign-ups do not work in this browser.', sessions: 'Please pick the slots again.', not_yours: 'You can only cancel sign-ups made on this device.',
       not_active: 'This sign-up is already cancelled.', same_day: 'Cancellations are not possible on the day.', expired: 'The payment time ran out and the spot went to the next person.', not_hold: 'This sign-up is not awaiting payment.', started: 'A slot that has started cannot be cancelled.', no_court: 'This court is not taking sign-ups.', net: 'Could not connect. Please try again shortly.' },
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
-    copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', payAsk: 'Paying the fee', payAskT: 'Please ask the court how to pay the fee.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
+    copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', gone: 'We removed a session you picked because it can no longer be signed up for.', payAsk: 'Paying the fee', payAskT: 'Please ask the court how to pay the fee.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, mineEmpty: '',
     sh: 'Share', shHead: function (n) { return n + ' open play'; }, shAll: function (n) { return n + ' open play schedule'; }, shN: function (n, c) { return n + '/' + c + ' signed up'; }, shWait: 'waitlist open', shLink: 'Sign up: ', shAt: function (t) { return 'Numbers as of ' + t; },
     shCopied: 'Copied. Paste it into your chat.', shManual: 'Please copy this text',
@@ -273,13 +273,16 @@
       var w2 = demoWeek(); return { status: x.status, late_fee_won: lt ? 5000 : null, pay: w2.pay, mine: w2.mine };
     }
   }
+  var pend = 0;
   function api(fn, body) {
     if (C.sample) { try { return Promise.resolve(demo(fn, body)); } catch (e) { return Promise.reject(e); } }
-    return rpc(fn, body);
+    if (fn === 'op_week') return rpc(fn, body);
+    pend++; var end = function () { pend--; };   // 보내는 중인 신청, 취소, 결제 알림 수
+    var p = rpc(fn, body); p.then(end, end); return p;
   }
   function ga(name, p) { try { if (window.gtag) window.gtag('event', name, p); } catch (e) {} }
 
-  var D = null, sel = {}, gender = null, dev = null, holdTimer = null, endTimer = null;
+  var D = null, sel = {}, gender = null, dev = null, holdTimer = null, endTimer = null, loaded = 0;
   function startOf(s) { return new Date(s.starts_at).getTime(); }
   function endOf(s) { var m = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }; return startOf(s) + (m(s.end_time) - m(s.start_time)) * 60000; }
   function slotName(s) {
@@ -502,7 +505,17 @@
     box.addEventListener(k === 'gender' ? 'click' : 'input', function () { if ($('op-fe') === p) ferr(); }, { once: true });
   }
   function load() {
-    return api('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; $('op-loading').hidden = true; render(); openHash(); });
+    return api('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; loaded = Date.now(); $('op-loading').hidden = true; render(); openHash(); });
+  }
+  // 다른 앱을 보다 돌아오면 인원과 내 신청을 새로 불러온다 (2026-12-31). 신청을 보내는 중이면 하지 않는다. 적던 신청서와 고른 모임은 그대로, 그사이 신청할 수 없게 된 모임만 뺀다
+  function fresh() {
+    if (document.visibilityState !== 'visible' || !D || pend || Date.now() - loaded < 10000) return; loaded = Date.now();
+    api('op_week', { p_court: C.court, p_device: dev }).then(function (j) {
+      if (pend) return; D = j; var cut = 0, open = [].map.call(document.querySelectorAll('.op-slot details[open]'), function (d) { return d.closest('.op-slot').querySelector('[data-sid]').dataset.sid; });
+      Object.keys(sel).forEach(function (id) { var s = D.sessions.filter(function (x) { return x.session_id === +id; })[0]; if (!s || live(mineFor(s.session_id)) || !/^(open|wait)$/.test(state(s))) { delete sel[id]; cut++; } });
+      var y = window.scrollY; render(); open.forEach(function (id) { var x = document.querySelector('.op-slot [data-sid="' + id + '"]'), d = x && x.closest('.op-slot').querySelector('details'); if (d) d.open = true; });
+      window.scrollTo(0, y); if (cut) msg(T.gone, 1);
+    }).catch(function () {});
   }
   function down() { $('op-loading').hidden = true; $('op-down').hidden = false; }
 
@@ -514,6 +527,7 @@
     if (p.dupr) $('op-dupr').value = p.dupr;
     if (p.gender) setG(p.gender);
     load().catch(function (e) { if (e && e.code === 'no_court') { down(); } else down(); });
+    document.addEventListener('visibilitychange', fresh); window.addEventListener('pageshow', function (e) { if (e.persisted) fresh(); });
     document.addEventListener('change', function (ev) {
       var t = ev.target;
       if (t.dataset && t.dataset.sid) { if (t.checked) sel[t.dataset.sid] = 1; else delete sel[t.dataset.sid]; t.closest('.op-slot').classList.toggle('on', t.checked); button(); }

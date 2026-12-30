@@ -175,7 +175,7 @@ window.EV = (function () {
   // 계좌 입금만 받는 코트(openplay.json acct_only): 관리 화면에서 네이버 예약, 결제 링크 항목을 뺀다
   function acctOnly() { return !!(ME && ME.court && (C.acct_only || []).indexOf(ME.court.court_id) >= 0); }
   function PW() { return ME && ME.court && ME.court.pay_mode === 'account_hold' ? '입금' : '결제'; }
-  var SS = { open: '열림', closed: '닫힘(신청 막음)', cancelled: '취소(코트 사정)' };
+  var SS = { ended: '끝남', open: '열림', closed: '닫힘(신청 막음)', cancelled: '취소(코트 사정)' };
 
   // 1인 참가비 요금 구간은 2026-12-30에 뺐다(소유자 결정). 아래는 예전 수정 기록을 읽을 때만 쓴다
   var DT = { wd: '평일', we: '주말', hol: '공휴일' };
@@ -190,6 +190,14 @@ window.EV = (function () {
   function turn() { var q = ++DR; return function (fn) { return function (x) { if (q === DR) return fn(x); }; }; }
   function loading() { body().innerHTML = '<p class="small">불러오는 중...</p>'; }
   function loadFail(e) { body().innerHTML = '<p class="warn">' + esc(ERR[e && e.code] || ERR.net) + '</p><p><button type="button" class="btn sm" id="opa-re">다시 불러오기</button></p>'; document.getElementById('opa-re').onclick = draw; }
+  // 다시 그린 뒤에도 키보드로 이어서 갈 수 있게, 누르던 것을 다시 찾는 선택자
+  function focusSel(b, x) {
+    if (!x || x === b || !b.contains(x)) return '';
+    var q = function (v) { return '"' + String(v).replace(/["\\]/g, '\\$&') + '"'; }, c = x.closest('[data-sid]'), p = x.parentElement;
+    if (x.tagName === 'SUMMARY') return p.id ? '#' + p.id + '>summary' : p.dataset.keep ? 'details[data-keep=' + q(p.dataset.keep) + ']>summary' : '';
+    var k = [].filter.call(x.attributes, function (t) { return /^data-/.test(t.name) && t.name !== 'data-copytext'; }).map(function (t) { return '[' + t.name + '=' + q(t.value) + ']'; }).join('');
+    return x.id ? '#' + x.id : k || x.hasAttribute('data-copytext') ? (c && c !== x ? '[data-sid=' + q(c.dataset.sid) + '] ' : '') + x.tagName + (k || '[data-copytext]') : '';
+  }
   // 다시 그려도 보던 자리, 펼친 칸, 적던 글을 그대로 둔다. at: 자리를 맞출 기준(그 모임 카드), done: 저장이 끝나 비울 양식
   function keep(at, done) {
     var b = body(), D = [], F = [], q = at && b.querySelector(at), top = q ? q.getBoundingClientRect().top : null, y = window.scrollY;
@@ -199,12 +207,14 @@ window.EV = (function () {
         .map(function (x) { return [x.name, x.type === 'checkbox' ? x.checked : x.value]; });
       F.push([f.dataset.keep, f.hidden, V]); });
     var a = document.activeElement, af = a && a.name && a.closest('form[data-keep]'), fk = af && af.dataset.keep !== done && b.contains(af) ? [af.dataset.keep, a.name] : null;
+    var fs = fk ? '' : focusSel(b, a), card = fs && a.closest('[data-sid]'), pos = null; try { pos = a.selectionStart; } catch (e) { /* 글 칸이 아님 */ }
     return function () {
       var g = function (t, k) { return b.querySelector(t + '[data-keep="' + k + '"]'); };
       D.forEach(function (x) { var d = g('details', x[0]); if (d) d.open = x[1]; });
       F.forEach(function (x) { var f = g('form', x[0]); if (!f) return; f.hidden = x[1];
         x[2].forEach(function (v) { var el = f.elements[v[0]]; if (!el) return; if (el.type === 'checkbox') el.checked = v[1]; else el.value = v[1]; if (el.dataset && el.dataset.tm === 's') el.dispatchEvent(new Event('change', { bubbles: true })); }); });
-      var f = fk && g('form', fk[0]), n = at && b.querySelector(at); if (f && f.elements[fk[1]]) f.elements[fk[1]].focus({ preventScroll: true });
+      var f = fk && g('form', fk[0]), n = at && b.querySelector(at); var el = f ? f.elements[fk[1]] : fs && (b.querySelector(fs) || card && b.querySelector('[data-sid="' + card.dataset.sid + '"] [data-edit]'));
+      if (el && el.focus) { el.focus({ preventScroll: true }); if (pos != null) try { el.setSelectionRange(pos, pos); } catch (e) { /* 자리를 못 옮기는 칸 */ } }
       window.scrollTo(0, n && top !== null ? window.scrollY + n.getBoundingClientRect().top - top : y);
     };
   }
@@ -234,13 +244,37 @@ window.EV = (function () {
   var shown = '', say = null, startT;   // shown: 지금 그려진 주, say: 모임 카드 안에 한 번 보여 줄 말 [모임 번호, 말]
   function drawWeek() { shown = ''; loadWeek(); }
   // 보고 있는 주를 다시 불러온다. 이미 그려져 있으면 화면을 비우지 않고 보던 자리에 그대로 둔다
-  function loadWeek(at) {
+  function loadWeek(at, then) {
     if (tab !== 'week') return;
     var T = turn(), w = week, same = shown === w; if (!same) loading();
-    rpc('op_admin_sessions', { p_key: KEY, p_from: w, p_days: 7 }).then(T(function (a) { var back = same && keep(at); SESS = a; shown = w; renderWeek(); if (back) back(); }))
+    rpc('op_admin_sessions', { p_key: KEY, p_from: w, p_days: 7 }).then(T(function (a) { var back = same && keep(at); SESS = a; shown = w; fresh = Date.now(); renderWeek(); if (back) back(); if (then) then(); }))
       .catch(T(same ? fail : loadFail));
   }
+  // 켜 둔 화면을 새로 (2026-12-31): 다른 앱이나 창을 보다 돌아왔을 때와, 보고 있는 동안 1분마다. 바뀐 것이 있을 때만 다시 그리고, 안내창은 띄우지 않는다.
+  // 불러오는 사이 누르거나 쓰고 있으면 그리지 않고 3초 뒤에 다시 한다 (한글을 쓰는 중에 칸이 바뀌지 않게)
+  var fresh = 0, acted = 0, freshT;
+  ['pointerdown', 'keydown', 'input'].forEach(function (n) { document.addEventListener(n, function () { acted = Date.now(); }, true); });
+  function refresh(gap) {
+    var wk = tab === 'week' && shown && shown === week, b = body();
+    if (!ME || !b || document.visibilityState === 'hidden' || !(wk || (tab === 'ev' && !ED && b.querySelector('.oea-new'))) || Date.now() - fresh < gap) return;
+    var again = function () { clearTimeout(freshT); freshT = setTimeout(function () { refresh(0); }, 3000); };
+    if (marks || Date.now() - acted < 1500 || b.querySelector('form .btn:disabled')) return again();
+    var T = turn(), t0 = Date.now(), day = new Date(t0 + 324e5).toISOString().slice(0, 10); fresh = t0;
+    Promise.all([wk ? rpc('op_admin_sessions', { p_key: KEY, p_from: week, p_days: 7 }) : rpc('op_admin_events', { p_key: KEY }), day !== ME.today ? rpc('op_admin_me', { p_key: KEY }) : null]).then(T(function (r) {
+      if (acted > t0 || marks) return again();
+      if (!r[1] && JSON.stringify(r[0]) === JSON.stringify(wk ? SESS : EVS)) return;
+      if (r[1]) ME = r[1];
+      var c = [].filter.call(b.querySelectorAll(wk ? '[data-sid]' : '.opa-s'), function (x) { return x.getBoundingClientRect().bottom > 0; })[0];   // 화면 맨 위에 보이는 카드를 그 자리에 둔다
+      var back = keep(c && (wk ? '[data-sid="' + c.dataset.sid + '"]' : c.dataset.ev ? '[data-ev="' + c.dataset.ev + '"]' : null));
+      if (wk) { SESS = r[0]; renderWeek(); } else { EVS = r[0]; renderEvents(); } back();
+    })).catch(function () { /* 다음에 다시 */ });
+  }
+  document.addEventListener('visibilitychange', function () { refresh(3000); });
+  window.addEventListener('focus', function () { refresh(3000); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(0); });
+  setInterval(function () { refresh(50000); }, 60000);
   function startOf(s) { return Date.parse(s.play_date + 'T' + s.start_time + '+09:00'); }
+  function endOf(s) { var m = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }; return startOf(s) + (m(s.end_time) - m(s.start_time)) * 6e4; }
   function redrawWeek() { var back = keep(); renderWeek(); back(); }
   function rosterText(s, cancelled) {
     var L = s.signups.filter(function (x) { return cancelled ? (x.status === 'cancelled' && x.cancel_by === 'court') : /^(hold|confirmed|attended|noshow|waiting)$/.test(x.status); });
@@ -270,18 +304,18 @@ window.EV = (function () {
       return '<tr class="' + (live ? '' : 'off') + '"><td class="o">' + (x.order || '') + '</td><td class="nm">' + esc(x.nickname) + ' ' + badges + '</td><td class="sub">' + g(x.gender) + '</td><td class="sub">' + esc(x.level) + '</td><td class="sub" data-l="DUPR">' + (x.dupr == null ? '' : esc(x.dupr)) +
         '</td><td class="sub ph">' + ph(x.phone) + '</td><td class="sub" data-l="신청">' + kst(x.created_at) + '</td><td class="stc"><span class="sc sc-' + x.status + '">' + esc(stLabel(x, s)) + '</span>' + (x.cancelled_at ? '<br><small>' + kst(x.cancelled_at) + '</small>' : '') + '</td><td class="cks">' + checks + '</td></tr>';
     }).join('');
-    var cx = s.status === 'cancelled';
+    var cx = s.status === 'cancelled', end = Date.now() >= endOf(s), st = end && !cx ? 'ended' : s.status;   // 끝난 모임은 신청 막기, 다시 열기, 취소 버튼을 빼서 참석과 노쇼 표시가 지워지지 않게 한다
     var note = cx ? '<div class="warn"><b>신청자에게 직접 알려 주세요.</b> 사이트는 알림을 보내지 못해요. 명단의 전화번호로 연락하거나, 아래 명단을 복사해 오픈채팅에 올려 주세요 (복사한 명단에는 전화번호가 들어가지 않아요).<br>' +
       '<button type="button" class="btn sm" data-copytext="' + esc(rosterText(s, true)) + '">취소된 모임 명단 복사</button></div>' : '';
-    return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="sst sst-' + s.status + '">' + SS[s.status] + '</span>' + (tplOf(s) ? ' <span class="tg">매주</span>' : '') + (s.edited && s.template_id ? ' <span class="tg">이 날만 다름</span>' : '') + '</h3>' +
+    return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="sst sst-' + st + '">' + SS[st] + '</span>' + (tplOf(s) ? ' <span class="tg">매주</span>' : '') + (s.edited && s.template_id ? ' <span class="tg">이 날만 다름</span>' : '') + '</h3>' +
       (isLink() && !cx ? '<p class="small">결제 대기 ' + s.holding + '명, ' + PW() + ' 확인 필요 ' + s.signups.filter(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }).length + '명' +
         (s.signups.some(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }) ? ' (' + PW() + ' 내역과 이름을 맞춰 보고 "' + PW() + ' 확인"을 체크해 주세요)' : '') + '</p>' : '') +
       '<p>' + (isLink() ? '자리' : '확정') + ' <b>' + s.confirmed + '/' + s.capacity + '</b> (남 ' + s.male + ' 여 ' + s.female + '), 대기 ' + s.waiting + '/' + s.wait_max + (s.fee_won != null ? ', 참가비 ' + won(s.fee_won) : '') +
         (ME.court.min_players && s.status !== 'cancelled' && s.confirmed < ME.court.min_players ? ' <span class="tg warn">최소 ' + ME.court.min_players + '명 미달 (' + (ME.court.min_players - s.confirmed) + '명 부족)</span>' : '') + '</p>' + note +
       '<p class="opa-btns"><button type="button" data-edit="' + s.session_id + '">시간, 레벨, 정원 바꾸기</button>' +
-      (s.status === 'open' ? '<button type="button" data-status="closed">신청 막기</button>' : '<button type="button" data-status="open">다시 열기</button>') +
+      (end ? '' : s.status === 'open' ? '<button type="button" data-status="closed">신청 막기</button>' : '<button type="button" data-status="open">다시 열기</button>') +
       '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button>' +
-      (cx ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') + '</p>' +
+      (cx || end ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') + '</p>' +
       '<form class="opa-f opa-sf" data-editform data-keep="edit' + s.session_id + '" hidden>' + (tplOf(s) ? '<p class="small opa-w">이 날만 바뀌어요. <button type="button" class="lnk" data-tedit="' + s.template_id + '">매주 모두 고치기</button></p>' : '') + sessionFields(s) + '<button class="btn sm">저장</button></form>' +
       (rows ? '<div class="opa-tw"><table class="opa-t opa-r"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (!cx && Date.now() < startOf(s) ? '<p class="small opa-n">노쇼는 모임이 시작된 뒤에 체크할 수 있어요.</p>' : '') : '<p class="small">신청 없음</p>') +
       (say && say[0] === s.session_id ? '<p class="oea-ok" role="status">' + esc(say[1]) + '</p>' : '') +
@@ -289,6 +323,10 @@ window.EV = (function () {
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.concat('레벨 미정').map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
       '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="20" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
       '<p class="small">전화번호를 넣으면 노쇼 기록이 이어져요. 14세 미만은 보호자 동의 후 추가.</p></form></details>') + '</section>';
+  }
+  function cancelAsk(s) {
+    var L = s.signups.filter(function (x) { return /^(hold|confirmed|waiting|attended|noshow)$/.test(x.status); }), ck = L.some(function (x) { return /^(attended|noshow)$/.test(x.status); });
+    return '이 모임을 취소할까요?' + (L.length ? ' 신청한 ' + L.length + '명이 모두 취소돼요.' + (ck ? ' 참석과 노쇼 체크도 없어져요.' : '') + ' 나중에 모임을 다시 열어도 신청은 되돌아오지 않아요. 신청자에게는 직접 알려 주세요.' : ' 아직 신청한 사람은 없어요.');
   }
   function tplOf(s) { return s.template_id && ME.templates.filter(function (t) { return t.active && t.id === s.template_id; })[0]; }
   function sessionFields(s) {
@@ -328,8 +366,8 @@ window.EV = (function () {
       '<li>전화번호를 받기 전(2026-12-16 전)의 신청: 기기로만 셉니다.</li></ul>' +
       '<p class="small">노쇼 기록은 노쇼로 체크된 신청만 남고, 모임 날짜로부터 1년이 지나면 지워져요. 노쇼 체크를 풀면 기록에서도 빠져요. 전화번호는 문자 인증을 하지 않아서 틀린 번호일 수도 있어요.</p></details>';
     wkMsg = ''; say = null; opWire(b);
-    // 다음 모임이 시작하면 노쇼를 체크할 수 있게 다시 그린다
-    clearTimeout(startT); var nx = SESS.map(startOf).filter(function (t) { return t > Date.now(); }).sort(function (a, b) { return a - b; })[0];
+    // 모임이 시작하면 노쇼를 체크할 수 있게, 끝나면 '끝남'으로 보이게 다시 그린다
+    clearTimeout(startT); var nx = SESS.map(startOf).concat(SESS.map(endOf)).filter(function (t) { return t > Date.now(); }).sort(function (a, b) { return a - b; })[0];
     if (nx && nx - Date.now() < 864e5) startT = setTimeout(function () { if (tab === 'week' && shown === week) redrawWeek(); }, nx - Date.now() + 500);
     var saved = function (done, t) { if (tab === 'week' && shown) { var back = keep(null, done); renderWeek(); back(); } alert(t); };
     b.querySelector('#f-note').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
@@ -345,23 +383,30 @@ window.EV = (function () {
     b.querySelectorAll('[data-wk]').forEach(function (x) { x.onclick = function () { week = +x.dataset.wk ? addDays(week, +x.dataset.wk) : monday(ME.today); drawWeek(); }; });
     b.querySelectorAll('.opa-s').forEach(function (card) {
       var sid = +card.dataset.sid, s = SESS.filter(function (x) { return x.session_id === sid; })[0], me = '[data-sid="' + sid + '"]';
-      var again = function () { loadWeek(me); };
+      var bad = null, again = function () { var e = bad; bad = null; loadWeek(me, e && function () { gone(e); }); };
+      // 누르는 사이 본인이 취소했거나 시간이 지나 취소된 신청: 명단을 새로 불러온 뒤 무슨 일인지 알려 준다
+      var late = function (e) { if (e && /^(invalid|not_found)$/.test(e.code)) bad = e; else fail(e); };
+      var gone = function () {
+        var N = SESS.filter(function (x) { return x.session_id === sid; })[0], live = function (x) { return /^(hold|confirmed|waiting|attended|noshow)$/.test(x.status); };
+        var L = s.signups.filter(function (o) { return live(o) && !(N && N.signups.some(function (x) { return x.id === o.id && live(x); })); }).map(function (o) { return o.nickname; });
+        alert(L.length ? L.join(', ') + ' 님은 이미 취소된 신청이에요. 명단을 새로 불러왔어요.' : '그사이 바뀐 신청이 있어요. 명단을 새로 불러왔어요. 다시 확인해 주세요.');
+      };
       card.querySelector('[data-edit]').onclick = function () { var f = card.querySelector('[data-editform]'); f.hidden = !f.hidden; };
       card.querySelector('[data-editform]').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target, cap = num(val(f, 'cap'));
         if (cap < s.confirmed && !confirm('정원을 ' + cap + '명으로 줄이면 뒤 순서 확정자 ' + (s.confirmed - cap) + '명이 대기로 내려가요. 계속할까요?')) return;
         rpc('op_admin_session_save', { p_key: KEY, p_id: sid, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: endV(f), p_level: val(f, 'level'), p_capacity: cap, p_fee: num(val(f, 'fee')) }).then(function (r) { var w = monday(r.play_date); say = [sid, '바꾼 내용을 저장했어요.']; f.hidden = true; if (w === week) return again(); week = w; drawWeek(); }).catch(fail); };
       card.querySelectorAll('[data-status]').forEach(function (x) { x.onclick = function () {
-        var to = x.dataset.status, n = s.confirmed + s.waiting;
-        if (to === 'cancelled' && !confirm('이 모임을 취소할까요? (신청 ' + n + '명) 신청자에게는 직접 알려 주세요.')) return;
+        var to = x.dataset.status;
+        if (to === 'cancelled' && !confirm(cancelAsk(s))) return;
         if (to === 'closed' && !confirm('이 모임의 새 신청을 막을까요? (기존 신청은 그대로)')) return;
         rpc('op_admin_session_status', { p_key: KEY, p_id: sid, p_status: to }).then(again).catch(fail); }; });
       card.querySelectorAll('[data-mark]').forEach(function (x) { x.onchange = function () {
         var on = x.checked, id = x.dataset.id, f = x.dataset.mark, o = on && /^(attended|noshow)$/.test(f) && card.querySelector('[data-id="' + id + '"][data-mark="' + (f === 'noshow' ? 'attended' : 'noshow') + '"]'); if (o) o.checked = false;   // 참석과 노쇼는 하나만
         // 여러 명을 연달아 체크해도 순서대로 저장하고, 다 끝난 뒤 한 번만 새로 그린다
-        DR++; marks++; markQ = markQ.then(function () { return rpc('op_admin_signup_mark', { p_key: KEY, p_signup: +id, p_field: f, p_value: on }); }).catch(fail).then(function () { if (!--marks) again(); }); }; });
+        DR++; marks++; markQ = markQ.then(function () { return rpc('op_admin_signup_mark', { p_key: KEY, p_signup: +id, p_field: f, p_value: on }); }).catch(late).then(function () { if (!--marks) again(); }); }; });
       card.querySelectorAll('[data-remove]').forEach(function (x) { x.onclick = function () {
         if (!confirm('이 신청을 지울까요? (늦은 취소비 없이 취소로 바뀌고, 대기 1번이 확정돼요)')) return;
-        rpc('op_admin_signup_mark', { p_key: KEY, p_signup: +x.dataset.remove, p_field: 'remove', p_value: true }).then(again).catch(fail); }; });
+        rpc('op_admin_signup_mark', { p_key: KEY, p_signup: +x.dataset.remove, p_field: 'remove', p_value: true }).catch(late).then(again); }; });
       var af = card.querySelector('[data-addform]');
       if (af) af.onsubmit = function (ev) { ev.preventDefault(); var f = ev.target, nm = val(f, 'nick'), bt = f.querySelector('.btn'); if (bt.disabled) return; bt.disabled = true;
         rpc('op_admin_signup_add', { p_key: KEY, p_session: sid, p_nickname: val(f, 'nick'), p_gender: val(f, 'g'), p_level: val(f, 'lv'), p_dupr: num(val(f, 'dupr')), p_phone: val(f, 'phone') || null })
@@ -543,8 +588,8 @@ window.EV = (function () {
         a.map(function (x) { return '<tr class="' + (x.revoked_at ? 'off' : '') + '"><td class="k">' + esc(x.name) + (x.me ? ' (나)' : '') + '</td><td>' + (x.role === 'owner' ? '대표' : '관리자') + '</td><td data-l="만든 사람">' + esc(x.created_by) + '</td><td data-l="만든 날">' + kst(x.created_at) + '</td><td>' + (x.revoked_at ? '회수 ' + kst(x.revoked_at) : '사용 중') + '</td><td class="act">' +
           (!x.revoked_at && x.role === 'staff' ? '<button type="button" data-rv="' + x.id + '">회수</button> <button type="button" data-tf="' + x.id + '">대표 넘기기</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<h3>관리자 추가</h3><form class="opa-f" id="f-add"><label>이름 (예: 방장 민수) <input name="name" maxlength="30" required></label><button class="btn sm">추가하고 링크 만들기</button></form>';
-      document.getElementById('f-add').onsubmit = function (ev) { ev.preventDefault();
-        rpc('op_admin_admin_add', { p_key: KEY, p_name: val(ev.target, 'name') }).then(function (r) { ONCE = oneTimeLink(r.name + '님 관리 링크', r.key, 'admin.html'); if (tab === 'admins') return drawAdmins(); tab = 'admins'; draw(); }).catch(fail); };
+      document.getElementById('f-add').onsubmit = function (ev) { ev.preventDefault(); var bt = ev.target.querySelector('.btn'); if (bt.disabled) return; bt.disabled = true;
+        rpc('op_admin_admin_add', { p_key: KEY, p_name: val(ev.target, 'name') }).then(function (r) { ONCE = oneTimeLink(r.name + '님 관리 링크', r.key, 'admin.html'); if (tab === 'admins') return drawAdmins(); tab = 'admins'; draw(); }).catch(function (e) { bt.disabled = false; fail(e); }); };
       body().querySelectorAll('[data-rv]').forEach(function (b) { b.onclick = function () { if (!confirm('이 관리자의 링크를 회수할까요? 바로 막혀요.')) return;
         rpc('op_admin_admin_revoke', { p_key: KEY, p_admin: +b.dataset.rv }).then(function () { if (tab === 'admins') drawAdmins(); }).catch(fail); }; });
       body().querySelectorAll('[data-tf]').forEach(function (b) { b.onclick = function () { if (!confirm('대표 관리자를 이 사람에게 넘길까요? 나는 관리자 역할이 되고, 설정, 관리자, 수정 기록 탭을 못 봐요.')) return;
@@ -562,7 +607,7 @@ window.EV = (function () {
   function drawEvents(at) {   // at: 그 이벤트 카드 자리에서 다시 그린다
     if (tab !== 'ev') return;
     var T = turn(), same = typeof at === 'string' && body().querySelector(at); if (!same) loading();
-    rpc('op_admin_events', { p_key: KEY }).then(T(function (a) { var back = same && keep(at); EVS = a; renderEvents(); if (back) back(); })).catch(T(same ? fail : loadFail));
+    rpc('op_admin_events', { p_key: KEY }).then(T(function (a) { var back = same && keep(at); EVS = a; fresh = Date.now(); renderEvents(); if (back) back(); })).catch(T(same ? fail : loadFail));
   }
   function evNew() { var P = ME.pay || {}; return {   // 설정에 저장한 계좌가 있으면 미리 넣는다 (대표에게만 온다)
       id: null, title: '', kind: '', own: false, body: '', days: [evDay(1)], how: '', url: '', steps: '', capacity: '', free: true, fee: '', bank: P.bank || '', account: P.account || '', holder: P.holder || '' }; }

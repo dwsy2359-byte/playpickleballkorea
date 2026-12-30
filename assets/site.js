@@ -1,16 +1,22 @@
-/* 공유 창 (2026-12-30 소유자 요청): 안드로이드 카카오톡 안 화면은 navigator.share가 없어서, 같은 페이지를 휴대폰 인터넷(크롬 등)으로 열고 거기서 보내기 창을 이어서 띄운다.
+/* 공유 창 (2026-12-30 소유자 요청): 안드로이드 카카오톡 안 화면은 navigator.share가 없어서, 안드로이드 공유 창을 주소(intent:)로 바로 부른다. 안 뜨면 같은 페이지를 휴대폰 인터넷(크롬 등)으로 열고 거기서 보내기 창을 이어서 띄운다.
    build.py가 site.js와 meet-admin.js 앞에 붙인다. 주소의 ?share=에는 누른 버튼의 이름만 넣는다 (글은 넣지 않음: 남이 만든 글을 이 사이트의 글처럼 보이게 못 하도록) */
 (function () {
   'use strict';
   if (window.PLSH) return;
+  var noint = false;   // 이 휴대폰에서 공유 창을 바로 못 불렀으면 다음부터는 기다리지 않는다
+  function go(url, ms, fail) {   // 앱이나 공유 창이 위에 뜨면 이 화면이 가려지거나 초점을 잃는다. 그대로면 fail
+    var left = false, had = document.hasFocus(), f = function () { left = true; }; addEventListener('blur', f); document.addEventListener('visibilitychange', f);
+    S.nav(url);
+    setTimeout(function () { removeEventListener('blur', f); document.removeEventListener('visibilitychange', f); if (!left && !document.hidden && !(had && !document.hasFocus())) fail(); }, ms);
+  }
   var ua = navigator.userAgent, en = document.documentElement.lang === 'en', q = /[?&]share=([\w.-]{1,80})/.exec(location.search), S = window.PLSH = {
     sheet: !!navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(ua)),   // 삼성 휴대폰은 마우스가 있는 것처럼 알려서 pointer만 보면 PC로 잘못 안다
     kakao: !navigator.share && /KAKAOTALK/i.test(ua) && /Android/i.test(ua),
     nav: function (u) { location.href = u; },
-    out: function (name, fail) {   // 카카오톡 밖으로 열기. 2초 뒤에도 이 화면 그대로면 복사로 넘어간다
-      var left = false, f = function () { if (document.hidden) left = true; }, u = new URL(location.href); document.addEventListener('visibilitychange', f);
-      u.searchParams.set('share', name); S.nav('kakaotalk://web/openExternal?url=' + encodeURIComponent(u.href));
-      setTimeout(function () { document.removeEventListener('visibilitychange', f); if (!left && !document.hidden) fail(); }, 2000);
+    out: function (name, text, fail) {   // 1) 안드로이드 공유 창을 바로 부르고 2) 안 뜨면 휴대폰 인터넷으로 열고 3) 그것도 안 되면 복사
+      var u = new URL(location.href); u.searchParams.set('share', name);
+      var web = function () { go('kakaotalk://web/openExternal?url=' + encodeURIComponent(u.href), 2000, fail); };
+      if (noint) web(); else go('intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=' + encodeURIComponent(text) + ';end', 1500, function () { noint = true; web(); });
     }
   };
   if (!q) return;
@@ -60,7 +66,7 @@ document.querySelectorAll('[data-share]').forEach(function(b){
   b.hidden=false;
   var cp=function(){if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){b.textContent=b.dataset.share;setTimeout(function(){b.textContent=t},1600)},function(){})};
   b.addEventListener('click',function(){
-    if(sheet)navigator.share({title:document.querySelector('h1').textContent,url:url}).catch(function(e){if(!e||e.name!=='AbortError')cp()});else if(PLSH.kakao)PLSH.out('page',cp);else cp();
+    if(sheet)navigator.share({title:document.querySelector('h1').textContent,url:url}).catch(function(e){if(!e||e.name!=='AbortError')cp()});else if(PLSH.kakao)PLSH.out('page',document.querySelector('h1').textContent+'\n'+url,cp);else cp();
   });
 });
 

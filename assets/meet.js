@@ -372,7 +372,7 @@
       }
       if (b.dataset.share) { m = find(b.dataset.share); var t = (en ? C.name : D.club.name) + '\n' + when(m) + '\n' + place(), u = location.origin + location.pathname;   // 회원 키는 넣지 않는다
         var cp = function () { navigator.clipboard.writeText(t + '\n' + u).then(function () { toast(en ? 'Copied.' : '모임 안내를 복사했어요. 카톡에 붙여 넣으세요.'); }).catch(function () { toast(u); }); };
-        if (PLSH.sheet) navigator.share({ text: t, url: u }).catch(function (e) { if (!e || (e.name !== 'AbortError' && e.name !== 'InvalidStateError')) cp(); }); else if (PLSH.kakao) PLSH.out('meet.' + m.id, cp); else cp(); }
+        if (PLSH.sheet) navigator.share({ text: t, url: u }).catch(function (e) { if (!e || (e.name !== 'AbortError' && e.name !== 'InvalidStateError')) cp(); }); else if (PLSH.kakao) PLSH.out('meet.' + m.id, t + '\n' + u, cp); else cp(); }
     });
     $('mt-x').addEventListener('click', function () { $('mt-dg').close(); }); finder();
     $('mt-no').addEventListener('click', function () { $('mt-rs').close(); });

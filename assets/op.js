@@ -378,7 +378,7 @@
   function share(text, kind, name) {
     ga('openplay_share', { court_id: C.court, kind: kind });
     if (PLSH.sheet) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shCopy(text); });   // 주소를 글 안에 넣어야 앱마다 글이 빠지지 않음
-    else if (PLSH.kakao) PLSH.out(name, function () { shCopy(text); }); else shCopy(text);
+    else if (PLSH.kakao) PLSH.out(name, text, function () { shCopy(text); }); else shCopy(text);
   }
   var hashDone = false;
   function openHash() {   // 공유받은 모임 주소(#s번호): 그 모임으로 내려가고, 신청할 수 있으면 골라 둠

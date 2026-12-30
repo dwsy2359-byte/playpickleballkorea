@@ -18,7 +18,8 @@
   if (!S.sheet) return;
   function find() {
     var p = q[1].split('.');
-    return p[0] === 'do' ? document.querySelector('[data-sh][data-do="' + p[1] + '"]' + (p[2] ? '[data-id="' + p[2] + '"]' : '')) : p[0] === 'meet' ? document.querySelector('.mt-card [data-share="' + p[1] + '"]') : p[0] === 'shs' ? document.querySelector('[data-shs="' + p[1] + '"]') : p[0] === 'all' ? document.getElementById('op-shall') : p[0] === 'page' ? document.querySelector('.shr[data-share]') || document.querySelector('[data-share]') : null;
+    var e = p[0] === 'do' ? document.querySelector('[data-sh][data-do="' + p[1] + '"]' + (p[2] ? '[data-id="' + p[2] + '"]' : '')) : p[0] === 'meet' ? document.querySelector('.mt-card [data-share="' + p[1] + '"]') : p[0] === 'shs' ? document.querySelector('[data-shs="' + p[1] + '"]') : p[0] === 'all' ? document.getElementById('op-shall') : p[0] === 'page' ? document.querySelector('.shr[data-share]') || document.querySelector('[data-share]') : null;
+    return e && !e.hidden ? e : null;   // 오픈플레이의 전체 일정 공유는 일정을 받은 뒤에 보인다
   }
   var t = setInterval(function () {   // 명단을 받은 뒤에야 버튼이 생긴다
     if (++n > 50) return clearInterval(t); if (!find()) return; clearInterval(t);

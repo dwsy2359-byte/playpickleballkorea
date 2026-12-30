@@ -371,7 +371,7 @@
             return load().then(function () { var n = find(m.id); toast(n && st(n).me ? ERR.net : en ? 'Cancelled.' : '신청을 취소했어요.'); }).catch(function () { toast(ERR.net); }); }).then(function () { busy = false; }); });
       }
       if (b.dataset.share) { m = find(b.dataset.share); var t = (en ? C.name : D.club.name) + '\n' + when(m) + '\n' + place(), u = location.origin + location.pathname;   // 회원 키는 넣지 않는다
-        if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t, url: u }).catch(function () {});
+        if (navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(navigator.userAgent))) navigator.share({ text: t, url: u }).catch(function () {});
         else navigator.clipboard.writeText(t + '\n' + u).then(function () { toast(en ? 'Copied.' : '모임 안내를 복사했어요. 카톡에 붙여 넣으세요.'); }).catch(function () { toast(u); }); }
     });
     $('mt-x').addEventListener('click', function () { $('mt-dg').close(); }); finder();

@@ -72,7 +72,7 @@
     return (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { return true; }, old);
   }
   // 휴대폰은 공유 창을 바로 띄우고(2026-12-30 소유자 요청) 복사는 그 아래 둔다. PC는 복사만. 공유 창이 안 뜨면 복사로 넘어간다
-  var SH = !!navigator.share && matchMedia('(pointer:coarse)').matches;
+  var SH = !!navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(navigator.userAgent));   // 삼성 휴대폰은 마우스가 있는 것처럼 알려서 pointer만 보면 PC로 잘못 안다 (2026-12-30)
   function send(t) { try { navigator.share({ text: t }).catch(function (e) { if (!e || (e.name !== 'AbortError' && e.name !== 'InvalidStateError')) copy(t, '카톡방'); }); } catch (e) { copy(t, '카톡방'); } }   // 창을 그냥 닫거나 두 번 누른 것은 그대로 둔다
   function sendBtn(a, id, big, small, pc) { var d = ' data-do="' + a + '" data-id="' + id + '">'; return SH ? '<button type="button" class="btn" data-sh="1"' + d + big + '</button><button type="button" class="btn ghost"' + d + small + '</button>' : '<button type="button" class="btn"' + d + pc + '</button>'; }
   function copy(t, to) {   // 복사하고, 다음에 할 일을 보여 준다

@@ -377,7 +377,7 @@
   }
   function share(text, kind) {
     ga('openplay_share', { court_id: C.court, kind: kind });
-    if (navigator.share && window.matchMedia('(pointer:coarse)').matches) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shCopy(text); });   // 주소를 글 안에 넣어야 앱마다 글이 빠지지 않음
+    if (navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(navigator.userAgent))) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shCopy(text); });   // 주소를 글 안에 넣어야 앱마다 글이 빠지지 않음
     else shCopy(text);
   }
   var hashDone = false;

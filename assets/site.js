@@ -22,7 +22,7 @@ document.querySelectorAll('[data-fav]').forEach(function(b){
 
 /* share button: the share sheet on phones, else copy the page address */
 document.querySelectorAll('[data-share]').forEach(function(b){
-  var url=location.href.split('#')[0],t=b.textContent,sheet=navigator.share&&matchMedia('(pointer:coarse)').matches;
+  var url=location.href.split('#')[0],t=b.textContent,sheet=navigator.share&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&!/Windows|CrOS/.test(navigator.userAgent));
   if(!sheet&&!navigator.clipboard)return;
   b.hidden=false;
   var cp=function(){if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){b.textContent=b.dataset.share;setTimeout(function(){b.textContent=t},1600)},function(){})};

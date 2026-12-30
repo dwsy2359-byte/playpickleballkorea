@@ -1,0 +1,35 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:pnr-classic-2027-02-27@playpickleballkorea.com
+DTSTAMP:20261230T000000Z
+DTSTART;TZID=Asia/Seoul:20270227T090000
+DTEND;TZID=Asia/Seoul:20270227T160000
+SUMMARY:PnR BABOLAT CUP CLASSIC Paju (men's and mixed doubles C6)
+DESCRIPTION:Organizer: 픽앤런 (PicknRun)\nEntry fee: ₩110\,000 per te
+ am (early bird ₩96\,000 until 3 pm Jan 1)\nRegistration: December 29 15
+ :00 ~ February 24\, 2027 23:30 (PicknRun (closes early when full))\nMen's
+  doubles 9 am\, mixed doubles about 12:30 pm\, 16 teams each (you can ent
+ er both\, paid separately). Team DUPR total under 6.000\, each player und
+ er 3.500\; an NR player counts as 2.750. Both players must link a DUPR ac
+ count to PicknRun. Full refund if you cancel by 6 pm Feb 20\; after that 
+ no refunds\, even for injury or illness. Partner changes until 6 pm Feb 2
+ 3\nSource: PnR TOUR 공식 사이트 https://picknrun.co.kr/ko/events/dsv
+ EWvSvXBjA\nCheck with the organizer before you go.
+LOCATION:74-110 Sorigae-gil\, Tanhyeon-myeon\, Paju\, Gyeonggi
+URL:https://picknrun.co.kr/ko/events/dsvEWvSvXBjA
+END:VEVENT
+END:VCALENDAR

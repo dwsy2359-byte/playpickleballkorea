@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-TIMEZONE:Asia/Seoul
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:pnr-cup-2027-02-13@playpickleballkorea.com
+DTSTAMP:20261230T000000Z
+DTSTART;TZID=Asia/Seoul:20270213T090000
+DTEND;TZID=Asia/Seoul:20270213T160000
+SUMMARY:PnR BABOLAT CUP 용인 (35세 이상 남자복식\, 혼합복식 C
+ 6.5)
+DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 팀 110\,000원 (얼
+ 리버드 96\,000원은 1월 1일 15시 마감)\n접수: 12월 29일 15:0
+ 0 ~ 2027년 2월 10일 23:30 (픽앤런 (정원이 차면 조기 마감))
+ \n참가 자격: 만 35세 이상만 (1992년 2월 13일생까지)\n남
+ 자복식 09:00\, 혼합복식 12:30 시작 예정\, 각 8팀 (둘 다 
+ 신청 가능\, 참가비는 따로). 팀 합산 DUPR 6.500 미만\, 개
+ 인 3.750 미만\, 점수가 없는 NR은 1인 3.000으로 계산. 두 
+ 선수 모두 DUPR 계정을 픽앤런에 연동해야 함. 2월 6일 18
+ 시까지 취소하면 전액 환불\, 그 뒤에는 환불 없음 (부
+ 상\, 질병 포함). 파트너 변경은 2월 9일 18시까지\n출처: 
+ PnR TOUR 공식 사이트 https://picknrun.co.kr/ko/events/4aG0bYAbgXPf\n
+ 최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:경기 용인시 처인구 모현읍 오산로 45-43 B동 1층
+URL:https://picknrun.co.kr/ko/events/4aG0bYAbgXPf
+END:VEVENT
+END:VCALENDAR

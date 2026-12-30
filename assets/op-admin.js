@@ -136,11 +136,8 @@ window.EV = (function () {
   function val(form, n) { var el = form.elements[n]; return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : null; }
   // 끝나는 시간 0시는 그날 24:00으로 저장 (시간 칸에는 24:00을 넣을 수 없어서 00:00으로 보임)
   function endV(f) { var v = val(f, 'end'); return /^00:00/.test(v) ? '24:00' : v; }
-  // 시간 칸: 30분 간격 목록에서 한 번에 고른다. 끝 목록에는 시작보다 늦은 시간만. 끝의 00:00은 밤 12시(자정)
-  function tName(v, end) {
-    var h = +v.slice(0, 2), m = +v.slice(3); if (end && v === '00:00') return '밤 12시';
-    return (h < 5 ? '새벽 ' + h : h < 12 ? '오전 ' + h : h === 12 ? '낮 12' : '오후 ' + (h - 12)) + '시' + (m === 30 ? ' 반' : m ? ' ' + m + '분' : '');
-  }
+  // 시간 칸: 30분 간격 목록에서 24시간 표기로 고른다(2026-12-31 소유자 요청). 끝 목록에는 시작보다 늦은 시간만. 끝의 00:00은 24:00(자정)
+  function tName(v, end) { return end && v === '00:00' ? '24:00' : v; }
   function tOpts(v, end, from) {
     var L = [], k; for (k = 0; k < 48; k++) L.push((k < 20 ? '0' : '') + Math.floor(k / 2) + (k % 2 ? ':30' : ':00'));
     if (v && L.indexOf(v) < 0) L.push(v);   // 30분 간격이 아닌 저장된 시간도 그대로 고를 수 있게

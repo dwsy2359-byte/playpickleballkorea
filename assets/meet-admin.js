@@ -1,3 +1,35 @@
+/* 공유 창 (2026-12-30 소유자 요청): 안드로이드 카카오톡 안 화면은 navigator.share가 없어서, 같은 페이지를 휴대폰 인터넷(크롬 등)으로 열고 거기서 보내기 창을 이어서 띄운다.
+   build.py가 site.js와 meet-admin.js 앞에 붙인다. 주소의 ?share=에는 누른 버튼의 이름만 넣는다 (글은 넣지 않음: 남이 만든 글을 이 사이트의 글처럼 보이게 못 하도록) */
+(function () {
+  'use strict';
+  if (window.PLSH) return;
+  var ua = navigator.userAgent, en = document.documentElement.lang === 'en', q = /[?&]share=([\w.-]{1,80})/.exec(location.search), S = window.PLSH = {
+    sheet: !!navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(ua)),   // 삼성 휴대폰은 마우스가 있는 것처럼 알려서 pointer만 보면 PC로 잘못 안다
+    kakao: !navigator.share && /KAKAOTALK/i.test(ua) && /Android/i.test(ua),
+    nav: function (u) { location.href = u; },
+    out: function (name, fail) {   // 카카오톡 밖으로 열기. 2초 뒤에도 이 화면 그대로면 복사로 넘어간다
+      var left = false, f = function () { if (document.hidden) left = true; }, u = new URL(location.href); document.addEventListener('visibilitychange', f);
+      u.searchParams.set('share', name); S.nav('kakaotalk://web/openExternal?url=' + encodeURIComponent(u.href));
+      setTimeout(function () { document.removeEventListener('visibilitychange', f); if (!left && !document.hidden) fail(); }, 2000);
+    }
+  };
+  if (!q) return;
+  var u = new URL(location.href), n = 0; u.searchParams.delete('share'); history.replaceState(history.state, '', u.href);
+  if (!S.sheet) return;
+  function find() {
+    var p = q[1].split('.');
+    return p[0] === 'do' ? document.querySelector('[data-sh][data-do="' + p[1] + '"]' + (p[2] ? '[data-id="' + p[2] + '"]' : '')) : p[0] === 'meet' ? document.querySelector('.mt-card [data-share="' + p[1] + '"]') : p[0] === 'shs' ? document.querySelector('[data-shs="' + p[1] + '"]') : p[0] === 'all' ? document.getElementById('op-shall') : p[0] === 'page' ? document.querySelector('.shr[data-share]') || document.querySelector('[data-share]') : null;
+  }
+  var t = setInterval(function () {   // 명단을 받은 뒤에야 버튼이 생긴다
+    if (++n > 50) return clearInterval(t); if (!find()) return; clearInterval(t);
+    var d = document.createElement('dialog'), b = document.createElement('button'), x = document.createElement('button'), h = document.createElement('h2');
+    d.id = 'pl-sh'; d.style.cssText = 'border:0;padding:22px 18px 24px;width:min(100%,480px);max-width:none;margin:auto auto 0;background:var(--card);color:var(--ink)'; h.style.cssText = 'margin:0 0 16px;font-size:24px'; h.textContent = en ? 'Share this' : '이제 보낼 수 있어요';
+    b.type = x.type = 'button'; b.className = 'btn'; x.className = 'btn ghost'; b.style.cssText = x.style.cssText = 'width:100%;min-height:56px;font-size:18px;justify-content:center'; x.style.marginTop = '10px';
+    b.textContent = en ? 'Choose an app' : '보낼 앱 고르기'; x.textContent = en ? 'Close' : '닫기';
+    b.onclick = function () { d.close(); var e = find(); if (e) e.click(); }; x.onclick = function () { d.close(); };
+    d.appendChild(h); d.appendChild(b); d.appendChild(x); document.body.appendChild(d); d.showModal();
+  }, 200);
+})();
 // 동호회 모임장 화면 (meet/admin.html#모임장키). 한국어만, 방문 통계와 광고 없음. 데이터베이스 함수는 supabase/club_meets.sql
 (function () {
   'use strict';
@@ -72,8 +104,8 @@
     return (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { return true; }, old);
   }
   // 휴대폰은 공유 창을 바로 띄우고(2026-12-30 소유자 요청) 복사는 그 아래 둔다. PC는 복사만. 공유 창이 안 뜨면 복사로 넘어간다
-  var SH = !!navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(navigator.userAgent));   // 삼성 휴대폰은 마우스가 있는 것처럼 알려서 pointer만 보면 PC로 잘못 안다 (2026-12-30)
-  function send(t) { try { navigator.share({ text: t }).catch(function (e) { if (!e || (e.name !== 'AbortError' && e.name !== 'InvalidStateError')) copy(t, '카톡방'); }); } catch (e) { copy(t, '카톡방'); } }   // 창을 그냥 닫거나 두 번 누른 것은 그대로 둔다
+  var SH = PLSH.sheet || PLSH.kakao;   // share.js
+  function send(t, b) { if (PLSH.kakao) return PLSH.out('do.' + b.dataset.do + (b.dataset.id ? '.' + b.dataset.id : ''), function () { copy(t, '카톡방'); }); try { navigator.share({ text: t }).catch(function (e) { if (!e || (e.name !== 'AbortError' && e.name !== 'InvalidStateError')) copy(t, '카톡방'); }); } catch (e) { copy(t, '카톡방'); } }   // 창을 그냥 닫거나 두 번 누른 것은 그대로 둔다
   function sendBtn(a, id, big, small, pc) { var d = ' data-do="' + a + '" data-id="' + id + '">'; return SH ? '<button type="button" class="btn" data-sh="1"' + d + big + '</button><button type="button" class="btn ghost"' + d + small + '</button>' : '<button type="button" class="btn"' + d + pc + '</button>'; }
   function copy(t, to) {   // 복사하고, 다음에 할 일을 보여 준다
     put(t).then(function (ok) {
@@ -148,7 +180,7 @@
   function go(id) { var x = $(id); if (x) x.scrollIntoView({ block: 'start' }); }
   root.addEventListener('toggle', function (e) { if (e.target.dataset.k && e.target.isConnected) opened[e.target.dataset.k] = e.target.open; }, true);
   root.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-do]'); if (!b) return; var a = b.dataset.do, out = b.dataset.sh ? send : copy, id = +b.dataset.id, m = D.meets.filter(function (x) { return x.id === id; })[0];
+    var b = e.target.closest('[data-do]'); if (!b) return; var a = b.dataset.do, out = b.dataset.sh ? function (t) { send(t, b); } : copy, id = +b.dataset.id, m = D.meets.filter(function (x) { return x.id === id; })[0];
     if (a === 'cm') out(text(m), '카톡방');
     else if (a === 'co') out('[' + D.club.name + '] 모임 쉬는 날\n' + when(m) + ' 모임은 쉬어요.\n신청하신 분들은 착오 없으시길 바랍니다.', '카톡방');
     else if (a === 'lm') out(link(), '카톡방');

@@ -375,10 +375,10 @@
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { shToast(T.shCopied); }, old); else old();
   }
-  function share(text, kind) {
+  function share(text, kind, name) {
     ga('openplay_share', { court_id: C.court, kind: kind });
-    if (navigator.share && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !/Windows|CrOS/.test(navigator.userAgent))) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shCopy(text); });   // 주소를 글 안에 넣어야 앱마다 글이 빠지지 않음
-    else shCopy(text);
+    if (PLSH.sheet) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shCopy(text); });   // 주소를 글 안에 넣어야 앱마다 글이 빠지지 않음
+    else if (PLSH.kakao) PLSH.out(name, function () { shCopy(text); }); else shCopy(text);
   }
   var hashDone = false;
   function openHash() {   // 공유받은 모임 주소(#s번호): 그 모임으로 내려가고, 신청할 수 있으면 골라 둠
@@ -517,8 +517,8 @@
     });
     document.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t.dataset && t.dataset.shs) { var ss = D.sessions.filter(function (x) { return x.session_id === +t.dataset.shs; })[0]; if (ss) share(shOne(ss), 'session'); }
-      if (t.closest && t.closest('#op-shall')) share(shAllTxt(), 'court');
+      if (t.dataset && t.dataset.shs) { var ss = D.sessions.filter(function (x) { return x.session_id === +t.dataset.shs; })[0]; if (ss) share(shOne(ss), 'session', 'shs.' + ss.session_id); }
+      if (t.closest && t.closest('#op-shall')) share(shAllTxt(), 'court', 'all');
       if (t.dataset && t.dataset.g) { setG(t.dataset.g); }
       if (t.dataset && t.dataset.cancel) cancel(+t.dataset.cancel);
       if (t.dataset && t.dataset.report) report(+t.dataset.report);

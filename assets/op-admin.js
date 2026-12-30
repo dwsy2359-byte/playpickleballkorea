@@ -621,7 +621,7 @@ window.EV = (function () {
     if (ED) b.innerHTML = evForm();
     else {
       var on = EVS.filter(function (v) { return !v.ended; }), off = EVS.filter(function (v) { return v.ended; });
-      b.innerHTML = (evMsg ? '<p class="oea-ok" role="status">' + evMsg + '</p>' : '') + '<button type="button" class="opa-addbtm oea-new" data-ea="new"><span aria-hidden="true">+</span> 새 이벤트 만들기</button>' +
+      b.innerHTML = (evMsg ? '<p class="oea-ok" role="status">' + evMsg + '</p>' : '') + '<button type="button" class="oea-new" data-ea="new"><span class="pl" aria-hidden="true">+</span>새 이벤트 만들기</button>' +
         (on.length ? on.map(evCard).join('') : '<p>지금 올라간 이벤트가 없어요. 무료 강습, 원데이 클래스, 번개 모임 같은 소식을 올려 보세요.</p>') +
         (off.length ? '<details class="opa-help"><summary>끝난 이벤트 ' + off.length + '개</summary>' + off.map(evCard).join('') + '</details>' : '') +
         '<p class="small">매주 여는 오픈플레이는 "오픈플레이"에서 열어 주세요. 신청 명단은 그 날짜에서 30일이 지나면 지워져요.</p>';

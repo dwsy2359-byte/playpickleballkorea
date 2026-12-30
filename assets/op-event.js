@@ -28,7 +28,7 @@ window.EV = (function () {
   function cap(e, en) {
     if (!e.capacity) return '';
     var n = e.days.reduce(function (a, x) { return a + dates(x).length; }, 0), p = n < 2 ? 'one' : e.cap_per;
-    return en ? e.capacity + ({ one: '', all: ' in total', week: ' per week', each: ' per date' })[p] : ({ one: '', all: '모두 ', week: '매주 ', each: '날짜마다 ' })[p] + e.capacity + '명';
+    return en ? e.capacity + ({ one: '', all: ' in total', week: ' per week', each: ' per date' })[p] : ({ one: '', all: '전체 ', week: '매주 ', each: '날짜마다 ' })[p] + e.capacity + '명';
   }
   function goText(u, en) {   // 버튼 글자는 주소를 보고 정한다
     var h = (/^https:\/\/([^/?#]+)/i.exec(u || '') || [])[1] || '';

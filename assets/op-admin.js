@@ -517,11 +517,11 @@ window.EV = (function () {
     return { id: v.id, title: v.title, kind: v.kind, own: KINDS.indexOf(v.kind) < 0, body: v.body, how: v.how, url: v.url, steps: v.steps, capacity: v.capacity == null ? '' : String(v.capacity), free: !v.fee_won, fee: v.fee_won ? String(v.fee_won) : '', bank: v.bank || '', account: v.account || '', holder: v.holder || '',
       days: v.days.map(function (x) { return { id: x.id, dates: x.dates.slice(), tba: !x.s, s: x.s || '', e: x.e ? endI(x.e) : '' }; }) };
   }
-  function evUrl(u) {   // @아이디, www.로 시작하는 주소도 받는다
+  function evUrl(u) {   // @아이디, www.로 시작하거나 뒤에 /가 있는 주소도 받는다. 점이 든 인스타 아이디(@ 없음)를 홈페이지 주소로 바꾸지 않는다
     u = String(u || '').trim(); if (!u) return '';
     if (/^@[A-Za-z0-9_.]{1,30}$/.test(u)) return 'https://www.instagram.com/' + u.slice(1) + '/';
     if (/^http:\/\//i.test(u)) return u.replace(/^http/i, 'https');
-    return /^https:\/\//i.test(u) ? u : /^[^\s\/:@]+\.[a-z]{2,}(\/|$)/i.test(u) ? 'https://' + u : u;
+    return /^https:\/\//i.test(u) ? u : /^(www\.[^\s\/:@]+|[^\s\/:@]+\.[a-z]{2,}\/)/i.test(u) ? 'https://' + u : u;
   }
   function evAcct(d) { return !d.free && d.how === 'site'; }   // 계좌는 사이트에서 신청받고 참가비가 있을 때만: 누가 신청했는지 알아야 그 사람에게만 보여 줄 수 있다
   function evOut(d) {   // 화면 값 -> 저장할 값
@@ -543,8 +543,9 @@ window.EV = (function () {
       if (!x.tba && x.e !== '00:00' && x.e <= x.s) return [nm + '끝나는 시간이 시작 시간보다 늦어야 해요.', 2, 'e' + i];
     }
     if (!d.how) return ['신청을 어디서 받을지 골라 주세요.', 3, 'how'];
+    if (d.how === 'link' && /^(?!www\.)[A-Za-z0-9_.]{1,30}$/i.test(d.url.trim())) return ['인스타 아이디는 앞에 @를 붙여 주세요 (예: @pickle.lab.korea). 홈페이지 주소면 https://부터 써 주세요.', 3, 'url'];
     if (d.how === 'link' && !/^https:\/\/[^\s\/@"'<>\\]+\.[^\s"'<>\\]+$/i.test(evUrl(d.url))) return [d.url.trim() ? '주소를 다시 확인해 주세요. 인스타나 카톡에서 "링크 복사"를 눌러 그대로 붙여 넣으면 돼요.' : '신청받을 곳의 주소를 붙여 넣어 주세요.', 3, 'url'];
-    if (d.how === 'site' && !d.capacity.trim()) return ['정원을 숫자로 써 주세요. 이 사이트에서 신청을 받으려면 필요해요.', 1, 'capacity'];
+    if (d.how === 'site' && !d.capacity.trim()) return ['정원을 숫자로 써 주세요. pickle_lab에서 신청을 받으려면 필요해요.', 1, 'capacity'];
     if (!d.free && !(/^\d+$/.test(d.fee) && +d.fee > 0 && +d.fee <= 1000000)) return ['참가비를 숫자로 써 주세요. 무료면 "무료"를 눌러 주세요.', 4, 'fee'];
     if (evAcct(d) && (d.bank.trim() || d.account.trim() || d.holder.trim())) {
       if (!d.bank.trim()) return ['은행 이름을 써 주세요. 현장에서 받으면 은행, 계좌번호, 예금주를 모두 비워 주세요.', 4, 'bank'];
@@ -587,8 +588,8 @@ window.EV = (function () {
         '<label>정원 <small>(명' + (d.how === 'site' ? '' : ', 안 써도 돼요') + ')</small><input data-ek="capacity" inputmode="numeric" maxlength="3" value="' + esc(d.capacity) + '" placeholder="예: 4"></label>' +
         '<label>설명 <small>(안 써도 돼요, 500자까지)</small><textarea data-ek="body" maxlength="500" rows="5" placeholder="예: 처음이어도 괜찮아요. 운동화만 신고 오세요.">' + esc(d.body) + '</textarea></label>') +
       step(2, '언제 해요?', d.days.map(function (x, i) { return evDayForm(x, i, d.days.length); }).join('') + (d.days.length < 10 ? '<button type="button" class="oea-add" data-ea="dayadd">+ 시간이 다른 날 더 넣기<small>예: 금요일은 16시, 일요일은 다른 시간에 할 때</small></button>' : '')) +
-      step(3, '신청은 어디서 받아요?', '<div data-f="how">' + how('link', '인스타, 카톡 등 다른 곳에서', '사이트의 신청 버튼을 누르면 그곳으로 가요. 댓글이나 추첨으로 뽑을 때 골라 주세요.') + how('site', '이 사이트에서 선착순으로', '이름과 전화번호를 받아요. 먼저 신청한 분부터 자리가 차고, 명단은 이 화면에 나와요.' + (evMany() ? ' 날짜가 여러 개라서 날짜마다 정원까지 받아요.' : '')) + '</div>' +
-        (d.how === 'link' ? '<label>신청받을 곳 주소 <input type="url" data-ek="url" inputmode="url" autocapitalize="off" maxlength="300" value="' + esc(d.url) + '" placeholder="여기에 붙여 넣기"></label><p class="small">인스타 이벤트 글이나 카톡방에서 "링크 복사"를 누른 뒤 여기에 붙여 넣어 주세요. 인스타는 @아이디만 써도 돼요.</p>' +
+      step(3, '신청은 어디서 받아요?', '<div data-f="how">' + how('link', '인스타, 카톡 등 다른 곳에서', '사이트의 신청 버튼을 누르면 그곳으로 가요. 댓글이나 추첨으로 뽑을 때 골라 주세요.') + how('site', 'pickle_lab에서 신청받기', '이름과 전화번호를 받아요. 먼저 신청한 분부터 자리가 차고, 명단은 이 화면에 나와요.' + (evMany() ? ' 날짜가 여러 개라서 날짜마다 정원까지 받아요.' : '')) + '</div>' +
+        (d.how === 'link' ? '<label>신청받을 곳 주소 <input type="url" data-ek="url" inputmode="url" autocapitalize="off" maxlength="300" value="' + esc(d.url) + '" placeholder="게시글 주소 또는 @아이디"></label><p class="small">인스타는 이벤트 게시글에서 "링크 복사"를 눌러 붙여 넣거나, @를 붙여 아이디를 써 주세요. @아이디를 쓰면 게시글이 아니라 계정 첫 화면으로 가요.<br>카톡은 채팅방에서 "링크 복사"를 눌러 붙여 넣어 주세요.</p>' +
           '<label>신청 방법 안내 <small>(안 써도 돼요, 300자까지)</small><textarea data-ek="steps" maxlength="300" rows="3" placeholder="예: 계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요.">' + esc(d.steps) + '</textarea></label>' : '')) +
       step(4, '참가비',
         '<div class="oea-c">' + evBtn('free', 0, '1', d.free, '무료') + evBtn('free', 0, '', !d.free, '참가비 있음') + '</div>' +
@@ -612,7 +613,7 @@ window.EV = (function () {
     var st = v.blocked ? ['cancelled', '사이트 운영자가 내림'] : v.ended ? ['closed', '끝남'] : { open: ['open', '사이트에 보임'], closed: ['closed', '신청 마감, 사이트에 보임'], hidden: ['cancelled', '숨김'] }[v.status];
     var b = function (a, t, c) { return '<button type="button" data-ea="' + a + '" data-v="' + v.id + '"' + (c ? ' class="danger"' : '') + '>' + t + '</button>'; };
     return '<section class="opa-s"><h3>' + esc(v.title) + ' <span class="sst sst-' + st[0] + '">' + st[1] + '</span></h3>' + v.days.map(function (x) { return '<p>' + esc(EV.lines(x).join(', ')) + '</p>'; }).join('') +
-      '<p class="small">' + esc([v.kind, v.capacity ? '정원 ' + v.capacity + '명' : '', EV.fee(v.fee_won), v.how === 'site' ? '사이트에서 선착순' : '다른 곳에서 신청'].filter(Boolean).join(' | ')) + '</p>' +
+      '<p class="small">' + esc([v.kind, v.capacity ? '정원 ' + v.capacity + '명' : '', EV.fee(v.fee_won), v.how === 'site' ? 'pickle_lab에서 선착순' : '다른 곳에서 신청'].filter(Boolean).join(' | ')) + '</p>' +
       '<p class="opa-btns">' + (v.ended ? '' : b('edit', '고치기') + (v.status === 'open' ? b('closed', '신청 마감하기') + b('hidden', '사이트에서 숨기기') : b('open', v.status === 'closed' ? '신청 다시 받기' : '사이트에 다시 보이기'))) + b('del', '지우기', 1) + '</p>' + evRoster(v) + '</section>';
   }
   function renderEvents() {

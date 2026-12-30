@@ -574,6 +574,8 @@ h2{font-size:21px}
 .cp .cta .pri{transition:background .15s}
 .cp .cta .sec:hover,.cp .cta .sq:hover,.cp .cpy:hover{background:var(--court2)}
 .cp-side>section>h2,.cp-main>section:first-child>h2{margin-top:24px}
+/* court photo: under the name on phones, top of the left column on PC */
+.cph{margin:0 0 16px}.cph img{display:block;width:100%;height:auto;background:var(--court2)}.cph figcaption{margin-top:6px;text-align:right;color:var(--muted);font-size:14px;line-height:1.4}
 @media(min-width:1001px){
  .page:has(>.cp){max-width:1156px}
  .cp{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:32px;align-items:start}
@@ -586,6 +588,9 @@ h2{font-size:21px}
  .cp-main>section:first-child>h2{margin-top:4px}
  .cp-side>.cta{flex-wrap:wrap}
  .cp-side>.cta .pri{order:-1;flex:1 0 100%}
+ .cp:has(>.cph){grid-template-rows:auto auto auto 1fr}
+ .cp>.cph{grid-column:1;grid-row:3;margin:0 0 20px}.cph img{aspect-ratio:16/9;object-fit:cover}
+ .cph~.cp-side{grid-row:3/span 2}.cph~.cp-main{grid-row:4}
 }
 /* lists: arrow on the right, price in bold, search box and quick filters */
 ul.list>li>a:only-child{position:relative;padding-right:38px;height:100%}

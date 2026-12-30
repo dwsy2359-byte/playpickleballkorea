@@ -42,20 +42,21 @@
 var ko=document.documentElement.lang!=='en';
 var KEY='pl_fav';
 function get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+var HRT='<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.6 3 12.4 3 8.8 3 6 5.1 4 7.6 4c1.8 0 3.4 1 4.4 2.7C13 5 14.6 4 16.4 4 18.9 4 21 6 21 8.8c0 3.6-2.5 6.8-9 11.7z"/></svg>'; /* same heart as meet.js and the map */
 function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 
-/* court, club and area lists: a star on each card, same saved list as the map (put in here so the static pages stay small) */
+/* court, club and area lists: a heart on each card, same saved list as the map (put in here so the static pages stay small) */
 document.querySelectorAll('.jump~section li[data-f]').forEach(function(l){
   var a=l.querySelector('a'),b=document.createElement('button');b.type='button';b.className='lstar';
-  b.dataset.fav=a.getAttribute('href').replace(/^.*\/|\.html$/g,'');b.dataset.on='★';b.dataset.off='☆';
+  b.dataset.fav=a.getAttribute('href').replace(/^.*\/|\.html$/g,'');
   b.setAttribute('aria-label',a.querySelector('b').textContent+(ko?' 저장':', save'));l.appendChild(b);
 });
 
-/* favorite buttons on court pages: <button data-fav="id" data-on="..." data-off="..."> */
+/* favorite buttons on court pages: <button data-fav="id"> */
 document.querySelectorAll('[data-fav]').forEach(function(b){
   var id=b.dataset.fav;
-  function show(){var on=get().indexOf(id)>=0;b.setAttribute('aria-pressed',on);b.textContent=on?b.dataset.on:b.dataset.off}
-  b.hidden=false;show();
+  function show(){var on=get().indexOf(id)>=0;b.setAttribute('aria-pressed',on)}
+  b.innerHTML=HRT;b.hidden=false;show();
   b.addEventListener('click',function(){var a=get(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);put(a);show();document.dispatchEvent(new Event('plfav'))});
 });
 
@@ -136,7 +137,7 @@ if(lf){
     ln.textContent=q||on.length?(n?lf.dataset.n.replace('{n}',n):lf.dataset.none):'';
   };
   /* "saved" filter: there once a place on this page is saved */
-  var fb=document.createElement('button');fb.type='button';fb.dataset.f='fav';fb.textContent=ko?'★ 저장':'★ Saved';fb.setAttribute('aria-pressed','false');lf.insertBefore(fb,ln);lb.push(fb);
+  var fb=document.createElement('button');fb.type='button';fb.dataset.f='fav';fb.innerHTML=HRT+(ko?'저장':'Saved');fb.setAttribute('aria-pressed','false');lf.insertBefore(fb,ln);lb.push(fb);
   var favs=function(){var a=get(),n=0;ls.forEach(function(x){x.li.forEach(function(i){var on=a.indexOf(i.l.querySelector('.lstar').dataset.fav)>=0;if(on)n++;
       i.f=i.f.filter(function(f){return f!=='fav'}).concat(on?['fav']:[])})});
     if(!n)fb.setAttribute('aria-pressed','false');fb.hidden=!n};

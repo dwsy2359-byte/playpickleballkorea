@@ -1,6 +1,6 @@
 /* common.css: 색 이름, 상단 메뉴, 휴대폰 하단 탭, 하단 정보. 지도 페이지(template.html)와 나머지 페이지(site.css)에 빌드가 똑같이 넣는다 (2026-12-23 전체 디자인 개선).
    색 규칙(H안, 2026-12-23 소유자 선택): 상단(--bar)은 공 노랑, 남색(--court) = 누르는 곳, 옅은 남색(--court2) = 안내 바탕, 본문 안의 노랑/연두(--ball, --go) = 지금 참여할 수 있는 곳(오픈플레이, 게스트)에만. 어두운 화면에서는 상단이 짙은 남색. 종류 색(공공 초록, 클럽 주황, 대회 보라)은 배지, 핀, 띠에만 */
-:root{color-scheme:light dark;--navy:light-dark(#14213d,#0a1426);--bar:light-dark(#e4f03c,#0a1426);--bart:light-dark(#14213d,#fff);--bara:light-dark(#14213d,#e4f03c);--court:light-dark(#1b2f5e,#2c4c93);--courth:light-dark(#2a4480,#3a5dac);--kit:light-dark(#334a80,#3f62b0);--acc:light-dark(#1b2f5e,#a9c2f2);--link:light-dark(#1b2f5e,#a9c2f2);--bg:light-dark(#fcfcf5,#0f1a2e);--card:light-dark(#fff,#15233d);--ink:light-dark(#14213d,#e9eef8);--muted:light-dark(#50586a,#a7b3c8);--line:light-dark(#dfe0cf,#2c3d5e);--court2:light-dark(#e9edf5,#1b2c4d);--ball:#e4f03c;--lime:#e4f03c;--go:light-dark(#edf7b0,#3d4a14);--goi:light-dark(#2d3f0c,#e3f38a);--pub:#3a7d1f;--club:#e0662f;--ev:#7b3fb5;--unk:light-dark(#edf0f5,#2a2f36);--up:light-dark(0 1px 2px rgba(20,48,95,.07),0 0 0 transparent)}
+:root{color-scheme:light dark;--navy:light-dark(#14213d,#0a1426);--bar:light-dark(#e4f03c,#0a1426);--bart:light-dark(#14213d,#fff);--bara:light-dark(#14213d,#e4f03c);--court:light-dark(#1b2f5e,#2c4c93);--courth:light-dark(#2a4480,#3a5dac);--kit:light-dark(#334a80,#3f62b0);--acc:light-dark(#1b2f5e,#a9c2f2);--link:light-dark(#1b2f5e,#a9c2f2);--bg:light-dark(#fcfcf5,#0f1a2e);--card:light-dark(#fff,#15233d);--ink:light-dark(#14213d,#e9eef8);--muted:light-dark(#50586a,#a7b3c8);--line:light-dark(#dfe0cf,#2c3d5e);--court2:light-dark(#e9edf5,#1b2c4d);--ball:#e4f03c;--lime:#e4f03c;--go:light-dark(#edf7b0,#3d4a14);--goi:light-dark(#2d3f0c,#e3f38a);--pub:#3a7d1f;--club:#e0662f;--clubt:light-dark(#c2501c,#f08a55);--ev:#7b3fb5;--unk:light-dark(#edf0f5,#2a2f36);--up:light-dark(0 1px 2px rgba(20,48,95,.07),0 0 0 transparent)}
 /* top bar */
 .bar{position:relative;background:var(--bar);color:var(--bart);padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between}
 .bar a{color:var(--bart);text-decoration:none}
@@ -11,6 +11,7 @@
 .bar nav a,.bar .lang{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;line-height:1.4;transition:background .15s}
 .bar nav a:hover,.bar .lang:hover{background:light-dark(rgba(20,33,61,.1),rgba(255,255,255,.14))}
 .bar nav a[aria-current=page]{color:var(--bara);box-shadow:inset 0 -3px 0 var(--bara)}
+@media(min-width:801px){.bar nav a[aria-current=true]{color:var(--bara);box-shadow:inset 0 -3px 0 var(--bara)}}   /* 자세한 페이지가 속한 메뉴: PC 메뉴에만 */
 .bar .lang{flex:none;border:1px solid light-dark(rgba(20,33,61,.45),rgba(255,255,255,.4));font-size:15px;font-weight:700}
 .bar a:focus-visible,.bar button:focus-visible{outline:3px solid var(--bara);outline-offset:-3px}
 .bar .mx,.tabbar,.mnav{display:none}
@@ -74,6 +75,11 @@ a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(
 @media(max-width:429px){.bar:has(.hbtn){gap:0 5px}.bar:has(.hbtn) .lang{margin-right:0}.bar:has(.hbtn) .mtb,.bar:has(.hbtn) .lang{padding:0 6px}}
 @media(max-width:374px){.tab{flex:1 1 auto}}
 @media(max-width:359px){.bar{gap:0 6px}.bar .mtb,.bar .lang{padding:0 6px}.bar:has(.hbtn) .mtb{display:none}.bar:has(.hbtn) .lang{margin-left:auto}}
+/* 저장 하트. 클럽 모임 목록의 하트는 site.css .mt-heart */
+.hrt{display:block;flex:none;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+[aria-pressed=true]>.hrt{fill:#e0344b;stroke:#e0344b}
+.chip .hrt,.lf .hrt{display:inline-block;width:19px;height:19px;margin:0;fill:#e0344b;stroke:#e0344b}.lf .hrt{margin-right:6px;vertical-align:-4px}
+.chip[aria-pressed=true] .hrt,.lf [aria-pressed=true] .hrt{fill:#fff;stroke:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
 h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;line-height:1.25;text-wrap:balance}
@@ -153,8 +159,8 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-d{min-height:100px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 3px 6px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .cal-g>:nth-child(7n+1){border-left:0}
 .cal-n{align-self:center;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;font-size:12px;font-weight:600;margin-bottom:2px}
-.cal-d.sun .cal-n,.cal-wd:nth-child(1){color:#d93025}
-.cal-d.sat .cal-n,.cal-wd:nth-child(7){color:#1a73e8}
+.cal-d.sun .cal-n,.cal-wd:nth-child(1){color:#c5221f}
+.cal-d.sat .cal-n,.cal-wd:nth-child(7){color:#1660c9}
 .cal-d.out .cal-n{opacity:.35}
 .cal-d.today .cal-n{background:#1a73e8;color:#fff}
 .cal-ev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;background:#7b3fb5;color:#fff!important;font-size:12px;line-height:16px;padding:2px 6px;border-radius:4px;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none!important}
@@ -211,7 +217,6 @@ button.btn.ghost{border:2px solid var(--court)}
 .cp .cta{display:flex;gap:8px;margin:14px 0 0}
 .cp .cta a,.cp .cta button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;text-decoration:none;font:inherit;font-weight:700;text-align:center;line-height:1.3;padding:0 10px}
 .cp .cta .sq{width:52px;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
-.cp .cta .sq[aria-pressed=true]{color:#d9a400}
 .cp .cta .sec{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .cp .cta .pri{flex:1.7;background:var(--court);color:#fff}
 .cp section{scroll-margin-top:14px}
@@ -711,7 +716,6 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 .list li:has(>.lstar)>a>b{padding-right:34px}
 .lstar{position:absolute;right:2px;top:2px;width:48px;height:48px;padding:0;border:0;background:none;color:var(--muted);font:400 22px/1 system-ui,sans-serif;cursor:pointer}
 .lstar:hover{color:var(--acc)}
-.lstar[aria-pressed=true]{color:light-dark(#a87b00,#f0c93a)}
 .lf button[hidden]{display:none}
 .list li .pr{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .jump a[aria-current]{color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}

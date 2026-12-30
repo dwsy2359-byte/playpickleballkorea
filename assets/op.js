@@ -63,7 +63,7 @@
       pin: '비밀번호는 숫자 4자리로 써 주세요.', consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '모임을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
       not_active: '이미 취소된 신청이에요.', same_day: '이용 당일에는 취소할 수 없어요.', expired: '결제 대기 시간이 지나 자리가 다음 분께 넘어갔어요.', not_hold: '결제 대기 중인 신청이 아니에요.', started: '이미 시작한 모임은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 모임', lateFor: '늦은 취소한 모임', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
-    copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
+    copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', payAsk: '참가비 안내', payAskT: '참가비 내는 방법은 코트에 문의해 주세요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, mineEmpty: '',
     sh: '공유', shHead: function (n) { return n + ' 오픈플레이'; }, shAll: function (n) { return n + ' 오픈플레이 일정'; }, shN: function (n, c) { return n + '/' + c + '명 모임'; }, shWait: '대기 신청', shLink: '신청: ', shAt: function (t) { return '인원은 ' + t + ' 기준'; },
     shCopied: '복사했어요. 단톡방에 붙여 넣으세요.', shManual: '아래 글을 복사해 주세요',
@@ -97,7 +97,7 @@
       pin: 'Please enter a 4-digit PIN.', consent: 'Please agree to the notice.', device: 'Sign-ups do not work in this browser.', sessions: 'Please pick the slots again.', not_yours: 'You can only cancel sign-ups made on this device.',
       not_active: 'This sign-up is already cancelled.', same_day: 'Cancellations are not possible on the day.', expired: 'The payment time ran out and the spot went to the next person.', not_hold: 'This sign-up is not awaiting payment.', started: 'A slot that has started cannot be cancelled.', no_court: 'This court is not taking sign-ups.', net: 'Could not connect. Please try again shortly.' },
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
-    copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
+    copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', payAsk: 'Paying the fee', payAskT: 'Please ask the court how to pay the fee.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, mineEmpty: '',
     sh: 'Share', shHead: function (n) { return n + ' open play'; }, shAll: function (n) { return n + ' open play schedule'; }, shN: function (n, c) { return n + '/' + c + ' signed up'; }, shWait: 'waitlist open', shLink: 'Sign up: ', shAt: function (t) { return 'Numbers as of ' + t; },
     shCopied: 'Copied. Paste it into your chat.', shManual: 'Please copy this text',
@@ -441,6 +441,9 @@
     var p = D.pay, box = $('op-pay');
     var waiting = (D.mine || []).some(function (m) { return m.status === 'waiting'; });
     if (!p) {
+      // 계좌를 넣지 않은 코트: 참가비가 있는 모임이 확정됐으면 어떻게 내는지 코트에 물어보게 한다 (전에는 아무 안내가 없었음, 2026-12-31)
+      var ask = D.court.pay_mode === 'account' && !D.court.pay_set ? D.sessions.filter(function (s) { return s.fee_won > 0 && s.status !== 'cancelled' && (D.mine || []).some(function (m) { return m.session_id === s.session_id && m.status === 'confirmed' && !m.paid; }); }) : [];
+      if (ask.length) { box.innerHTML = '<h2>' + T.payAsk + '</h2><dl><dt>' + T.fee + '</dt><dd>' + ask.map(function (s) { return esc(slotName(s)) + ' <b class="nw">' + esc(T.won(s.fee_won)) + '</b>'; }).join('<br>') + '</dd></dl><p class="small">' + T.payAskT + '</p>'; box.hidden = false; return; }
       if (waiting && D.court.pay_set) { box.innerHTML = '<p class="small">' + T.payWait + '</p>'; box.hidden = false; } else { box.hidden = true; box.innerHTML = ''; }
       return;
     }

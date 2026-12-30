@@ -302,8 +302,9 @@ button.btn.ghost{border:2px solid var(--court)}
 /* open play admin screens */
 .page.wide{max-width:1100px}
 .opa-who{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:15px}
-.opa-tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:none;padding:1px 0}.opa-tabs::-webkit-scrollbar{display:none}.opa-tabs button{flex:none;white-space:nowrap}
-.opa-tabs button,.opa-btns button,.opa-wk button,.opa-s button:not(.btn),.opa-tpl button:not(.btn),.opa-t button:not(.btn):not(.lnk){font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opa-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+@media(max-width:640px){.opa-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}   /* 휴대폰: 세 칸씩. 전에는 옆으로 밀어야 '수정 기록'이 보였다 */
+.opa-tabs button,.opa-btns button,.opa-wk button,.opa-s button:not(.btn),.opa-tpl button:not(.btn),.opa-t button:not(.btn):not(.lnk){font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
 .opa-tabs button[aria-current=page]{background:var(--court);border-color:var(--court);color:#fff}
 .opa-s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px 10px;margin:12px 0}
 .opa-s.cancelled{border-style:dashed}
@@ -333,7 +334,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .opa-f.col{flex-direction:column;align-items:flex-start}
 .opa-f label{display:flex;flex-direction:column;gap:2px}
 .opa-f label.ck{flex-direction:row;align-items:center;gap:6px}
-.opa-f input,.opa-f select{font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.opa-f input,.opa-f select,.opa-pick select{font:inherit;font-size:16px;box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .opa-sf label:not(.ck) input,.opa-sf select{box-sizing:border-box;height:44px}
 .opa-sf label.ck,.opa-sf .btn{min-height:44px;box-sizing:border-box}
 .opa-sf label small{color:var(--muted);font-size:12px;white-space:nowrap}
@@ -341,7 +342,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .opa-sf input:not([type=checkbox]),.opa-sf select{width:100%;min-width:0}.opa-sf>b,.opa-sf>label:first-of-type,.opa-sf>.btn{grid-column:1/-1}.opa-sf>.btn{justify-content:center;text-align:center}}
 .opa-tpl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .opa-tpl b{flex-basis:100%}
-.opa-wk{display:flex;gap:12px;align-items:center;margin:8px 0}
+.opa-wk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
 .opa-add{border:2px dashed var(--acc);border-radius:12px;background:var(--court2);margin:14px 0;scroll-margin-top:12px}
 .opa-add>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px 14px;font-weight:700;font-size:16px;color:var(--acc)}
 .opa-add>summary::-webkit-details-marker{display:none}
@@ -365,13 +366,13 @@ button.btn.ghost{border:2px solid var(--court)}
 .opa-once{background:light-dark(#e6f4ea,#173a24);border-radius:12px;padding:10px 14px;margin:10px 0}
 .opa-once code{word-break:break-all;font-size:13px}
 .opa [hidden],.op [hidden]{display:none!important}
-@media (max-width:640px){.opa-t thead{display:none}.opa-t tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;border-bottom:1px solid var(--line);padding:8px 0}.opa-t td{border:0;padding:0;white-space:normal}.opa-t td:empty{display:none}
+@media (max-width:900px){.opa-t thead{display:none}.opa-t tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;border-bottom:1px solid var(--line);padding:8px 0}.opa-t td{border:0;padding:0;white-space:normal}.opa-t td:empty{display:none}
 .opa-t td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:12.5px}.opa-t td.k{flex-basis:100%;font-weight:600}.opa-t td.act{flex-basis:100%}
 .opa-r tr::before{content:"";order:4;flex-basis:100%;height:0}.opa-r .o{order:1;font-weight:600}.opa-r .o::after{content:"."}.opa-r .nm{order:2;flex:1 1 auto;font-weight:600}.opa-r .stc{order:3;margin-left:auto;text-align:right}
-.opa-r .sub{order:5;font-size:13.5px;color:var(--muted)}.opa-r .sub a{font-size:14px}.opa-r .cks{order:6;flex-basis:100%}.opa-r .cks .ck{display:inline-flex;min-height:32px;align-items:center}}
+.opa-r .sub{order:5;font-size:13.5px;color:var(--muted)}.opa-r .sub a{font-size:14px}.opa-r .cks{order:6;flex-basis:100%}.opa-r .cks{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}.opa-r .cks:empty{display:none}.opa-r .cks .ck{display:inline-flex;min-height:44px;align-items:center;gap:7px;padding-right:8px;margin:0}.opa-r .cks .lnk{min-height:44px;padding:0 8px!important;margin-left:auto}}
 .opa-pf>p,.opa-pf>details{flex-basis:100%}.opa-pf .opa-fs{margin:8px 0}.opa-pf input[type=number]{width:9em}
 .opa-fs{border:1px solid light-dark(#d6dde6,#3a4a5e);border-radius:10px;padding:8px 12px;margin:6px 0;display:flex;flex-direction:column;gap:8px}.opa-fs legend{font-weight:700;padding:0 4px}
-.ct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0}.ct>b{font-size:15px;margin-right:2px}.ct-b{display:flex;flex-wrap:wrap;gap:6px}.ct .btn{white-space:nowrap}
+.ct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0}.ct>b{font-size:15px;margin-right:2px}.ct-b{display:flex;flex-wrap:wrap;gap:6px}.ct .btn{max-width:100%}
 .ct-b{max-width:100%}.ct .btn[href*="instagram.com"]{max-width:100%;white-space:normal;overflow-wrap:anywhere}   /* 긴 인스타그램 아이디가 휴대폰 화면 밖으로 나가지 않게 줄바꿈 */
 .cp>.ct{margin:14px 0 0}@media(max-width:800px){.cp>.ct>b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.cp>.ct .ct-b{flex:1}.cp>.ct .btn{flex:1 1 auto;justify-content:center;padding-inline:8px}}
 .opcal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px 8px;margin:22px 0 8px;max-width:760px}
@@ -940,3 +941,18 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .opa-tl{list-style:none;margin:0;padding:0 14px 8px}.opa-tl li{padding:10px 0;border-top:1px solid var(--line)}.opa-tl li>div span{display:block;color:var(--muted);font-size:15px}.opa-tl .opa-btns{margin:6px 0 0}.opa-tl.off b{color:var(--muted)}.opa-tl0{margin:6px 14px 0}.opa-tl li.ed{border-top:0;padding-top:0}
 .oe-pay{margin:10px 0 0;padding:12px;border:1.5px solid var(--court);background:var(--card);color:var(--ink)}.oe-pay dl{margin:8px 0 0}.oe .oe-pay dl,.oe-pay dl{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:6px 10px;font-size:16px;line-height:1.5;align-items:center}.oe-pay dt{color:var(--muted)}.oe-pay dd{margin:0;font-weight:600;overflow-wrap:anywhere}.oe-pay dd:has(.btn){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.oe-pay .btn{min-height:44px}.oe-ac{font-size:18px}.oe-pay p{margin:8px 0 0;font-size:15px}
 .oea-l>small{font-weight:400;font-size:14px;color:var(--muted)}
+/* 관리 화면 다듬기 (2026-12-31 소유자 승인 12가지): 아이폰은 16px보다 작은 칸을 누르면 화면이 확대된다. 칸 글자는 16px 밑으로 줄이지 말 것 */
+.opa-f{font-size:15px}.opa-f:not(.opa-sf) input:not([type=checkbox]):not([type=radio]),.opa-f:not(.opa-sf) select,.opa-pick select{min-height:46px}
+.opa-f input[type=checkbox],.opa-f input[type=radio],.opa-t input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;padding:0;accent-color:var(--court);cursor:pointer}.opa-f label.ck{min-height:44px;gap:10px;cursor:pointer}.opa-t .ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.opa-t .ck.dis{color:var(--muted);cursor:default}.opa-t .ck.dis input{opacity:.4;cursor:default}
+.opa-af [name=dupr]{width:7em}
+.opa-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.opa-pick select{border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.opa-n{margin:6px 0}.opa-s .oea-ok{margin:10px 0}.opa-help>summary{padding:11px 0}
+.opa-f.col{max-width:640px;align-items:stretch}.opa-f.col input:not([type=checkbox]):not([type=radio]){width:100%;min-width:0}.opa-f.col>.btn,.opa-f.col>p{align-self:flex-start}.opa-f.col .btn{min-height:48px}.opa-fs>.small{margin:4px 0}.opa-set>section{min-width:0}
+@media(max-width:900px),(pointer:coarse){.opa .opa-tabs button,.opa .opa-btns button,.opa .opa-wk button,.opa .opa-t button:not(.btn):not(.lnk){min-height:44px;font-size:15px}.opa-r .sub a{display:inline-flex;align-items:center;min-height:40px;font-size:15px}.opa-who a{display:inline-flex;align-items:center;min-height:40px}}
+@media(max-width:640px){.opa-af{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}.opa-af input,.opa-af select{width:100%;min-width:0}.opa-af>label:first-of-type,.opa-af>.btn,.opa-af>p{grid-column:1/-1}.opa-af>.btn{justify-content:center;min-height:48px}.opa-tabs button{padding-inline:4px}.opa-wk{justify-content:space-between}.opa-wk .now{flex:1 1 100%}}
+.opa-au td{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:901px){.opa-t td{vertical-align:middle}.opa-t .ck,.opa-t .lnk{vertical-align:middle}.opa-t .lnk{min-height:36px;padding:0 4px!important}.opa-t input[type=checkbox]{width:20px;height:20px}.opa-au td{vertical-align:top}.opa-au td:nth-last-child(-n+2){min-width:210px}.opa-au td:nth-last-child(3){min-width:175px}.opa-au td:nth-last-child(n+4){white-space:nowrap}
+.opa-sf:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px;align-items:end}.opa-sf input:not([type=checkbox]),.opa-sf select{width:100%;min-width:0}.opa-sf>.btn{grid-column:1/-1;justify-self:start;padding:0 32px}.opa-sf>.opa-w{grid-column:1/-1}
+.opa-set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:start}
+#f-op{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 40px;max-width:none;align-items:start}
+#f-ev{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:0 40px;max-width:none;align-items:start}#f-ev>h2,#f-ev>.ev-l,#f-ev>.oea-end{grid-column:1}#f-ev>.ev-r{grid-column:2;grid-row:2;position:sticky;top:12px}#f-ev .ev-l>fieldset:first-child{margin-top:14px}#f-ev .ev-r fieldset{margin-top:14px}}

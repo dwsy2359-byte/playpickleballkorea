@@ -113,13 +113,13 @@
   };
   var LV_DUPR = { '초급': '2.0~2.5', '초중급': '2.5~3.0', '중급': '3.0~3.5', '중상급': '3.5~4.0', '상급': '4.0~' };
   function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
-  var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels', '드릴': 'Drills', '레벨 미정': 'Level not set' };
+  var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels', '드릴': 'Drills', '남자': "Men's", '여자': "Women's", '혼복': 'Mixed doubles', '복식': 'doubles', '이상': ' or higher', '레벨 미정': 'Level not set' };
   // 관리 화면에서 직접 적는 글자라 '올레벨2', '초급&중급'처럼 섞여 있을 수 있음: 아는 말만 영어로 바꾸고 원래 글자를 괄호에 둠
   // 코트가 구분하려고 붙인 '올레벨2'의 숫자는 이용자가 뜻을 알 수 없어 빼고 보여 준다 (2026-12-29 소유자 요청). site.js, template.html도 같음. 저장된 이름은 그대로
   function lv(x) {
     x = String(x == null ? '' : x).replace(/올레벨\s*\d+/g, '올레벨');
     if (ko) return x;
-    var t = String(x).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g, function (m, a, d) { return LV_EN[a] + (d ? ' ' : ''); });
+    var t = String(x).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴|남자|여자|혼복|복식|이상)(?=(\d)?)/g, function (m, a, d) { return LV_EN[a] + (d ? ' ' : ''); });
     return t === String(x) ? x : t + ' (' + x + ')';
   }
   var $ = function (id) { return document.getElementById(id); };

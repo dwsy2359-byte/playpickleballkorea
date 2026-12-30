@@ -73,6 +73,7 @@
     return en ? f(a) + (x === y ? '' : ' ' + x) + '~' + f(b) + ' ' + y : x + ' ' + f(a) + '~' + (x === y || !y ? '' : y + ' ') + f(b);
   }
   function when(m) { return dstr(m) + ' ' + tstr(m); }
+  function big() { var c = $('mt-cards'); c.classList.remove('big'); c.classList.toggle('big', c.scrollWidth > c.clientWidth + 1); }   // 글자를 크게 쓰는 휴대폰: 날짜가 카드 밖으로 나갈 때만 줄을 바꾼다 (보통 때는 카드 높이가 어긋나지 않게 그대로)
   function whenH(m) { return '<span class="nb">' + esc(dstr(m)) + '</span> <span class="nb">' + esc(tstr(m)).replace('~', '~</span><span class="nb">') + '</span>'; }
   function dday(m, today) { var n = Math.round((day(m.date) - day(today)) / 864e5); return en ? (n > 1 ? 'In ' + n + ' days' : n ? 'Tomorrow' : 'Today') : n > 1 ? n + '일 뒤' : n ? '내일' : '오늘'; }
   function court(cap, seat) {   // 자리 그림(16명까지 두 줄, 넘으면 네 줄): 찬 자리는 채운 동그라미. seat = 자리마다 'g' 게스트, 'm' 회원, 'me' 나
@@ -320,7 +321,7 @@
     $('mt-my').hidden = !mine.length;
     $('mt-cards').innerHTML = a.filter(function (m) { return n++ < cut || mine.indexOf(m) >= 0; }).map(card).join('');
     $('mt-more').hidden = all || a.length <= cut; $('mt-more').textContent = en ? 'Show ' + (a.length - cut) + ' later meets' : '그 뒤 모임 ' + (a.length - cut) + '개 더 보기';
-    $('mt-cards').hidden = !a.length; $('mt-empty').hidden = !!a.length; $('mt-tip').hidden = !a.length; $('mt-lp').hidden = !a.length || !!mine.length;
+    $('mt-cards').hidden = !a.length; $('mt-empty').hidden = !!a.length; $('mt-tip').hidden = !a.length; $('mt-lp').hidden = !a.length || !!mine.length; big();
   }
   function load() {
     return rpc('cm_week', { p_club: C.club, p_device: dev, p_member: mk }).then(function (j) {
@@ -369,6 +370,7 @@
     load().catch(down);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !$('mt-dg').open && !$('mt-rs').open && !$('mt-lk').open) load().catch(function () {}); });
     $('mt-again').addEventListener('click', function () { $('mt-down').hidden = true; $('mt-load').hidden = false; load().catch(down); });
+    addEventListener('resize', big);
     $('mt-more').addEventListener('click', function () { var n = $('mt-cards').children.length; all = true; draw(); var c = $('mt-cards').children[n]; if (c) { c.tabIndex = -1; c.focus({ preventScroll: true }); } });
     $('mt-cards').addEventListener('click', function (e) {
       var b = e.target.closest('button'), m; if (!b || busy) return;

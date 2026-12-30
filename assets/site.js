@@ -271,9 +271,9 @@ document.querySelectorAll('.ct[data-op-url]').forEach(function(b){
 });
 window.plCt=ctApply;
 // 모임 레벨을 영어로: 관리 화면에서 직접 적는 글자라 '올레벨2'처럼 뒤에 숫자가 붙을 수 있음. op.js LV_EN, build.py lv(첫 화면)와 같이 고칠 것
-var LV={'초급':'Beginner','초중급':'Adv. beginner','중급':'Intermediate','중상급':'Upper int.','상급':'Advanced','올레벨':'All levels','전체':'All levels','드릴':'Drills'};
+var LV={'초급':'Beginner','초중급':'Adv. beginner','중급':'Intermediate','중상급':'Upper int.','상급':'Advanced','올레벨':'All levels','전체':'All levels','드릴':'Drills','남자':"Men's",'여자':"Women's",'혼복':'Mixed doubles','복식':'doubles','이상':' or higher'};
 function lvKo(v){return String(v==null?'':v).replace(/올레벨\s*\d+/g,'올레벨')} // '올레벨2'는 '올레벨'로 (2026-12-29 소유자 요청)
-function lvEn(v){return lvKo(v).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴)(?=(\d)?)/g,function(m,a,d){return LV[a]+(d?' ':'')})}
+function lvEn(v){return lvKo(v).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴|남자|여자|혼복|복식|이상)(?=(\d)?)/g,function(m,a,d){return LV[a]+(d?' ':'')})}
 // 오픈플레이 달력 (guide/solo.html, en/guide/visitors.html): 모집판 코트의 지난 7일과 오늘부터 15일치 칸, 주 단위, 화살표로 넘김
 document.querySelectorAll('[data-opcal]').forEach(function(box){
   var en=box.dataset.lang==='en',courts=[];try{courts=JSON.parse(box.dataset.opcal)}catch(e){}

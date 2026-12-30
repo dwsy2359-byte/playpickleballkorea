@@ -17,6 +17,7 @@
 .bar .mtb{display:none}
 @media(min-width:801px) and (max-width:1199px){.bar nav{gap:0}.bar nav a{padding:0 8px}.bar .lang{padding:0 10px}}
 @media(min-width:801px) and (max-width:999px){.bar nav a{padding:0 6px}html[lang=en] .bar nav a{padding:0 5px;font-size:14px}}
+@media(min-width:801px) and (max-width:909px){html[lang=en] .bar{gap:8px 6px}html[lang=en] .bar nav a{padding:0 clamp(2.5px,calc((100vw - 801px)*.025 + 2.5px),5px);font-size:clamp(13px,1.58vw,14px)}html[lang=en] .bar .lang{padding:0 8px;font-size:14px}}
 /* 페이지를 옮길 때 짧게 겹쳐 넘어감 (지원하는 브라우저만), 누른 느낌 */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}
 a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(169,194,242,.18))}
@@ -71,6 +72,7 @@ a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(
 }
 /* 좁은 휴대폰: 위 줄이 두 줄로 밀리지 않게 */
 @media(max-width:429px){.bar:has(.hbtn){gap:0 5px}.bar:has(.hbtn) .lang{margin-right:0}.bar:has(.hbtn) .mtb,.bar:has(.hbtn) .lang{padding:0 6px}}
+@media(max-width:374px){.tab{flex:1 1 auto}}
 @media(max-width:359px){.bar{gap:0 6px}.bar .mtb,.bar .lang{padding:0 6px}.bar:has(.hbtn) .mtb{display:none}.bar:has(.hbtn) .lang{margin-left:auto}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -219,7 +221,7 @@ button.btn.ghost{border:2px solid var(--court)}
 @media(max-width:800px){
  .cp .cta{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
  body:has(.cp) .foot{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
- .cp .amen{grid-template-columns:1fr 1fr}
+ .cp .amen{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .cp .stn{margin:8px 0 0;font-size:14.5px;line-height:1.5}.cp .stn b{color:var(--muted);font-weight:500;margin-right:6px}
 /* open play board (openplay/) */
@@ -410,7 +412,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-dlg span{font-size:15px}
 .cp .tag{font-size:14px;padding:3px 9px}
 .cp .pbox dt{font-size:15px}
-.cp .week span{font-size:15px}
+.cp .week span{min-width:0;font-size:calc(15px*var(--wf,1))}
 .cp .week span.y{background:var(--court);border-color:var(--court)}
 .cp .am b{font-size:14px}.cp .am span{font-size:16px}
 .cp .join dt{font-size:14px}
@@ -656,7 +658,7 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
  .cal-tip{display:block;font-size:14px;color:var(--muted)}
  .cal-key{margin-left:0}.cal-key .cal-dot:first-child{margin-left:0}
  .cal-d{position:relative;min-height:56px;padding:4px 1px 5px;gap:3px;align-items:center}
- .cal-ev,.cal-ev.lim{display:block;width:100%;margin:0;padding:2px 0;border:0;font-size:12px;font-weight:700;line-height:15px;letter-spacing:-.5px;text-align:center;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
+ .cal-ev,.cal-ev.lim{display:block;width:100%;margin:0;padding:2px 0;border:0;font-size:calc(12px*var(--ef,1));font-weight:700;line-height:15px;letter-spacing:-.5px;text-align:center;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
  .cal-ev.lim{border-bottom:3px solid #e6ff00}
  .cal-ev>span,.cal-ev.dup{display:none}.cal-ev>b{display:block;white-space:pre-line}
  .cal-ev::after{content:"";position:absolute;inset:0}
@@ -693,8 +695,8 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 .list li[hidden]{display:none!important}
 /* the close button stays in reach when a day has more than one tournament */
 .cal-x{position:sticky;z-index:1;top:-8px;right:auto;display:block;margin:-14px -14px -44px auto;background:var(--card)}
-@media(max-width:560px),(min-width:1001px){html[lang=en] .cal-ev{font-size:11px;letter-spacing:-.6px}.cal-ev>b.sm{font-size:10.5px;letter-spacing:-.7px}}
-@media(max-width:380px){.cal-ev,.cal-ev.lim{font-size:11px;letter-spacing:-.7px}}
+@media(max-width:560px),(min-width:1001px){html[lang=en] .cal-ev{font-size:calc(11px*var(--ef,1));letter-spacing:-.6px}.cal-ev>b.sm{font-size:calc(10.5px*var(--ef,1));letter-spacing:-.7px}}
+@media(max-width:380px){.cal-ev,.cal-ev.lim{font-size:calc(11px*var(--ef,1));letter-spacing:-.7px}}
 
 /* ===== 2026-12-23 두 번째 다듬기: 목록에서 저장, 공유, 줄바꿈, 3열 달력 ===== */
 .page p,.page dd,.page li{text-wrap:pretty}
@@ -740,9 +742,9 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 @media(min-width:700px){.mt-cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}}   /* 카드 크기를 모두 같게 (소유자 2026-12-29) */
 .mt-card{display:block;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;scroll-margin-top:16px}.mt-cards .mt-card{display:flex;flex-direction:column}
 .mt-card.off{border-style:dashed}.mt-card.off h3,.mt-box .cx b,#mt-day .cx .mt-tm{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}.mt-card.my{border:2px solid var(--court)}
-.mt-card p{margin:0}.mt-card .nb,.mt-my .nb,.mt-sum .nb,.mt-box .nb{white-space:nowrap}
+.mt-card p{margin:0}.mt-card .nb,.mt-my .nb,.mt-sum .nb,.mt-box .nb{white-space:nowrap}.mt-card.in h3 .nb,.big .mt-t .nb{display:inline-block;max-width:100%;white-space:normal;vertical-align:top}@media(max-width:300px){.mt-t h3 span,.mt-card .nb,.mt-my .nb,.mt-sum .nb{white-space:normal}}
 .mt-t{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;padding:16px;font-size:17px;line-height:1.5}
-.mt-t .mt-hd{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 10px}.mt-t h3{font-size:22px;line-height:1.35;margin:0}.mt-t h3 span{display:block;white-space:nowrap}
+.mt-t .mt-hd{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 10px}.mt-t h3{font-size:22px;line-height:1.35;margin:0}.mt-t h3 span{display:block}
 .mt-card .mt-tags{display:flex;flex-direction:column;align-items:flex-end;gap:6px;white-space:nowrap}
 .mt-d{display:inline-block;background:#1b2f5e;color:#fff;font-weight:700;font-size:15px;line-height:1.9;padding:0 10px}.mt-d.f{background:var(--court2);color:var(--ink)}
 .mt-t dl{margin:0;align-self:center;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}.mt-t dt,.mt-sum dt{color:var(--muted);font-size:15px}.mt-t dd{margin:0;font-weight:700;overflow-wrap:anywhere}
@@ -767,7 +769,7 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 @media(min-width:700px){.mt-dg{margin:auto}}
 .mt-sum{margin-bottom:16px;font-size:17px;line-height:1.5}.mt-sum p{margin:0 0 10px}.mt-sum p:last-child{margin:0}.mt-sum dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0 0 12px;padding:12px 14px;background:var(--court2)}.mt-sum dl:last-child{margin:0}.mt-sum dl{align-items:baseline}.mt-sum dd{margin:0;font-weight:700}.mt-sum .mt-big{font-size:17px;font-weight:700}
 .mt-sum ul{list-style:none;margin:0 0 12px;padding:12px 14px;background:var(--court2);font-weight:700}.mt-sum pre{margin:0;padding:12px 14px;background:var(--court2);font:inherit;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-.mt-dg form{display:grid;gap:18px}.mt-dg form>div>label:first-child,.mt-dg legend,.mt-f label,.mt-add label{font-size:17px;font-weight:700;line-height:1.4}.mt-dg form>div>label:not(.mt-ok){display:block;margin-bottom:5px}.mt-dg .small{margin:5px 0 0;font-size:15px}
+.mt-dg form{display:flex;flex-direction:column;gap:18px}.mt-dg form>div>label:first-child,.mt-dg legend,.mt-f label,.mt-add label{font-size:17px;font-weight:700;line-height:1.4}.mt-dg form>div>label:not(.mt-ok){display:block;margin-bottom:5px}.mt-dg .small{margin:5px 0 0;font-size:15px}
 .mt-f label,.mt-add label{display:grid;gap:5px}
 .mt-dg input:not([type=radio]):not([type=checkbox]),.mt-f input,.mt-f select,.mt-add input,.mt-add select,.mt-filter select{font:inherit;font-size:17px;font-weight:400;min-height:56px;width:100%;padding:0 12px;border:1px solid var(--muted);background:var(--bg);color:var(--ink)}.mt-filter select{font-size:16px;min-height:48px}
 .mt-dg input[aria-invalid=true]{border:2px solid light-dark(#b8430f,#ff9a68)}
@@ -842,7 +844,7 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 /* 화면 비율에 맞추기 (소유자 2026-12-29): 짧은 화면에서는 신청 버튼이 화면 맨 아래에 붙고, 아직 신청이 없으면 카드의 빈 자리를 화면 높이만큼만 둔다 */
 .mt-cards .mt-t{flex:none}.mt-card.off .mt-t{flex:1}.mt-lo{flex:1;display:flex;flex-direction:column}.mt-lo .mt-nm{flex:1;margin:-4px 16px 0;padding:12px 0 16px;border-top:1px solid var(--line);font-size:17px;line-height:1.5}
 .mt-lo .mt-a{position:sticky;bottom:0;z-index:1;background:var(--card)}
-@media(max-width:300px){.mt-t h3 span,.mt-card .nb,.mt-my .nb,.mt-sum .nb{white-space:normal}}
+
 @media(max-width:699px){.mt-cards{--mh:501px;--ml:403px}.mt-cards:has(.mt-due){--mh:531px;--ml:433px}.mt-cards .mt-card:not(.off){min-height:var(--mh)}.mt-cards:not(:has(.mt-all)) .mt-card:not(.off){min-height:clamp(var(--ml),100vh - 282px,var(--mh));min-height:clamp(var(--ml),100svh - 282px,var(--mh))}}
 @media(max-width:374px){.mt-t{grid-template-columns:minmax(0,1fr) 84px;column-gap:8px}.mt-t dl{column-gap:8px}}
 @media(max-width:345px){.mt-t{grid-template-columns:minmax(0,1fr)}.mt-t .mt-c,.mt-a i{display:none}.mt-t .mt-hd{flex-direction:column-reverse}.mt-card .mt-tags{flex-direction:row}.mt-dg .mt-ok{font-size:15px;gap:8px}}
@@ -866,8 +868,8 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 /* schedule on phones: short tournament cards, larger calendar letters */
 .evc-m,.evc-st{display:none}
 .evc-go small{font-size:14px}
-.cal-ev>b.lg{font-size:14px;letter-spacing:-.4px;line-height:17px}
-@media(max-width:560px){html[lang=ko] .cal-ev,html[lang=ko] .cal-ev.lim{font-size:calc(min(12.5px,3.2vw)*var(--cf,1))}html[lang=ko] .cal-ev>b.lg{font-size:calc(min(14px,3.7vw)*var(--cf,1))}html[lang=en] .cal-ev{font-size:calc(11px*var(--cf,1))}html[lang=en] .cal-ev>b.lg{font-size:calc(14px*var(--cf,1))}html[lang=en] .cal-ev>b.sm{font-size:calc(10.5px*var(--cf,1))}.cal-g .cal-wd{font-size:calc(13px*var(--cf,1));white-space:nowrap}.cal-d .cal-n{display:grid;place-items:center;line-height:1;font-size:calc(14px*var(--cf,1));white-space:nowrap}.cal-ev>b.lg{line-height:1.2}}
+.cal-ev>b.lg{font-size:calc(14px*var(--ef,1));letter-spacing:-.4px;line-height:17px}
+@media(max-width:560px){html[lang=ko] .cal-ev,html[lang=ko] .cal-ev.lim{font-size:calc(min(12.5px,3.2vw)*var(--ef,1))}html[lang=ko] .cal-ev>b.lg{font-size:calc(min(14px,3.7vw)*var(--ef,1))}html[lang=en] .cal-ev{font-size:calc(11px*var(--ef,1))}html[lang=en] .cal-ev>b.lg{font-size:calc(14px*var(--ef,1))}html[lang=en] .cal-ev>b.sm{font-size:calc(10.5px*var(--ef,1))}.cal-g .cal-wd{font-size:calc(13px*var(--cf,1));white-space:nowrap}.cal-d .cal-n{display:grid;place-items:center;line-height:1;font-size:calc(14px*var(--cf,1));white-space:nowrap}.cal-ev>b.lg{line-height:1.2}}
 /* large text: the places-left box moves under the name instead of squeezing it */
 @media(max-width:800px){.opcal-l .r{display:flex;flex-wrap:wrap;word-break:keep-all;overflow-wrap:normal}.opcal-l .r>b{flex:none;min-width:64px;white-space:nowrap}.opcal-l .r>:nth-child(2){flex:1 1 0;min-width:min-content}.opcal-l .r>:nth-child(3){flex:none;margin-left:auto}}
 @media(max-width:800px){
@@ -890,3 +892,7 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 @media(min-width:1100px){#mt-day .mt-g .list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ct-form .ct-go{min-height:44px;margin-left:8px}.ct-two .ct-go{width:100%;justify-content:center;margin:8px 0 0}.ct-form .ct-go[hidden]{display:none}
 @media(max-width:600px){.ct-form .ct-go{width:100%;justify-content:center;margin:8px 0 0}}
+/* the sign-up button stays in view at the bottom of the window on short screens (2026-12-30) */
+#mt-dg{scroll-padding-bottom:84px}#mt-dg #mt-go{position:sticky;bottom:-12px;z-index:2;flex:none;box-shadow:0 0 0 12px var(--card),0 -1px 0 12px var(--line)}
+/* large phone text: long words and buttons wrap instead of pushing the page sideways (2026-12-30) */
+.cal-key{flex-wrap:wrap}.cp .am>div{min-width:0}.cp .am span{overflow-wrap:anywhere}@media(max-width:800px){.cp .cta{flex-wrap:wrap}.cp .cpy{max-width:65%}}

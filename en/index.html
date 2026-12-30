@@ -181,7 +181,7 @@ button,select,input{font:inherit}
 .kb.event.cls,.mp.event.cls{background:#c4183c}
 .kb.adt{background:#e9edf2;color:#4f5b6b}
 .leaflet-container .leaflet-control-attribution{font-size:9.5px;line-height:1.3;padding:0 4px;opacity:.75}
-.evlim{margin:6px 0;padding:4px 9px;width:fit-content;max-width:100%;background:#e6ff00;color:#14213d;font-size:14px;font-weight:800;line-height:1.4;word-break:keep-all}
+.evlim{margin:6px 0;padding:4px 9px;width:fit-content;max-width:100%;border:1.5px solid light-dark(#c2501c,#ff9a68);color:light-dark(#a8470a,#ffb27a);font-size:14px;font-weight:700;line-height:1.4;word-break:keep-all}
 .evst{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--court2);white-space:nowrap}
 .evst.open{background:var(--go);color:var(--goi)}.evst.closed{color:var(--muted)}
 .when{font-weight:700;margin:4px 0 2px;font-size:14.5px}
@@ -336,7 +336,7 @@ body.kk #map{background:light-dark(#f2efe9,#20262e)}
 .more{min-height:46px;border:1px solid var(--line);background:var(--card);color:var(--link);font-weight:700;font-size:15px;border-radius:12px;cursor:pointer}
 .more:hover{border-color:var(--court)}
 .card[data-kind=court]{--kc:var(--court)}.card[data-kind=public]{--kc:var(--pub)}.card[data-kind=club]{--kc:var(--club)}.card[data-kind=event]{--kc:var(--ev)}
-.chip.op:not([aria-pressed=true]){background:var(--go);border-color:color-mix(in srgb,var(--goi) 28%,var(--go));color:var(--goi)}.chip.op:not([aria-pressed=true]) small{color:inherit}
+.chip.op:not([aria-pressed=true]) small{padding:1px 6px;background:var(--go);color:var(--goi)}
 .chip.op[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
 .chip.op[aria-pressed=true] small{color:#dbe6f2}
 .nodays{margin:0 18px 28px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:14px}
@@ -589,6 +589,7 @@ html.lock{overflow:hidden}
  .mcar::-webkit-scrollbar{display:none}
  body[data-view=map] .mcar:empty{display:none}
  .mcar .card{flex:0 0 min(300px,calc(100% - 64px));scroll-snap-align:start;box-shadow:0 4px 16px rgba(16,34,58,.2);margin:0}
+ .mcar .empty{flex:1;padding:14px 16px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,34,58,.2);color:var(--ink)}
  .mcar .card.on{box-shadow:inset 0 0 0 1px var(--court),0 4px 16px rgba(16,34,58,.2)}
  .mcar .card .cpr{-webkit-line-clamp:1}
 }
@@ -1363,7 +1364,7 @@ function card(d){
   if(d.ch)tags.push(`<span class="tag">${esc(T.tagChat)}</span>`);
   if(d.ap)tags.push(`<span class="tag warn">${esc(T.tagApprox)}</span>`);
   if(d.stale)tags.push(`<span class="tag warn">${esc(T.tagStale)}</span>`);
-  if(ageDays(d)<14)tags.unshift(`<span class="tag yes">${esc(T.tagNew)}</span>`);
+  if(ageDays(d)<14)tags.unshift(`<span class="tag new">${esc(T.tagNew)}</span>`);
   const dd=v=>`<dd${unk(v)?' class="unk"':''}>${esc(v)}</dd>`;
   const meta=[[T.paddle,d.padt,''],[T.program,d.prog,'prog'],[T.join,d.join,''],[T.parking,d.park,'prog']].filter(r=>r[1]);
   return `<article class="card${spC(d)}${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="${d.k}" tabindex="0">
@@ -1532,7 +1533,7 @@ function detailHtml(d){
     return `<div class="tags"><span class="kb event${d.cl?' cls':''}">${esc(d.et)}</span><span class="evst ${s[0]}">${esc(s[1])}</span></div><h2 id="dsh">${esc(d.name)}</h2><p class="when">${esc(d.dt)}</p>${d.lim?`<p class="evlim">${esc(d.lim)}</p>`:''}
     <dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl><dl class="meta">${meta.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="dbtns">${onmap}</div><div class="acts">${links(d,false)}</div>`}
-  const t=[];if(ageDays(d)<14)t.push(`<span class="tag yes">${esc(T.tagNew)}</span>`);
+  const t=[];if(ageDays(d)<14)t.push(`<span class="tag new">${esc(T.tagNew)}</span>`);
   if(d.op)t.push(`<span class="tag yes">${esc(T.tagOpen)}</span>`);if(d.ls)t.push(`<span class="tag">${esc(T.tagLesson)}</span>`);
   if(d.pad==='무료대여')t.push(`<span class="tag">${esc(T.tagFree)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);if(d.bg)t.push(`<span class="tag yes">${esc(T.tagBeg)}</span>`);
   if(d.um)t.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);if(d.kp)t.push(`<span class="tag warn">${esc(T.tagKphone)}</span>`);
@@ -1582,8 +1583,8 @@ function rebuildCar(focus){
   const c=map.center(),near=d=>(d.lat-c.lat)**2+(d.lng-c.lng)**2;
   const items=spFirst(PINS.filter(d=>(d.g?isSp(d)&&pinOf(d.id):markers[d.id]&&pinsOn.has(d.id))&&(d.spot||match(d))&&(inb(d)||(isSp(d)&&!st.me))).sort((x,y)=>near(x)-near(y))).slice(0,40); /* a promoted place leads the row even off screen (owner 2026-12-28); near me: only when in view */
   if(focus&&!items.some(d=>d.id===focus)){const f=PIN[focus];if(f&&!f.g)items.unshift(f)}
-  const sig=items.map(d=>d.id).join(),changed=sig!==car.dataset.sig;
-  if(changed){car.dataset.sig=sig;car.innerHTML=items.map(mcard).join('')}
+  const nil=!items.length&&!DATA.some(d=>match(d)),sig=nil?'none '+st.q:items.map(d=>d.id).join(),changed=sig!==car.dataset.sig; /* nothing matches anywhere: say so on the map too */
+  if(changed){car.dataset.sig=sig;car.innerHTML=nil?none():items.map(mcard).join('')}
   const want=focus||carSel,el=want&&car.querySelector(`.card[data-id="${CSS.escape(want)}"]`);
   if(el){if(focus||changed)car.scrollTo({left:el.offsetLeft-16,behavior:focus?'smooth':'auto'});carHl(want)}
   else{if(changed)car.scrollLeft=0;carHl(items[0]?items[0].id:null)}}
@@ -1593,6 +1594,7 @@ car.addEventListener('scroll',()=>{clearTimeout(carT);carT=setTimeout(()=>{
   const x=car.scrollLeft+16;let best=null,bd=1e9;car.querySelectorAll('.card').forEach(c=>{const dd=Math.abs(c.offsetLeft-x);if(dd<bd){bd=dd;best=c}});
   if(best&&best.dataset.id!==carSel){st.sel=best.dataset.id;carHl(best.dataset.id)}},120)},{passive:true});
 car.addEventListener('click',e=>{
+  if(e.target.closest('.empty'))return onListClick(e);
   const sb=e.target.closest('[data-star]');
   if(sb){const id=sb.dataset.star;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();const on=FAV.has(id);sb.setAttribute('aria-pressed',on);sb.textContent=on?'★':'☆';sb.title=on?T.favDel:T.favAdd;sb.setAttribute('aria-label',sb.title);$('#favn').textContent=FAV.size;return}
   const c=e.target.closest('.card');if(c){carHl(c.dataset.id);openDetail(c.dataset.id)}});
@@ -1642,7 +1644,10 @@ $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]')
 $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
   const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);if(!match(d))doReset();if(mq.matches)setView('map');select(d.id,true)});
-$('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
+/* searching moves the map to the results (2026-12-30): phones open on the Seoul area, so "부산" used to leave an empty map. On the list view of a phone it waits until the map is shown */
+let qT=0,qFit='';
+function fitQ(){clearTimeout(qT);if(!st.q||st.q===qFit||mq.matches&&!isM())return false;qFit=st.q;if(!DATA.some(d=>match(d)))return false;fitRegion();return true}
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim();if(!st.q)qFit='';render();clearTimeout(qT);qT=setTimeout(fitQ,450)});
 function doReset(){if(st.me){st.me=null;map.me(null)}st.kinds.clear();st.inout=st.date=st.q='';st.rg.clear();st.paddle=st.open=st.lesson=st.guest=st.chat=st.fav=false;$('#q').value='';render();map.fit(VIEWS[mq.matches?T.mstart:T.start])}
 const msg=t=>{$('#msg').textContent=t||''};
 const list=$('#list');
@@ -1689,7 +1694,7 @@ function setView(v){
   if(v==='map'){
     scrollTo({top:0});
     sizes();
-    if(firstMap&&!st.me)map.fit(VIEWS[T.mstart]);
+    if(!fitQ()&&firstMap&&!st.me)map.fit(VIEWS[T.mstart]);
     firstMap=false;rebuildCar();
   }else{if(carSel)hl(carSel,false,true);carSel=null;sizes();scrollTo({top:listY})}
 }

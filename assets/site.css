@@ -158,7 +158,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-d.out .cal-n{opacity:.35}
 .cal-d.today .cal-n{background:#1a73e8;color:#fff}
 .cal-ev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;background:#7b3fb5;color:#fff!important;font-size:12px;line-height:16px;padding:2px 6px;border-radius:4px;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none!important}
-.cal-ev.lim{border-left:5px solid #e6ff00}.cal-dot.lim{background:#e6ff00;outline:1px solid #14213d55}
+.cal-ev.lim{border-left:5px solid #ff8a4a}.cal-dot.lim{background:#ff8a4a}
 .cal-ev.cls{background:#c4183c}
 .cal-ev:hover{filter:brightness(1.15)}
 .cal-ev i{font-style:normal;opacity:.85}
@@ -491,7 +491,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .evc{margin:4px 0 0;display:flex;flex-direction:column;gap:6px}
 .evc>div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:baseline}
 html[lang=en] .evc>div{grid-template-columns:6.6em minmax(0,1fr)}
-.evlim{margin:4px 0 2px;padding:5px 10px;width:fit-content;max-width:100%;background:#e6ff00;color:#14213d;font-size:15px;font-weight:800;line-height:1.45;word-break:keep-all}
+.evlim{margin:4px 0 2px;padding:5px 10px;width:fit-content;max-width:100%;border:1.5px solid light-dark(#c2501c,#ff9a68);color:light-dark(#a8470a,#ffb27a);font-size:15px;font-weight:700;line-height:1.45;word-break:keep-all}
 .evc dt{font-size:13.5px;font-weight:700;color:var(--muted)}
 .evc dd{margin:0;overflow-wrap:anywhere;font-size:15px;line-height:1.5;color:var(--ink)}
 .evc dd small{display:block;font-size:13.5px;color:var(--muted);margin-top:1px}
@@ -664,7 +664,7 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
  .cal-key{margin-left:0}.cal-key .cal-dot:first-child{margin-left:0}
  .cal-d{position:relative;min-height:56px;padding:4px 1px 5px;gap:3px;align-items:center}
  .cal-ev,.cal-ev.lim{display:block;width:100%;margin:0;padding:2px 0;border:0;font-size:calc(12px*var(--ef,1));font-weight:700;line-height:15px;letter-spacing:-.5px;text-align:center;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
- .cal-ev.lim{border-bottom:3px solid #e6ff00}
+ .cal-ev.lim{border-bottom:3px solid #ff8a4a}
  .cal-ev>span,.cal-ev.dup{display:none}.cal-ev>b{display:block;white-space:pre-line}
  .cal-ev::after{content:"";position:absolute;inset:0}
  .cal-ev:hover{filter:none} /* a filter would shrink the ::after button to the bar */
@@ -901,3 +901,13 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 #mt-dg{scroll-padding-bottom:84px}#mt-dg #mt-go{position:sticky;bottom:-12px;z-index:2;flex:none;box-shadow:0 0 0 12px var(--card),0 -1px 0 12px var(--line)}
 /* large phone text: long words and buttons wrap instead of pushing the page sideways (2026-12-30) */
 .cal-key{flex-wrap:wrap}.cp .am>div{min-width:0}.cp .am span{overflow-wrap:anywhere}@media(max-width:800px){.cp .cta{flex-wrap:wrap}.cp .cpy{max-width:65%}}
+/* 2026-12-30 review: past days on the open play calendar are not green; clubs on a court page are short rows with one button */
+.opcal-d button.past.has:not(.on){background:var(--court2)}
+.cp .vcl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cp .vcl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--up)}
+.cp .vcl li>div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.cp .vcl li>div>a{display:inline-block;padding:4px 0;font-size:17px;line-height:1.4}
+.cp .vcl p{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
+.cp .vcl p.cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cp .vcl .btn{flex:none;margin:0}
+@media(max-width:600px){.cp .vcl .btn{flex:1 1 100%;justify-content:center;text-align:center}}

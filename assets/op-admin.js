@@ -69,6 +69,8 @@ window.EV = (function () {
     return /(^|\.)instagram\.com$/i.test(h) ? (en ? 'Apply on Instagram' : '인스타에서 신청하기') : /(^|\.)kakao\.com$/i.test(h) ? (en ? 'Apply on KakaoTalk' : '카톡에서 신청하기') :
       /(^|\.)naver\.(com|me)$/i.test(h) ? (en ? 'Apply on Naver' : '네이버에서 신청하기') : (en ? 'Apply' : '신청하러 가기');
   }
+  // 운영자가 쓴 긴 글: 줄은 쓴 대로 나누되, 빈 줄은 이어서 여러 번 넣어도 한 줄만 보인다 (2026-12-31)
+  function txt(s) { return esc(String(s).replace(/\r\n?/g, '\n').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n').trim()); }
   // o: {en, pre 미리보기, place 코트 이름, act 신청 칸 HTML}
   function card(e, o) {
     var en = o.en, D = [];
@@ -77,8 +79,8 @@ window.EV = (function () {
     var safe = /^https:\/\//i.test(e.url || '');
     return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + esc(en ? KE[e.kind] || 'Event' : e.kind || '종류') + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + esc(e.title || '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
-      (e.body ? '<p class="oe-t">' + esc(e.body) + '</p>' : '') +
-      (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + esc(e.steps) + '</p></div>' : '') +
+      (e.body ? '<p class="oe-t">' + txt(e.body) + '</p>' : '') +
+      (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + txt(e.steps) + '</p></div>' : '') +
         (e.closed ? '' : o.pre || !safe ? '<span class="btn oe-go" aria-hidden="true">' + goText(e.url, en) + '</span>' : '<a class="btn oe-go" href="' + esc(e.url) + '" target="_blank" rel="noopener nofollow">' + goText(e.url, en) + '</a>') : '') +
       (o.act || '') + '</article>';
   }
@@ -685,11 +687,11 @@ window.EV = (function () {
       step(1, '어떤 이벤트예요?', '<label>제목 <input data-ek="title" maxlength="40" value="' + esc(d.title) + '" placeholder="예: 신년 맞이 무료 강습"></label><p class="oea-l">종류</p><div class="oea-c" data-f="kinds">' + KINDS.map(function (k) { return evBtn('kind', 0, k, !d.own && d.kind === k, k); }).join('') + evBtn('own', 0, 1, d.own, '직접 입력') + '</div>' +
         (d.own ? '<label>종류 이름 <small>(12자까지)</small><input data-ek="kind" maxlength="12" value="' + esc(d.kind) + '" placeholder="예: 패들 시타회"></label>' : '') +
         '<label>정원 <small>(명' + (d.how === 'site' ? '' : ', 안 써도 돼요') + ')</small><input data-ek="capacity" inputmode="numeric" maxlength="3" value="' + esc(d.capacity) + '" placeholder="예: 4"></label>' +
-        '<label>설명 <small>(안 써도 돼요, 500자까지)</small><textarea data-ek="body" maxlength="500" rows="5" placeholder="예: 처음이어도 괜찮아요. 운동화만 신고 오세요.">' + esc(d.body) + '</textarea></label>') +
+        '<label>설명 <small>(안 써도 돼요, 500자까지)</small><textarea data-ek="body" maxlength="500" rows="5" placeholder="예: 처음이어도 괜찮아요. 운동화만 신고 오세요.">' + esc(d.body) + '</textarea>' + evCount('body', d.body, 500) + '</label>') +
       step(2, '언제 해요?', d.days.map(function (x, i) { return evDayForm(x, i, d.days.length); }).join('') + (d.days.length < 10 ? '<button type="button" class="oea-add" data-ea="dayadd">+ 시간이 다른 날 더 넣기<small>예: 금요일은 16시, 일요일은 다른 시간에 할 때</small></button>' : '')) +
       step(3, '신청은 어디서 받아요?', '<div data-f="how">' + how('link', '인스타, 카톡 등 다른 곳에서', '사이트의 신청 버튼을 누르면 그곳으로 가요. 댓글이나 추첨으로 뽑을 때 골라 주세요.') + how('site', 'pickle_lab에서 신청받기', '이름과 전화번호를 받아요. 먼저 신청한 분부터 자리가 차고, 명단은 이 화면에 나와요.' + (evMany() ? ' 날짜가 여러 개라서 날짜마다 정원까지 받아요.' : '')) + '</div>' +
         (d.how === 'link' ? '<label>신청받을 곳 주소 <input type="url" data-ek="url" inputmode="url" autocapitalize="off" maxlength="300" value="' + esc(d.url) + '" placeholder="게시글 주소 또는 @아이디"></label><p class="small">인스타는 이벤트 게시글에서 "링크 복사"를 눌러 붙여 넣거나, @를 붙여 아이디를 써 주세요. @아이디를 쓰면 게시글이 아니라 계정 첫 화면으로 가요.<br>카톡은 채팅방에서 "링크 복사"를 눌러 붙여 넣어 주세요.</p>' +
-          '<label>신청 방법 안내 <small>(안 써도 돼요, 300자까지)</small><textarea data-ek="steps" maxlength="300" rows="3" placeholder="예: 계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요.">' + esc(d.steps) + '</textarea></label>' : '')) +
+          '<label>신청 방법 안내 <small>(안 써도 돼요, 300자까지)</small><textarea data-ek="steps" maxlength="300" rows="3" placeholder="예: 계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요.">' + esc(d.steps) + '</textarea>' + evCount('steps', d.steps, 300) + '</label>' : '')) +
       step(4, '참가비',
         '<div class="oea-c">' + evBtn('free', 0, '1', d.free, '무료') + evBtn('free', 0, '', !d.free, '참가비 있음') + '</div>' +
         (d.free ? '' : '<label>한 사람 참가비(원) <input data-ek="fee" inputmode="numeric" maxlength="7" value="' + esc(d.fee) + '" placeholder="예: 10000"></label>' + (d.how === 'link' ? '<p class="small">신청을 다른 곳에서 받으면 계좌는 그곳에서 신청한 분에게 직접 알려 주세요. 이 사이트에 쓰면 아무나 볼 수 있어요.</p>' :
@@ -715,6 +717,15 @@ window.EV = (function () {
       '<p class="small">' + esc([v.kind, v.capacity ? '정원 ' + v.capacity + '명' : '', EV.fee(v.fee_won), v.how === 'site' ? 'pickle_lab에서 선착순' : '다른 곳에서 신청'].filter(Boolean).join(' | ')) + '</p>' +
       '<p class="opa-btns">' + (v.ended ? '' : b('edit', '고치기') + (v.status === 'open' ? b('closed', '신청 마감하기') + b('hidden', '사이트에서 숨기기') : b('open', v.status === 'closed' ? '신청 다시 받기' : '사이트에 다시 보이기'))) + b('del', '지우기', 1) + '</p>' + evRoster(v) + '</section>';
   }
+  // 긴 글 칸: 쓴 글자 수를 보여 주고, 쓰는 만큼 칸이 길어진다 (칸 안에서 밀지 않아도 되게)
+  function evCountTxt(n, max) { return n >= max ? n + '/' + max + ', 더 쓸 수 없어요' : n + '/' + max; }
+  function evCount(k, s, max) { var n = String(s || '').length; return '<span class="oea-n' + (n >= max ? ' bad' : '') + '" data-n="' + k + '" aria-live="polite">' + evCountTxt(n, max) + '</span>'; }
+  function evGrow(t) {
+    var y = window.scrollY; t.style.height = 'auto'; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px'; if (window.scrollY !== y) window.scrollTo(0, y);
+    var c = body().querySelector('[data-n="' + t.dataset.ek + '"]'), n = t.value.length; if (c) { c.textContent = evCountTxt(n, t.maxLength); c.classList.toggle('bad', n >= t.maxLength); }
+  }
+  function evGrowAll() { var b = body(); if (b && tab === 'ev') b.querySelectorAll('textarea[data-ek]').forEach(evGrow); }
+  window.addEventListener('resize', evGrowAll);
   function renderEvents() {
     var b = body(); if (tab !== 'ev' || !b) return;
     if (ED) b.innerHTML = evForm();
@@ -726,12 +737,12 @@ window.EV = (function () {
         '<p class="small">매주 여는 오픈플레이는 "오픈플레이"에서 열어 주세요. 신청 명단은 그 날짜에서 30일이 지나면 지워져요.</p>';
       evMsg = ''; evAt = 0;
     }
-    b.onclick = evClick; b.oninput = evInput; b.onsubmit = evSubmit;
+    b.onclick = evClick; b.oninput = evInput; b.onsubmit = evSubmit; evGrowAll();
   }
   // 버튼을 누르면 폼을 다시 그린다 (누른 버튼에 초점을 그대로 둔다)
   function evRedraw(sel) { var y = window.scrollY; renderEvents(); window.scrollTo(0, y); var x = sel && body().querySelector(sel); if (x) x.focus({ preventScroll: true }); }
   function evInput(ev) {
-    var t = ev.target, k = t.dataset.ek, i = t.dataset.i; if (!k || !ED) return;
+    var t = ev.target, k = t.dataset.ek, i = t.dataset.i; if (!k || !ED) return; if (t.tagName === 'TEXTAREA') evGrow(t);
     if (i === undefined) ED[k] = t.value;
     else ED.days[i][k] = t.value;
     if (k === 'how') return evRedraw('[data-ek=how][value=' + ED.how + ']');

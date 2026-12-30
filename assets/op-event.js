@@ -31,6 +31,8 @@ window.EV = (function () {
     return /(^|\.)instagram\.com$/i.test(h) ? (en ? 'Apply on Instagram' : '인스타에서 신청하기') : /(^|\.)kakao\.com$/i.test(h) ? (en ? 'Apply on KakaoTalk' : '카톡에서 신청하기') :
       /(^|\.)naver\.(com|me)$/i.test(h) ? (en ? 'Apply on Naver' : '네이버에서 신청하기') : (en ? 'Apply' : '신청하러 가기');
   }
+  // 운영자가 쓴 긴 글: 줄은 쓴 대로 나누되, 빈 줄은 이어서 여러 번 넣어도 한 줄만 보인다 (2026-12-31)
+  function txt(s) { return esc(String(s).replace(/\r\n?/g, '\n').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n').trim()); }
   // o: {en, pre 미리보기, place 코트 이름, act 신청 칸 HTML}
   function card(e, o) {
     var en = o.en, D = [];
@@ -39,8 +41,8 @@ window.EV = (function () {
     var safe = /^https:\/\//i.test(e.url || '');
     return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + esc(en ? KE[e.kind] || 'Event' : e.kind || '종류') + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + esc(e.title || '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
-      (e.body ? '<p class="oe-t">' + esc(e.body) + '</p>' : '') +
-      (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + esc(e.steps) + '</p></div>' : '') +
+      (e.body ? '<p class="oe-t">' + txt(e.body) + '</p>' : '') +
+      (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + txt(e.steps) + '</p></div>' : '') +
         (e.closed ? '' : o.pre || !safe ? '<span class="btn oe-go" aria-hidden="true">' + goText(e.url, en) + '</span>' : '<a class="btn oe-go" href="' + esc(e.url) + '" target="_blank" rel="noopener nofollow">' + goText(e.url, en) + '</a>') : '') +
       (o.act || '') + '</article>';
   }

@@ -252,7 +252,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-me{margin:8px 0 0;font-size:15px;font-weight:700}
 .op-me.w{color:light-dark(#8a5a00,#f0c060)}
 .op-me.late,.op-me.cx{color:light-dark(#9a3b00,#ffb37a)}
-.op-holdacct{font-weight:600;margin:6px 0}
+.op-holdacct{overflow-wrap:anywhere;font-weight:600;margin:6px 0}
 .op-me.hold{font-weight:400;border:1px solid light-dark(#e0b84a,#8a6a20);background:light-dark(#fff8e1,#2a2410);border-radius:10px;padding:8px 10px}.op-me.hold p{margin:2px 0}.op-me.hold b{color:light-dark(#8a5a00,#f0c060)}.op-paybtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px!important}.op-paylink{background:#03c75a;color:#fff!important;font-weight:700;border-radius:8px;padding:8px 12px;text-decoration:none}.op-report{font-weight:700;border-radius:8px;padding:8px 12px;border:1px solid var(--court);background:var(--court);color:#fff;cursor:pointer}
 .op-cx{margin-left:8px;font:inherit;font-size:14px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .op-nl{margin-top:6px;font-size:15px}
@@ -260,10 +260,10 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-nl p.w{color:var(--muted)}
 .op-pay{background:var(--card);border:2px solid var(--court);border-radius:12px;padding:10px 16px;margin:14px 0}
 .op-pay h2{font-size:18px;margin:6px 0}
-.op-pay dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}
+.op-pay dl{display:grid;align-items:baseline;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0}
 .op-pay dt{color:var(--muted)}
-.op-pay dd{margin:0;font-weight:700}
-.op-acct{font-size:18px;letter-spacing:.02em;white-space:nowrap}
+.op-pay dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.op-acct{display:inline-block;max-width:100%;margin-right:6px;font-size:18px;letter-spacing:.02em}
 @media (max-width:340px){.op-acct{font-size:16px;letter-spacing:0}}
 .op-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 0;margin:18px 0}
 .op-f{display:flex;flex-direction:column;gap:4px;margin:10px 0}
@@ -961,3 +961,8 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 
 /* 신청 화면에서 펼치는 줄도 손가락으로 누르기 쉽게 44px (2026-12-31) */
 .op-nl{margin-top:0}.op-nl>summary,.op-link>summary,.op-more>summary{min-height:22px;padding:11px 0;cursor:pointer}.op-more>summary{margin-top:-4px}.op-link{padding-block:0}.op-link[open]{padding-bottom:12px}
+/* 계좌 옆 '복사'도 다른 버튼과 같은 모양과 크기로. 관리 화면의 긴 글 칸은 글자 수를 보여 준다. 전화번호는 중간에서 끊지 않는다 (2026-12-31) */
+.op-pay .cpy,.op-me .cpy{min-height:44px;padding:0 14px;border:2px solid var(--court);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}.op-pay .cpy{margin:2px 0}
+.oea textarea{overflow:hidden}.oea-n{display:block;margin-top:4px;text-align:right;font-weight:400;font-size:14px;color:var(--muted)}.oea-n.bad{color:light-dark(#b00020,#ff8a8a);font-weight:700}
+.opa a[href^="tel:"]{white-space:nowrap}
+.op-me{overflow-wrap:anywhere;min-width:0}.op-me .op-report,.op-me .op-paylink{display:inline-flex;align-items:center;min-height:44px;font-size:15px}

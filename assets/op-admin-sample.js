@@ -32,7 +32,7 @@
   var WD = ['월', '화', '수', '목', '금', '토', '일'];
 
   // ---------- 예시 상태 ----------
-  var TODAY = today(), court, pay, admins, me, templates = [], sessions = [], audit = [], nid = 1;
+  var TODAY = today(), court, pay, admins, me, templates = [], sessions = [], audit = [], events = [], nid = 1;
   var PEOPLE = [['김민준', 'M', '중급', 3.4], ['이서연', 'F', '초중급', null], ['박지호', 'M', '중상급', 3.9], ['최수아', 'F', '중급', 3.2], ['정도윤', 'M', '초급', null],
     ['강하은', 'F', '초급', null], ['조예준', 'M', '상급', 4.4], ['윤지우', 'F', '중급', 3.5], ['장서준', 'M', '초중급', 2.9], ['임하린', 'F', '중상급', 3.8],
     ['한시우', 'M', '중급', null], ['오유나', 'F', '초중급', 2.7], ['서현우', 'M', '중급', 3.3], ['신채원', 'F', '초급', null], ['권도현', 'M', '중상급', 4.0], ['황지민', 'F', '중급', 3.1]];
@@ -78,7 +78,7 @@
   }
   function gen() {   // 반복 일정으로 오늘부터 15일치 모임 만들기 (DB op__gen)
     for (var d = 0; d < 15; d++) { var date = addDays(TODAY, d);
-      templates.forEach(function (t) { if (t.active && t.weekday === isodow(date) && !sessions.some(function (s) { return s.template_id === t.id && (s.tpl_date === date || (s.play_date === date && s.start_time === t.start_time)); })) newSession(t, date); }); }
+      templates.forEach(function (t) { if (t.active && t.weekday === isodow(date) && (!t.start_date || date >= t.start_date) && !sessions.some(function (s) { return s.template_id === t.id && (s.tpl_date === date || (s.play_date === date && s.start_time === t.start_time)); })) newSession(t, date); }); }
   }
   // 예시 신청자 채우기: 지난 모임은 참석/노쇼 체크까지, 앞으로의 모임은 결제 대기, 대기, 직접 추가, 다시 신청 등을 섞어서
   function fill(s, first) {
@@ -124,6 +124,7 @@
     sessions.sort(function (a, b) { return a.play_date < b.play_date ? -1 : a.play_date > b.play_date ? 1 : a.start_time < b.start_time ? -1 : 1; });
     var firstUp = sessions.filter(function (s) { return starts(s) > Date.now(); })[0];
     sessions.forEach(function (s) { fill(s, s === firstUp); rebalance(s); });
+    evSeed();
     var me0 = admins[0];
     audit = [];
     [[t0, admins[0].name, '반복 일정 추가', null, null, templates[0] && { weekday: templates[0].weekday, start_time: templates[0].start_time, level: templates[0].level, capacity: templates[0].capacity }],
@@ -132,6 +133,16 @@
   }
 
   // ---------- 서버 함수 흉내 ----------
+  function findE(id) { var v = events.filter(function (x) { return x.id === id; })[0]; if (!v) err('not_found'); return v; }
+  function evEnd(days) { return days.reduce(function (a, x) { var L = window.EV.dates(x), d = L[L.length - 1] || ''; return d > a ? d : a; }, ''); }
+  function evSeed() {   // 예시 이벤트 2개: 인스타에서 받는 매주 강습(일정마다 기간이 다름), 사이트에서 선착순으로 받는 번개
+    var fri = addDays(monday(TODAY), 11), sat = addDays(monday(TODAY), 12);
+    events = [{ id: nid++, kind: '무료 강습', title: '신년 맞이 무료 강습 (예시)', body: '피클볼이 처음이어도 괜찮아요. 매주 4명만 모여서 배워요.\n\n한 번 참여한 분은 다시 신청할 수 없어요.', status: 'open', blocked: false, signups: [],
+      days: [{ id: 1, dates: [0, 7, 14, 21].map(function (n) { return addDays(fri, n); }), s: '16:00', e: '17:00' }, { id: 2, dates: [2, 9, 16].map(function (n) { return addDays(fri, n); }), s: null, e: null }],
+      who: '피클볼이 처음인 분, 완전 초급자', cap_per: 'week', capacity: 4, fee_won: 0, how: 'link', url: 'https://www.instagram.com/pickle.lab.korea/', steps: '계정을 팔로우하고 이벤트 글에 댓글을 남겨 주세요. 뽑힌 분께 인스타 메시지로 알려 드려요.' },
+    { id: nid++, kind: '번개 모임', title: '토요일 번개, 같이 쳐요 (예시)', body: '', status: 'open', blocked: false, days: [{ id: 1, dates: [sat], s: '14:00', e: '16:00' }], who: '누구나', cap_per: 'each', capacity: 8, fee_won: 10000, how: 'site', url: '', steps: '', bank: '예시은행', account: '000-000-000000', holder: '예시',
+      signups: [0, 1, 2].map(function (k) { var p = person(k); return { id: nid++, day: 1, date: sat, name: p.nickname, phone: p.phone }; }) }];
+  }
   function own() { if (me.role !== 'owner') err('forbidden'); }
   function findS(id) { var s = sessions.filter(function (x) { return x.session_id === id; })[0]; if (!s) err('not_found'); return s; }
   function findG(id) { for (var i = 0; i < sessions.length; i++) for (var j = 0; j < sessions[i].signups.length; j++) if (sessions[i].signups[j].id === id) return [sessions[i], sessions[i].signups[j]]; err('not_found'); }
@@ -225,7 +236,7 @@
       if (!(b.p_weekday >= 1 && b.p_weekday <= 7)) err('invalid');
       var lv = checkTime(b), t;
       if (b.p_id == null) {
-        t = { id: nid++, court_id: CID, weekday: b.p_weekday, start_time: t8(b.p_start), end_time: t8(b.p_end), level: lv, capacity: b.p_capacity, fee_won: b.p_fee, active: b.p_active !== false, created_at: iso(Date.now()) };
+        t = { id: nid++, court_id: CID, weekday: b.p_weekday, start_time: t8(b.p_start), end_time: t8(b.p_end), level: lv, capacity: b.p_capacity, fee_won: b.p_fee, active: b.p_active !== false, start_date: b.p_first || null, created_at: iso(Date.now()) };
         templates.push(t); log('반복 일정 추가', null, null, { weekday: t.weekday, start_time: t.start_time, end_time: t.end_time, level: lv, capacity: t.capacity, fee_won: t.fee_won, active: t.active });
       } else {
         t = templates.filter(function (x) { return x.id === b.p_id; })[0]; if (!t) err('not_found');
@@ -249,19 +260,6 @@
       court.hold_minutes = N(b.p_hold_minutes, 5, 1440); court.promote_minutes = N(b.p_promote_minutes, 5, 1440);
       var o = {}, n = {}; Object.keys(court).forEach(function (k) { if (JSON.stringify(old[k]) !== JSON.stringify(court[k])) { o[k] = old[k]; n[k] = court[k]; } });
       log('설정', null, o, n); return clone(court); },
-    op_admin_price_save: function (b) { own();   // 서버 op_admin_price_save와 같은 검사
-      var u = Number(b.p_unit), L = b.p_bands, T = /^([01][0-9]|2[0-3]):(00|30)$/, E = /^(([01][0-9]|2[0-3]):(00|30)|24:00)$/;
-      if (!(u >= 0.5 && u <= 12) || u * 2 !== Math.floor(u * 2) || !Array.isArray(L) || L.length > 12) err('invalid');
-      var nb = L.map(function (x) {
-        var nm = String((x && x.name) || '').trim(), d = x && x.days, f = x && x.fee_won;
-        if (!x || !Array.isArray(d) || !d.length || d.some(function (k, i) { return ['wd', 'we', 'hol'].indexOf(k) < 0 || d.indexOf(k) !== i; })) err('invalid');
-        if (nm.length < 1 || nm.length > 20 || !T.test(x.start) || !E.test(x.end) || !(x.start < x.end)) err('invalid');
-        if (f != null && (typeof f !== 'number' || f !== Math.floor(f) || f < 0 || f > 1000000)) err('invalid');
-        return { name: nm, days: ['wd', 'we', 'hol'].filter(function (k) { return d.indexOf(k) >= 0; }), start: x.start, end: x.end, fee_won: f == null ? null : f }; });
-      var o = { price_unit_hours: court.price_unit_hours, price_bands: clone(court.price_bands) };
-      court.price_unit_hours = u; court.price_bands = nb;
-      if (JSON.stringify(o) !== JSON.stringify({ price_unit_hours: u, price_bands: nb })) log('요금 구간', null, o, { price_unit_hours: u, price_bands: clone(nb) });
-      return { price_unit_hours: u, price_bands: clone(nb) }; },
     op_admin_pay_save: function (b) { own();
       var old = clone(pay), v = { bank: String(b.p_bank || '').trim(), account: String(b.p_account || '').trim(), holder: String(b.p_holder || '').trim(), fee_won: b.p_fee, note: String(b.p_note || '').trim() };
       if (v.account && !/^[0-9-]{4,40}$/.test(v.account)) err('invalid');
@@ -274,6 +272,26 @@
       a.revoked_at = iso(Date.now()); log('관리자 회수', a.name, null, null); return { ok: true }; },
     op_admin_owner_transfer: function (b) { own(); var a = admins.filter(function (x) { return x.id === b.p_admin && x.role === 'staff' && !x.revoked_at; })[0]; if (!a) err('not_found');
       log('대표 넘기기', a.name, { owner: me.name }, { owner: a.name }); a.role = 'owner'; me.role = 'staff'; return { ok: true }; },
+    // 이벤트 (supabase/events.sql 흉내). op_events, op_event_signup, op_event_cancel은 방문자 화면 예시용
+    op_admin_events: function () { return events.slice().sort(function (a, b) { return b.id - a.id; }).map(function (v) { var x = clone(v); x.ended = evEnd(v.days) < TODAY; return x; }); },
+    op_admin_event_save: function (b) { var p = clone(b.p_event), v = b.p_id == null ? null : findE(b.p_id);
+      if (!p.title || evEnd(p.days) < TODAY) err(p.title ? 'ev_past' : 'invalid');
+      if (v) { var up = v.signups.filter(function (g) { return g.date >= TODAY; });
+        if (up.some(function (g) { return p.how !== 'site' || !p.days.some(function (x) { return x.id === g.day && window.EV.dates(x).indexOf(g.date) >= 0; }); })) err('ev_signed');
+        if (p.how === 'site' && up.some(function (g) { return up.filter(function (q) { return q.day === g.day && q.date === g.date; }).length > p.capacity; })) err('ev_cap'); }
+      if (!v) { v = { id: nid++, status: 'open', blocked: false, signups: [] }; events.push(v); }
+      for (var k in p) v[k] = p[k];
+      log(b.p_id == null ? '이벤트 추가' : '이벤트 수정', v.title, null, null); return { id: v.id }; },
+    op_admin_event_status: function (b) { findE(b.p_id).status = b.p_status; return { ok: true }; },
+    op_admin_event_delete: function (b) { var v = findE(b.p_id); events.splice(events.indexOf(v), 1); log('이벤트 지우기', v.title, null, null); return { ok: true }; },
+    op_admin_event_remove: function (b) { events.forEach(function (v) { v.signups = v.signups.filter(function (g) { return g.id !== b.p_signup; }); }); return { ok: true }; },
+    op_events: function () { return events.filter(function (v) { return v.status !== 'hidden' && evEnd(v.days) >= TODAY; }).map(function (v) { var x = clone(v); x.closed = v.status === 'closed'; x.slots = [];
+      if (v.how === 'site') v.days.forEach(function (d) { window.EV.dates(d).forEach(function (t) { if (t > TODAY) x.slots.push({ day: d.id, date: t, s: d.s, e: d.e, n: v.signups.filter(function (g) { return g.day === d.id && g.date === t; }).length }); }); });
+      x.slots.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      x.mine = v.signups.filter(function (g) { return g.me; }); x.pay_set = v.how === 'site' && v.fee_won > 0 && !!v.account; x.pay = x.pay_set && x.mine.length ? { bank: v.bank, account: v.account, holder: v.holder } : null;
+      delete x.bank; delete x.account; delete x.holder; delete x.signups; return x; }); },
+    op_event_signup: function (b) { var v = findE(b.p_event); v.signups.push({ id: nid++, day: b.p_day, date: b.p_date, name: b.p_name, phone: b.p_phone, me: 1 }); return { result: 'confirmed' }; },
+    op_event_cancel: function (b) { return F.op_admin_event_remove(b); },
     op_admin_audit: function (b) { own(); return audit.filter(function (x) { return !b.p_admin || x.actor_id === b.p_admin; }).slice(0, b.p_limit || 300); }
   };
 

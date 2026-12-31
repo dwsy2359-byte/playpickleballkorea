@@ -73,24 +73,53 @@ window.EV = (function () {
   function txt(s) { return esc(String(s).replace(/\r\n?/g, '\n').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n').trim()); }
   // o: {en, pre 미리보기, place 코트 이름, act 신청 칸 HTML}
   function card(e, o) {
-    var en = o.en, D = [];
+    var en = o.en, D = [], or = function (v, t) { return v ? esc(v) : '<span class="oe-ph">' + t + '</span>'; };   // 미리보기에서 아직 안 쓴 칸은 흐린 글자
     e.days.forEach(function (x) { var l = lines(x, en); if (l.length) D.push(l.map(esc).join('<br>')); });
-    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'Spots' : '정원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
+    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('') || (o.pre ? or('', '달력에서 고른 날') : '')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'Spots' : '정원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
     var safe = /^https:\/\//i.test(e.url || '');
-    return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + esc(en ? KE[e.kind] || 'Event' : e.kind || '종류') + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + esc(e.title || '이벤트 제목') + '</h3><dl>' +
+    return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + (en ? esc(KE[e.kind] || 'Event') : or(e.kind, '종류')) + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + or(e.title, '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
       (e.body ? '<p class="oe-t">' + txt(e.body) + '</p>' : '') +
       (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + txt(e.steps) + '</p></div>' : '') +
         (e.closed ? '' : o.pre || !safe ? '<span class="btn oe-go" aria-hidden="true">' + goText(e.url, en) + '</span>' : '<a class="btn oe-go" href="' + esc(e.url) + '" target="_blank" rel="noopener nofollow">' + goText(e.url, en) + '</a>') : '') +
       (o.act || '') + '</article>';
   }
+  // 사이트에서 신청받는 이벤트의 날짜별 남은 자리. s: {date, s, e, n}
+  function left(cap, s, en) { var n = Math.max(0, cap - s.n); return n ? (en ? n + ' left' : n + '자리 남음') : en ? 'Full' : '다 찼어요'; }
+  function seats(L, cap, en) { return '<ul class="oe-l">' + L.map(function (s) { return '<li>' + esc(day(s.date, en) + ' ' + time(s, en)) + ' <b>' + left(cap, s, en) + '</b></li>'; }).join('') + '</ul>'; }
   // 신청한 사람에게만 보이는 입금 안내. p: {bank, account, holder}, n: 그 기기의 신청 수
   function pay(p, won, n, en) {
     return '<div class="oe-pay"><b>' + (en ? 'Paying the fee' : '참가비 입금 안내') + '</b><dl><dt>' + (en ? 'Bank' : '은행') + '</dt><dd>' + esc(p.bank) + '</dd><dt>' + (en ? 'Account' : '계좌번호') + '</dt><dd><span class="oe-ac">' + esc(p.account) + '</span> <button type="button" class="btn sm ghost" data-ocopy="' + esc(p.account) + '">' + (en ? 'Copy' : '복사') + '</button></dd>' +
       '<dt>' + (en ? 'Holder' : '예금주') + '</dt><dd>' + esc(p.holder) + '</dd><dt>' + (en ? 'Fee' : '참가비') + '</dt><dd>' + esc(fee(won, en)) + (n > 1 ? (en ? ' for each sign-up' : ' (신청 한 건마다)') : '') + '</dd></dl><p>' + (en ? 'Please send it under the name you signed up with.' : '입금자명은 신청한 이름으로 해 주세요.') + '</p></div>';
   }
-  return { pay: pay, WK: WK, esc: esc, add: add, dow: dow, dates: dates, list: list, day: day, time: time, lines: lines, fee: fee, cap: cap, card: card };
+  return { pay: pay, left: left, seats: seats, WK: WK, esc: esc, add: add, dow: dow, dates: dates, list: list, day: day, time: time, lines: lines, fee: fee, cap: cap, card: card };
 })();
+// 첫 화면 모집판의 이벤트 칸 (2026-12-31). build.py가 template.html(첫 화면)과 op-admin.js(관리 화면 미리보기) 앞에 붙인다: 둘이 늘 같은 내용.
+// 모양(CSS)은 첫 화면은 template.html .sbox.evt, 미리보기는 site.css .ev-home
+window.EVH = (function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function put(t, k, v) { return t.replace('{' + k + '}', v); }
+  function sub(s) { return esc(s).replace(/\|(.*)/, '<u>$1</u>'); }   // '|' 뒤는 좁은 칸에서 빼는 글
+  // 아직 신청할 수 있는 날, 빠른 날부터. how site는 slots(자리가 남은 날), link는 days
+  function days(e) {
+    var L = []; if (e.how === 'site') L = e.slots.filter(function (s) { return s.n < e.capacity; });
+    else e.days.forEach(function (x) { x.dates.forEach(function (d) { L.push({ date: d, s: x.s }); }); });
+    return L.filter(function (s) { return Date.parse(s.date + 'T' + (s.s || '23:59') + ':00+09:00') > Date.now(); }).sort(function (a, b) { return (a.date + (a.s || '99')).localeCompare(b.date + (b.s || '99')); });
+  }
+  // o: {T 문구(build.py TX), ko, name 코트 이름, day 날짜 글 함수, href 없으면 미리보기}. 미리보기에서 아직 안 쓴 칸은 흐린 글자(.oe-ph)
+  function box(e, d, o) {
+    var T = o.T, s = d[0], n = d.length - 1, site = e.how === 'site', tag = '<mark>' + esc(T.hevTag) + '</mark> ', kind = o.ko ? e.kind : T.hevKind[e.kind] || T.hevTag, title = o.ko ? e.title : kind;
+    var h = (/^https:\/\/([^/?#]+)/i.exec(e.url || '') || [])[1] || '', at = /(^|\.)instagram\.com$/i.test(h) ? 0 : /(^|\.)kakao\.com$/i.test(h) ? 1 : /(^|\.)naver\.(com|me)$/i.test(h) ? 2 : 3;
+    var or = function (v, t) { return v ? esc(v) : '<span class="oe-ph">' + t + '</span>'; }, el = o.href ? 'a' : 'div', c = s ? s.n || 0 : 0;
+    return '<' + el + ' class="sbox evt"' + (o.href ? ' href="' + esc(o.href) + '"' : '') + '><i>' + tag + or(s && o.day(s.date), '날짜') + (s && s.s ? '<u class="tm' + (n > 0 ? ' mo' : '') + '"> ' + esc(s.s) + '</u>' : '') +
+      (n > 0 ? '<u class="mr">' + esc(put(T.hevMore, 'n', n)) + '</u><u class="tl">' + esc(T.hevFrom) + '</u>' : '') + '</i><b class="t">' + tag + or(title, '이벤트 제목') + '</b><b class="k">' + tag + or(kind, '종류') + '</b><span>' + esc(o.name) + '</span>' +
+      '<small>' + esc(e.fee_won ? put(T.won, 'n', e.fee_won.toLocaleString('en-US')) : T.hevFree) + '</small>' +
+      (site ? '<em' + (c ? '' : ' class="z"') + '>' + sub(put(put(T.tdJ, 'c', c), 'n', e.capacity || '?')) + '</em><s style="width:' + (e.capacity ? Math.min(100, c / e.capacity * 100) : 0) + '%"></s>' : e.how === 'link' ? '<em>' + sub(T.hevAt[at]) + '</em>' : '') + '</' + el + '>';
+  }
+  return { days: days, box: box };
+})();
+window.EV_T={"tdJ":"{c}/{n}명| 모임","hevTag":"이벤트","hevFree":"무료","hevMore":" 외 {n}일","hevFrom":"부터","hevAt":["인스타| 신청","카톡| 신청","네이버| 신청","신청 받는 중"],"hevKind":{},"won":"{n}원","names":{"p316":"316 피클볼 광명","peakrally":"피크랠리 라운지 오산"}};
 // 오픈플레이 모집판 관리 화면 (openplay/admin.html, openplay/site-admin.html). 한국어만.
 // 키는 주소의 # 뒤에서 읽는다 (# 뒤는 서버로 가지 않음). 이 화면에는 GA4와 외부 스크립트를 넣지 않는다.
 (function () {
@@ -677,7 +706,19 @@ window.EV = (function () {
       (x.tba ? '<p class="small">사이트에는 "시간은 따로 안내"라고 나와요.</p>' : '<div class="oea-2"><label>시작 ' + tSel('data-ek="s" data-i="' + i + '"', x.s) + '</label><label>끝 ' + tSel('data-ek="e" data-i="' + i + '"', x.e, true, x.s) + '</label></div>') + '</div>';
   }
   function evMany() { return ED.days.reduce(function (a, x) { return a + x.dates.length; }, 0) > 1; }
-  function evPreview() { var o = evOut(ED); o.days.forEach(function (x, i) { x.need = !ED.days[i].tba && !(x.s && x.e); }); return EV.card(o, { pre: 1, act: o.how === 'site' ? '<span class="btn oe-go" aria-hidden="true">신청하기</span>' : '' }) + (o.account ? '<p class="oea-l">신청한 분에게만 이렇게 보여요</p>' + EV.pay(o, o.fee_won, 1).replace(/<button.*?<\/button>/, '') : ''); }
+  // 방문자가 보게 될 모습: 첫 화면의 칸(event-home.js)과 코트 페이지의 카드(event.js). 고치는 중이면 이미 받은 신청 수로 남은 자리를 센다
+  function evPreview() {
+    var o = evOut(ED), old = ED.id && EVS.filter(function (v) { return v.id === ED.id; })[0], T = window.EV_T, S = [], name = T.names[ME.court.court_id];
+    o.days.forEach(function (x, i) { x.need = !ED.days[i].tba && !(x.s && x.e);
+      x.dates.forEach(function (d) { if (Date.parse(d + 'T' + (x.s || '23:59') + ':00+09:00') > Date.now()) S.push({ date: d, s: x.s, e: x.e, need: x.need, n: old ? old.signups.filter(function (g) { return g.day === x.id && g.date === d; }).length : 0 }); }); });
+    S.sort(function (a, b) { return (a.date + (a.s || '99')).localeCompare(b.date + (b.s || '99')); }); o.slots = S;
+    var any = o.days.some(function (x) { return x.dates.length; }), site = o.how === 'site', d = site && !o.capacity ? S : EVH.days(o), h = '';
+    if (!o.title || !o.kind || !any) h = '<p class="ev-hint">내용을 쓰면 여기에 바로 나와요. 흐린 글자는 아직 안 쓴 칸이에요.</p>';
+    if (name) h += '<p class="oea-l">첫 화면에서는</p>' + (old && old.status !== 'open' ? '<p class="small">신청을 마감했거나 숨긴 이벤트는 첫 화면에 안 나와요.</p>' : any && !d.length ? '<p class="small">고른 날이 모두 지났거나 자리가 다 차서 첫 화면에는 안 나와요.</p>' :
+      '<div class="ev-home">' + EVH.box(o, d, { T: T, ko: true, name: name, day: function (x) { return +x.slice(5, 7) + '/' + +x.slice(8) + '(' + EV.WK[EV.dow(x) - 1] + ')'; } }) + '</div><p class="small">코트마다 가장 가까운 이벤트가 날마다 돌아가며 하나씩 나와요. 작은 휴대폰에서는 제목 대신 종류가 나와요.</p>');
+    return h + '<p class="oea-l">코트 페이지에서는</p>' + EV.card(o, { pre: 1, act: site ? (o.capacity && S.length ? EV.seats(S, o.capacity) : '') + '<span class="btn oe-go" aria-hidden="true">신청하기</span>' : '' }) +
+      (o.account ? '<p class="oea-l">신청한 분에게만 이렇게 보여요</p>' + EV.pay(o, o.fee_won, 1).replace(/<button.*?<\/button>/, '') : '');
+  }
   function evForm() {
     var d = ED, old = d.id && EVS.filter(function (v) { return v.id === d.id; })[0], n = old ? old.signups.filter(function (g) { return g.date >= ME.today; }).length : 0;
     var how = function (v, t, s) { return '<label class="oea-r' + (d.how === v ? ' on' : '') + '"><input type="radio" name="how" data-ek="how" value="' + v + '"' + (d.how === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + s + '</small></span></label>'; };

@@ -1815,6 +1815,31 @@ const restyle=()=>map.restyle();
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
+// 첫 화면 모집판의 이벤트 칸 (2026-12-31). build.py가 template.html(첫 화면)과 op-admin.js(관리 화면 미리보기) 앞에 붙인다: 둘이 늘 같은 내용.
+// 모양(CSS)은 첫 화면은 template.html .sbox.evt, 미리보기는 site.css .ev-home
+window.EVH = (function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function put(t, k, v) { return t.replace('{' + k + '}', v); }
+  function sub(s) { return esc(s).replace(/\|(.*)/, '<u>$1</u>'); }   // '|' 뒤는 좁은 칸에서 빼는 글
+  // 아직 신청할 수 있는 날, 빠른 날부터. how site는 slots(자리가 남은 날), link는 days
+  function days(e) {
+    var L = []; if (e.how === 'site') L = e.slots.filter(function (s) { return s.n < e.capacity; });
+    else e.days.forEach(function (x) { x.dates.forEach(function (d) { L.push({ date: d, s: x.s }); }); });
+    return L.filter(function (s) { return Date.parse(s.date + 'T' + (s.s || '23:59') + ':00+09:00') > Date.now(); }).sort(function (a, b) { return (a.date + (a.s || '99')).localeCompare(b.date + (b.s || '99')); });
+  }
+  // o: {T 문구(build.py TX), ko, name 코트 이름, day 날짜 글 함수, href 없으면 미리보기}. 미리보기에서 아직 안 쓴 칸은 흐린 글자(.oe-ph)
+  function box(e, d, o) {
+    var T = o.T, s = d[0], n = d.length - 1, site = e.how === 'site', tag = '<mark>' + esc(T.hevTag) + '</mark> ', kind = o.ko ? e.kind : T.hevKind[e.kind] || T.hevTag, title = o.ko ? e.title : kind;
+    var h = (/^https:\/\/([^/?#]+)/i.exec(e.url || '') || [])[1] || '', at = /(^|\.)instagram\.com$/i.test(h) ? 0 : /(^|\.)kakao\.com$/i.test(h) ? 1 : /(^|\.)naver\.(com|me)$/i.test(h) ? 2 : 3;
+    var or = function (v, t) { return v ? esc(v) : '<span class="oe-ph">' + t + '</span>'; }, el = o.href ? 'a' : 'div', c = s ? s.n || 0 : 0;
+    return '<' + el + ' class="sbox evt"' + (o.href ? ' href="' + esc(o.href) + '"' : '') + '><i>' + tag + or(s && o.day(s.date), '날짜') + (s && s.s ? '<u class="tm' + (n > 0 ? ' mo' : '') + '"> ' + esc(s.s) + '</u>' : '') +
+      (n > 0 ? '<u class="mr">' + esc(put(T.hevMore, 'n', n)) + '</u><u class="tl">' + esc(T.hevFrom) + '</u>' : '') + '</i><b class="t">' + tag + or(title, '이벤트 제목') + '</b><b class="k">' + tag + or(kind, '종류') + '</b><span>' + esc(o.name) + '</span>' +
+      '<small>' + esc(e.fee_won ? put(T.won, 'n', e.fee_won.toLocaleString('en-US')) : T.hevFree) + '</small>' +
+      (site ? '<em' + (c ? '' : ' class="z"') + '>' + sub(put(put(T.tdJ, 'c', c), 'n', e.capacity || '?')) + '</em><s style="width:' + (e.capacity ? Math.min(100, c / e.capacity * 100) : 0) + '%"></s>' : e.how === 'link' ? '<em>' + sub(T.hevAt[at]) + '</em>' : '') + '</' + el + '>';
+  }
+  return { days: days, box: box };
+})();
 /* first screen (2026-12-23): the next sessions that still take sign-ups go into the court's service boxes, live lines under two of the links */
 {const box=$('#crt'),t0=kToday(),t1=addDays(t0,1);let courts=[];try{courts=JSON.parse(box.dataset.courts)}catch(e){}
   const by=Object.fromEntries(courts.map(c=>[c.id,c]));
@@ -1826,13 +1851,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
   const choose=(a,n)=>{const l=[...a.filter(s=>s.confirmed),...a.filter(s=>!s.confirmed)],one=l[0],two=l.find(s=>s.confirmed&&s.court_id!==one.court_id);
     return [...new Set([one,two,...l])].filter(Boolean).slice(0,n).sort((x,y)=>(x.play_date+x.start_time).localeCompare(y.play_date+y.start_time))};
   /* one event of the courts (owner 2026-12-31), always the last box. Each court offers its nearest event that still takes sign-ups; with several courts they take turns by the day */
-  const evDays=e=>(e.how==='site'?e.slots.filter(s=>s.n<e.capacity):e.days.flatMap(x=>x.dates.map(d=>({date:d,s:x.s})))).filter(s=>Date.parse(s.date+'T'+(s.s||'23:59')+':00+09:00')>Date.now()).sort((x,y)=>(x.date+(x.s||'99')).localeCompare(y.date+(y.s||'99')));
-  const pickEv=ls=>{const c=ls.map((l,i)=>l.filter(e=>!e.closed).map(e=>({e,c:courts[i],d:evDays(e)})).filter(x=>x.d.length).sort((x,y)=>x.d[0].date.localeCompare(y.d[0].date))[0]).filter(Boolean);
+  const pickEv=ls=>{const c=ls.map((l,i)=>l.filter(e=>!e.closed).map(e=>({e,c:courts[i],d:EVH.days(e)})).filter(x=>x.d.length).sort((x,y)=>x.d[0].date.localeCompare(y.d[0].date))[0]).filter(Boolean);
     return c.length?c[Math.round(Date.parse(t0)/864e5)%c.length]:null};
-  const evbox=({e,c,d})=>{const s=d[0],n=d.length-1,site=e.how==='site',tag=`<mark>${esc(T.hevTag)}</mark> `,kind=KO?e.kind:T.hevKind[e.kind]||T.hevTag,u=v=>esc(v).replace(/\|(.*)/,'<u>$1</u>');
-    const h=(/^https:\/\/([^/?#]+)/i.exec(e.url||'')||[])[1]||'',at=/(^|\.)instagram\.com$/i.test(h)?0:/(^|\.)kakao\.com$/i.test(h)?1:/(^|\.)naver\.(com|me)$/i.test(h)?2:3;
-    return `<a class="sbox evt" href="${esc(site?c.url:'courts/'+c.id+'.html')}#e${+e.id}"><i>${tag}${esc(day(s.date))}${s.s?`<u class="tm${n?' mo':''}"> ${esc(s.s)}</u>`:''}${n?`<u class="mr">${esc(fmt(T.hevMore,{n}))}</u><u class="tl">${esc(T.hevFrom)}</u>`:''}</i><b class="t">${tag}${esc(KO?e.title:kind)}</b><b class="k">${tag}${esc(kind)}</b><span>${esc(c.name)}</span><small>${esc(e.fee_won?fmt(T.won,{n:e.fee_won.toLocaleString('en-US')}):T.hevFree)}</small>`+
-      (site?`<em${s.n?'':' class="z"'}>${u(fmt(T.tdJ,{c:s.n,n:e.capacity}))}</em><s style="width:${Math.min(100,s.n/e.capacity*100)}%"></s>`:`<em>${u(T.hevAt[at])}</em>`)+'</a>'};
+  const evbox=({e,c,d})=>EVH.box(e,d,{T,ko:KO,name:c.name,day,href:(e.how==='site'?c.url:'courts/'+c.id+'.html')+'#e'+ +e.id});
   if(courts.length&&box.dataset.opUrl){const k=box.dataset.opKey,h={apikey:k};if(/^eyJ/.test(k))h.Authorization='Bearer '+k;
     const ids='court_id=in.('+courts.map(c=>encodeURIComponent(c.id)).join(',')+')',get=u=>fetch(box.dataset.opUrl+'/rest/v1/'+u,{headers:h}).then(r=>{if(!r.ok)throw 0;return r.json()});
     /* no event, or none within 1.2 seconds after the sessions: four sessions as before */

@@ -35,23 +35,26 @@ window.EV = (function () {
   function txt(s) { return esc(String(s).replace(/\r\n?/g, '\n').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n').trim()); }
   // o: {en, pre 미리보기, place 코트 이름, act 신청 칸 HTML}
   function card(e, o) {
-    var en = o.en, D = [];
+    var en = o.en, D = [], or = function (v, t) { return v ? esc(v) : '<span class="oe-ph">' + t + '</span>'; };   // 미리보기에서 아직 안 쓴 칸은 흐린 글자
     e.days.forEach(function (x) { var l = lines(x, en); if (l.length) D.push(l.map(esc).join('<br>')); });
-    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'Spots' : '정원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
+    var R = [[en ? 'When' : '날짜', D.map(function (x) { return '<span class="oe-d">' + x + '</span>'; }).join('') || (o.pre ? or('', '달력에서 고른 날') : '')], [en ? 'Where' : '장소', esc(o.place)], [en ? 'Spots' : '정원', esc(cap(e, en))], [en ? 'Fee' : '참가비', esc(fee(e.fee_won, en))]];
     var safe = /^https:\/\//i.test(e.url || '');
-    return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + esc(en ? KE[e.kind] || 'Event' : e.kind || '종류') + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + esc(e.title || '이벤트 제목') + '</h3><dl>' +
+    return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + (en ? esc(KE[e.kind] || 'Event') : or(e.kind, '종류')) + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + or(e.title, '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
       (e.body ? '<p class="oe-t">' + txt(e.body) + '</p>' : '') +
       (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + txt(e.steps) + '</p></div>' : '') +
         (e.closed ? '' : o.pre || !safe ? '<span class="btn oe-go" aria-hidden="true">' + goText(e.url, en) + '</span>' : '<a class="btn oe-go" href="' + esc(e.url) + '" target="_blank" rel="noopener nofollow">' + goText(e.url, en) + '</a>') : '') +
       (o.act || '') + '</article>';
   }
+  // 사이트에서 신청받는 이벤트의 날짜별 남은 자리. s: {date, s, e, n}
+  function left(cap, s, en) { var n = Math.max(0, cap - s.n); return n ? (en ? n + ' left' : n + '자리 남음') : en ? 'Full' : '다 찼어요'; }
+  function seats(L, cap, en) { return '<ul class="oe-l">' + L.map(function (s) { return '<li>' + esc(day(s.date, en) + ' ' + time(s, en)) + ' <b>' + left(cap, s, en) + '</b></li>'; }).join('') + '</ul>'; }
   // 신청한 사람에게만 보이는 입금 안내. p: {bank, account, holder}, n: 그 기기의 신청 수
   function pay(p, won, n, en) {
     return '<div class="oe-pay"><b>' + (en ? 'Paying the fee' : '참가비 입금 안내') + '</b><dl><dt>' + (en ? 'Bank' : '은행') + '</dt><dd>' + esc(p.bank) + '</dd><dt>' + (en ? 'Account' : '계좌번호') + '</dt><dd><span class="oe-ac">' + esc(p.account) + '</span> <button type="button" class="btn sm ghost" data-ocopy="' + esc(p.account) + '">' + (en ? 'Copy' : '복사') + '</button></dd>' +
       '<dt>' + (en ? 'Holder' : '예금주') + '</dt><dd>' + esc(p.holder) + '</dd><dt>' + (en ? 'Fee' : '참가비') + '</dt><dd>' + esc(fee(won, en)) + (n > 1 ? (en ? ' for each sign-up' : ' (신청 한 건마다)') : '') + '</dd></dl><p>' + (en ? 'Please send it under the name you signed up with.' : '입금자명은 신청한 이름으로 해 주세요.') + '</p></div>';
   }
-  return { pay: pay, WK: WK, esc: esc, add: add, dow: dow, dates: dates, list: list, day: day, time: time, lines: lines, fee: fee, cap: cap, card: card };
+  return { pay: pay, left: left, seats: seats, WK: WK, esc: esc, add: add, dow: dow, dates: dates, list: list, day: day, time: time, lines: lines, fee: fee, cap: cap, card: card };
 })();
 // 코트 이벤트 방문자 화면 (2026-12-30): 코트 페이지(full), 오픈플레이 안내 목록(list), 신청 화면(form)의 [data-oe] 칸을 채운다.
 // 보일 이벤트가 없거나 서버에 이벤트 기능이 없으면 칸을 숨긴 채 둔다. 이름과 전화번호는 신청할 때만 서버로 보내고 이 브라우저에 새로 저장하지 않는다.
@@ -82,10 +85,10 @@ window.EV = (function () {
         if (!r.ok) { var e = new Error('x'); e.code = (j && j.message) || 'net'; throw e; } return j; }); });
     }
     function slotTxt(s) { return EV.day(s.date, en) + ' ' + EV.time(s, en); }
-    function left(e, s) { var n = Math.max(0, e.capacity - s.n); return n ? say(n + '자리 남음', n + ' left') : say('다 찼어요', 'Full'); }
+    function left(e, s) { return EV.left(e.capacity, s, en); }
     function act(e) {
       if (e.how !== 'site') return '';
-      var seats = (e.pay_set && !e.mine.length && !e.closed ? '<p class="small">' + say('참가비를 보낼 계좌는 신청하면 보여요.', 'The account for the fee appears once you sign up.') + '</p>' : '') + '<ul class="oe-l">' + e.slots.map(function (s) { return '<li>' + esc(slotTxt(s)) + ' <b>' + left(e, s) + '</b></li>'; }).join('') + '</ul>';
+      var seats = (e.pay_set && !e.mine.length && !e.closed ? '<p class="small">' + say('참가비를 보낼 계좌는 신청하면 보여요.', 'The account for the fee appears once you sign up.') + '</p>' : '') + EV.seats(e.slots, e.capacity, en);
       if (mode !== 'form') return seats + (e.closed || !e.slots.some(function (s) { return s.n < e.capacity; }) ? '' : '<a class="btn oe-go" href="' + esc(B.dataset.form) + '#e' + e.id + '">' + say('신청하기', 'Sign up') + '</a>');
       var h = e.mine.map(function (m) { var s = { date: m.date }; e.days.forEach(function (x) { if (x.id === m.day) { s.s = x.s; s.e = x.e; } });
         return '<div class="oe-me"><p><b>' + say('신청했어요', 'You are signed up') + '</b><br>' + esc(m.name) + ', ' + esc(slotTxt(s)) + '</p><button type="button" class="btn sm ghost" data-oc="' + m.id + '">' + say('신청 취소', 'Cancel') + '</button></div>'; }).join('');

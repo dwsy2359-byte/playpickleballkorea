@@ -37,6 +37,11 @@
 @media(min-width:801px) and (max-width:1199px){.bar nav{gap:0}.bar nav a{padding:0 8px}.bar .lang{padding:0 10px}}
 @media(min-width:801px) and (max-width:999px){.bar nav a{padding:0 6px}html[lang=en] .bar nav a{padding:0 5px;font-size:14px}}
 @media(min-width:801px) and (max-width:909px){html[lang=en] .bar{gap:8px 6px}html[lang=en] .bar nav a{padding:0 clamp(2.5px,calc((100vw - 801px)*.025 + 2.5px),5px);font-size:clamp(13px,1.58vw,14px)}html[lang=en] .bar .lang{padding:0 8px;font-size:14px}}
+/* 영어 메뉴는 한국어보다 하나 많다 (Open play, 2026-12-31): 좁은 PC와 태블릿에서는 Lessons를 빼고(맨 아래 링크에 있음) 939px까지는 Home도 빼서(로고가 첫 화면) 한 줄로 */
+@media(min-width:801px) and (max-width:1119px){html[lang=en] .bar nav a[href$="lessons.html"]{display:none}}
+@media(min-width:801px) and (max-width:939px){html[lang=en] .bar nav .hnav{display:none}}
+@media(min-width:1000px) and (max-width:1039px){html[lang=en] .bar nav a{padding:0 6px}}
+@media(min-width:1200px) and (max-width:1299px){html[lang=en] .bar nav a{padding:0 9px}}
 /* 페이지를 옮길 때 짧게 겹쳐 넘어감 (지원하는 브라우저만), 누른 느낌 */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}
 a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(169,194,242,.18))}
@@ -744,6 +749,7 @@ body[data-view=map] .hero{display:none}
  .hacts a{min-height:44px;padding:0 15px;gap:7px;font-size:16px}
  .hacts .hfind{padding:0 12px}
  .harea button{min-height:40px;font-size:14.5px}
+ html[lang=en] .harea button:nth-child(n+4){display:none} /* long English names: near me and two areas fit on one line */
  .crt{margin-top:10px;padding:6px}
  .crtin{gap:2px;border-width:2px;border-top-width:4px}
  .crt .ktc{min-height:46px;padding:0 6px 0 11px}
@@ -1841,9 +1847,9 @@ window.EVH = (function () {
   return { days: days, box: box };
 })();
 /* first screen (2026-12-23): the next sessions that still take sign-ups go into the court's service boxes, live lines under two of the links */
-{const box=$('#crt'),t0=kToday(),t1=addDays(t0,1);let courts=[];try{courts=JSON.parse(box.dataset.courts)}catch(e){}
+{const box=$('#crt'),t0=kToday();let courts=[];try{courts=JSON.parse(box.dataset.courts)}catch(e){}
   const by=Object.fromEntries(courts.map(c=>[c.id,c]));
-  const md=ds=>+ds.slice(5,7)+'/'+ +ds.slice(8),day=ds=>KO?md(ds)+'('+T.dayNames[wdIdx(ds)]+')':ds===t0?T.tdDay[0]:ds===t1?T.tdDay[1]:md(ds)+' '+T.dayNames[wdIdx(ds)]; /* Korean always shows the date, 12/24(목), never 오늘 or 내일 (owner 2026-12-23) */
+  const md=ds=>+ds.slice(5,7)+'/'+ +ds.slice(8),day=ds=>KO?md(ds)+'('+T.dayNames[wdIdx(ds)]+')':md(ds)+' '+T.dayNames[wdIdx(ds)]; /* always the date, 12/24(목) or 12/24 Thu, never today or tomorrow (owner 2026-12-23, English 2026-12-31) */
   const lv0=v=>String(v||'').replace(/올레벨\s*\d+/g,'올레벨'),lv=v=>KO?lv0(v):lv0(v).replace(/초중급|중상급|올레벨|초급|중급|상급|전체|드릴|남자|여자|혼복|복식|이상/g,m=>T.lv[m]);
   const sbox=s=>{const c=by[s.court_id]||{},full=s.confirmed>=s.capacity;
     return `<a class="sbox ses" href="${esc(c.url)}#s${+s.session_id}"><i>${esc(day(s.play_date))}</i><b>${esc(s.start_time.slice(0,5))}<u>~${esc(s.end_time.slice(0,5))}</u></b><span>${esc(c.name)}</span><small>${esc(lv(s.level))}${s.fee_won==null?'':`<u class="fee">${s.level?', ':''}${esc(fmt(T.won,{n:s.fee_won.toLocaleString('en-US')}))}</u>`}</small><em${s.confirmed?'':' class="z"'}>${esc(full?T.tdWait:fmt(T.tdJ,{c:s.confirmed,n:s.capacity})).replace(/\|(.*)/,'<u>$1</u>')}</em><s style="width:${Math.min(100,s.confirmed/s.capacity*100)}%"></s></a>`};

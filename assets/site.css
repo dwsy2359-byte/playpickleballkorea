@@ -19,6 +19,11 @@
 @media(min-width:801px) and (max-width:1199px){.bar nav{gap:0}.bar nav a{padding:0 8px}.bar .lang{padding:0 10px}}
 @media(min-width:801px) and (max-width:999px){.bar nav a{padding:0 6px}html[lang=en] .bar nav a{padding:0 5px;font-size:14px}}
 @media(min-width:801px) and (max-width:909px){html[lang=en] .bar{gap:8px 6px}html[lang=en] .bar nav a{padding:0 clamp(2.5px,calc((100vw - 801px)*.025 + 2.5px),5px);font-size:clamp(13px,1.58vw,14px)}html[lang=en] .bar .lang{padding:0 8px;font-size:14px}}
+/* 영어 메뉴는 한국어보다 하나 많다 (Open play, 2026-12-31): 좁은 PC와 태블릿에서는 Lessons를 빼고(맨 아래 링크에 있음) 939px까지는 Home도 빼서(로고가 첫 화면) 한 줄로 */
+@media(min-width:801px) and (max-width:1119px){html[lang=en] .bar nav a[href$="lessons.html"]{display:none}}
+@media(min-width:801px) and (max-width:939px){html[lang=en] .bar nav .hnav{display:none}}
+@media(min-width:1000px) and (max-width:1039px){html[lang=en] .bar nav a{padding:0 6px}}
+@media(min-width:1200px) and (max-width:1299px){html[lang=en] .bar nav a{padding:0 9px}}
 /* 페이지를 옮길 때 짧게 겹쳐 넘어감 (지원하는 브라우저만), 누른 느낌 */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}
 a,button,summary{-webkit-tap-highlight-color:light-dark(rgba(27,47,94,.12),rgba(169,194,242,.18))}

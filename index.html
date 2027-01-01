@@ -814,7 +814,9 @@ body[data-view=map] .hero{display:none}
  html:not(.tall):not(.mid) .sbox.ses :is(b u,.fee){display:none}
  html.mid:not(.tall) .sbox.ses{grid-template:"d j" auto "t t" auto "n n" auto "l l" auto/auto minmax(0,1fr)}
  .kit .crt{max-height:510px}
- /* html.tight, html.tight2 (fitHero): the reader's phone uses large text and words would run into each other */
+ /* html.one (fitHero, English): the full cards fit once a long level stays on one line, as it does on the smaller cards */
+ .one .sbox.ses small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* html.tight, html.tight2 (fitHero): the reader's phone uses large text and words would run into each other */
  .tight .hero h1 span+span{display:none}
  .tight .hrows b{font-size:14px}.tight .hrows em{top:calc(50% - 25px);font-size:13px}
  html.tight .sbox.ses.ses :is(i,em){font-size:12px}.tight .sbox.ses em u{display:none}
@@ -973,8 +975,8 @@ body[data-view=map] .tabbar .tlist{display:flex}
 /* runs right after the first screen is parsed, before it is painted, so nothing below the board moves later (2026-12-28) */
 /* phones: always four sessions on the first screen. The full cards when they fit above the tab bar, else cards with fewer lines, then the full kitchen in the middle, then larger type when there is still room. Measured, so it follows any phone and text size */
 function fitHero(){const h=document.querySelector('.hero'),c=document.documentElement.classList;if(!h||!matchMedia('(max-width:800px)').matches||!h.offsetHeight)return;
-  const max=parseFloat(getComputedStyle(h).minHeight),tryOn=k=>{c.add(k);if(h.firstElementChild.offsetHeight>max)c.remove(k)};
-  const fill=()=>{c.remove('tall','mid','big','kit');h.classList.add('fit');tryOn('tall');if(!c.contains('tall'))tryOn('mid');tryOn('kit');tryOn('big');h.classList.remove('fit')};
+  const en=document.documentElement.lang==='en',max=parseFloat(getComputedStyle(h).minHeight),tryOn=k=>{c.add(k);if(h.firstElementChild.offsetHeight>max)c.remove(k)};
+  const fill=()=>{c.remove('tall','mid','big','kit','one');h.classList.add('fit');tryOn('tall');if(en&&!c.contains('tall')){c.add('one');tryOn('tall');if(!c.contains('tall'))c.remove('one')}if(!c.contains('tall'))tryOn('mid');tryOn('kit');tryOn('big');h.classList.remove('fit')};
   /* large text on the phone: do the words run into each other? then smaller steps (tight, tight2) */
   const box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},hit=(a,b)=>{if(!a||!b||!b.offsetWidth)return false;const p=box(a),q=b.getBoundingClientRect();return p.right>q.left-2&&p.left<q.right&&p.bottom>q.top+2&&p.top<q.bottom-2};
   const clash=()=>{const s=h.querySelectorAll('h1 span');return box(h.querySelector('h1')).right>innerWidth-8||hit(s[0],s[1])||hit(h.querySelector('.ktc h2'),h.querySelector('.ktc a'))||[...h.querySelectorAll('.hrows a')].some(a=>hit(a.querySelector('b'),a.querySelector('em')))||[...h.querySelectorAll('.sbox.ses')].some(a=>hit(a.querySelector('i'),a.querySelector('em')))};

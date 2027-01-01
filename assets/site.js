@@ -349,7 +349,7 @@ document.querySelectorAll('[data-op-box]').forEach(function(b){
     // 지금 신청할 수 있는 모임이 있으면 코트 페이지의 큰 버튼을 신청 화면으로 바꿈 (없으면 원래 문의/예약 버튼 그대로)
     var pri=document.querySelector('.cta .pri'),su=b.querySelector('a.btn');
     if(pri&&su&&a.some(function(s){return s.status==='open'&&s.confirmed+s.waiting<s.capacity+s.wait_max})){
-      pri.href=su.href;pri.textContent=en?'Sign up for open play':'오픈플레이 신청';['target','rel','data-ch'].forEach(function(n){pri.removeAttribute(n)})}
+      pri.href=su.href;pri.textContent=en?'Open play sign-up':'오픈플레이 신청';['target','rel','data-ch'].forEach(function(n){pri.removeAttribute(n)})}
     var more=a.length-3;a=a.slice(0,3);if(!a.length)return;
     b.querySelector('ul').innerHTML=a.map(function(s){var d=new Date(s.play_date+'T00:00:00'),full=s.confirmed>=s.capacity;
       return '<li><b>'+(en?(d.getMonth()+1)+'/'+d.getDate()+' '+wd[(d.getDay()+6)%7]:wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate())+' '+s.start_time.slice(0,5)+'</b> '+String(en?lvEn(s.level):lvKo(s.level)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+

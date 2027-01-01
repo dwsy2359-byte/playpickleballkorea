@@ -68,8 +68,22 @@ window.EV = (function () {
     return /(^|\.)instagram\.com$/i.test(h) ? (en ? 'Apply on Instagram' : '인스타에서 신청하기') : /(^|\.)kakao\.com$/i.test(h) ? (en ? 'Apply on KakaoTalk' : '카톡에서 신청하기') :
       /(^|\.)naver\.(com|me)$/i.test(h) ? (en ? 'Apply on Naver' : '네이버에서 신청하기') : (en ? 'Apply' : '신청하러 가기');
   }
+  // 카톡이나 AI 글에서 옮겨 오며 붙은 굵은 글씨 표시(**글**)는 별표만 뺀다 (2027-01-02)
   // 운영자가 쓴 긴 글: 줄은 쓴 대로 나누되, 빈 줄은 이어서 여러 번 넣어도 한 줄만 보인다 (2026-12-31)
-  function txt(s) { return esc(String(s).replace(/\r\n?/g, '\n').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n').trim()); }
+  function txt(s) { return esc(String(s).replace(/\r\n?/g, '\n').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n').trim()); }
+  // 긴 글은 다섯 줄만 보이고 '더 보기'로 편다 (2027-01-02). 한 줄 45자로 어림해 일곱 줄이 넘을 때만. 편 것은 다시 그려도 펴 둔다
+  var OPEN = {};
+  function body(e, en) {
+    var t = txt(e.body), k = String(+e.id || 0), n = t.split('\n').reduce(function (a, l) { return a + Math.max(1, Math.ceil(l.length / 45)); }, 0);
+    return n <= 7 ? '<p class="oe-t">' + t + '</p>' : '<p class="oe-t' + (OPEN[k] ? '' : ' cut') + '">' + t + '</p><button type="button" class="oe-m" data-om="' + k + '" data-en="' + (en ? 1 : '') + '" aria-expanded="' + !!OPEN[k] + '">' + more(OPEN[k], en) + '</button>';
+  }
+  function more(on, en) { return on ? (en ? 'Show less' : '접기') : en ? 'Read more' : '더 보기'; }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-om]'); if (!b) return;
+    var k = b.dataset.om, on = OPEN[k] = !OPEN[k], p = b.previousElementSibling;
+    p.classList.toggle('cut', !on); b.setAttribute('aria-expanded', on); b.textContent = more(on, b.dataset.en);
+    if (!on && p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: 'center' });
+  });
   // o: {en, pre 미리보기, place 코트 이름, act 신청 칸 HTML}
   function card(e, o) {
     var en = o.en, D = [], or = function (v, t) { return v ? esc(v) : '<span class="oe-ph">' + t + '</span>'; };   // 미리보기에서 아직 안 쓴 칸은 흐린 글자
@@ -78,7 +92,7 @@ window.EV = (function () {
     var safe = /^https:\/\//i.test(e.url || '');
     return '<article class="oe" ' + (o.pre ? '' : 'id="e' + (+e.id) + '"') + '><p class="oe-k">' + (en ? esc(KE[e.kind] || 'Event') : or(e.kind, '종류')) + (e.closed ? ' <b>' + (en ? 'Sign-up closed' : '신청 마감') + '</b>' : '') + '</p><h3>' + or(e.title, '이벤트 제목') + '</h3><dl>' +
       R.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
-      (e.body ? '<p class="oe-t">' + txt(e.body) + '</p>' : '') +
+      (e.body ? body(e, en) : '') +
       (e.how === 'link' ? (e.steps ? '<div class="oe-s"><b>' + (en ? 'How to apply' : '신청 방법') + '</b><p>' + txt(e.steps) + '</p></div>' : '') +
         (e.closed ? '' : o.pre || !safe ? '<span class="btn oe-go" aria-hidden="true">' + goText(e.url, en) + '</span>' : '<a class="btn oe-go" href="' + esc(e.url) + '" target="_blank" rel="noopener nofollow">' + goText(e.url, en) + '</a>') : '') +
       (o.act || '') + '</article>';

@@ -477,17 +477,24 @@
   }
   // 모임을 골랐는데 신청서가 아직 화면 아래에 있으면, 화면 맨 아래에 신청서로 내려가는 버튼을 띄움 (신청서가 보이면 신청서의 버튼이 대신함)
   var nx = null, below = false;
+  // 신청서가 화면 가운데까지 올라왔을 때만 신청 버튼을 화면 아래에 붙인다(.in). 전에는 처음 열 때부터 붙어 이름 칸을 덮었다 (2027-01-02)
+  // 위로 지나간 것은 보이는 것으로 침: 맨 위로 한 번에 올라와도 다시 뜸
+  var seen = false;
+  function watch() {
+    if (seen || !window.IntersectionObserver) return; seen = true; var f = $('op-form');
+    new IntersectionObserver(function (a) { below = !a[a.length - 1].isIntersecting; f.classList.toggle('in', !below); nextBar(); }, { rootMargin: '99999px 0px -50% 0px' }).observe(f);
+  }
   function nextBar() {
     var n = Object.keys(sel).length, f = $('op-form');
+    watch();
     if (!nx) {
-      if (!n || !window.IntersectionObserver) return;
+      if (!n || !seen) return;
       nx = document.createElement('div'); nx.className = 'op-next'; nx.hidden = true;
       nx.innerHTML = '<button type="button" class="btn"></button>'; document.body.appendChild(nx);
       nx.firstChild.addEventListener('click', function () {
         f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true });
         f.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
-      new IntersectionObserver(function (a) { below = !a[a.length - 1].isIntersecting; nextBar(); }, { rootMargin: '99999px 0px -90px 0px' }).observe(f);   // 위로 지나간 것은 보이는 것으로 침: 맨 위로 한 번에 올라와도 다시 뜸
     }
     nx.firstChild.textContent = T.next(n); nx.hidden = !n || !below || f.hidden;
   }

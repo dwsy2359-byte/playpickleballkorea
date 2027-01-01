@@ -979,3 +979,10 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .ev-home .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;font-size:17px;line-height:1.22;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
 .ev-home em{margin-top:auto;padding:3px 9px;background:var(--ball);font-style:normal;font-size:14.5px;font-weight:700}.ev-home em.z{background:none;box-shadow:inset 0 0 0 1.5px #14213d;font-weight:400}
 .ev-home s{position:absolute;left:0;bottom:0;height:4px;background:#14213d}.ev-home .evt:has(s)::before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(20,33,61,.22)}
+/* court events on the open play calendar (2027-01-01): a navy tag on the day, one row under the sessions */
+.opcal mark{padding:1px 6px;background:light-dark(#14213d,#fff);color:light-dark(#fff,#14213d);font-size:13px;font-weight:700;line-height:1.4}
+.opcal-d button i{min-height:1lh}.opcal-d mark{max-width:calc(100% + 3px);box-sizing:border-box;margin:2px -1.5px 0;padding:1px 4px;font-size:12px;text-align:center;word-break:break-all}
+@media(max-width:600px){.opcal-d mark{padding:1px 0;min-width:calc(100% + 3px);letter-spacing:-.04em}}
+@media(max-width:340px){.opcal-d mark{font-size:11px}}
+.opcal-d button.on mark{background:#fff;color:#14213d}.opcal-d button.past:not(.on) mark{background:var(--muted);color:var(--card)}
+.opcal-l li.ev .r>b>small:only-child{width:min-content;min-width:64px;white-space:normal;word-break:keep-all}.opcal-l li.ev .r>span{min-width:min(100%,9em);overflow-wrap:anywhere}

@@ -276,12 +276,13 @@ var LV={'초급':'Beginner','초중급':'Adv. beginner','중급':'Intermediate',
 function lvKo(v){return String(v==null?'':v).replace(/올레벨\s*\d+/g,'올레벨')} // '올레벨2'는 '올레벨'로 (2026-12-29 소유자 요청)
 function lvEn(v){return lvKo(v).replace(/(초중급|중상급|올레벨|초급|중급|상급|전체|드릴|남자|여자|혼복|복식|이상)(?=(\d)?)/g,function(m,a,d){return LV[a]+(d?' ':'')})}
 // 오픈플레이 달력 (guide/solo.html, en/guide/visitors.html): 모집판 코트의 지난 7일과 오늘부터 15일치 칸, 주 단위, 화살표로 넘김
+// 코트 이벤트도 같이 나온다 (2027-01-01 소유자 요청): 날짜 칸에 '이벤트' 표, 고른 날의 모임 아래에 한 줄. 모임 개수(N개)에는 넣지 않는다
 document.querySelectorAll('[data-opcal]').forEach(function(box){
   var en=box.dataset.lang==='en',courts=[];try{courts=JSON.parse(box.dataset.opcal)}catch(e){}
   var k=box.dataset.opKey,h={apikey:k};if(/^eyJ/.test(k))h.Authorization='Bearer '+k;
   var by={};courts.forEach(function(c){by[c.id]=c});
   var DAY=864e5,today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),t0=new Date(today+'T00:00:00Z'),last=new Date(t0.getTime()+14*DAY),from=new Date(t0.getTime()-7*DAY).toISOString().slice(0,10),
-      mon0=new Date(t0.getTime()-((t0.getUTCDay()+6)%7)*DAY),nW=Math.floor((last-mon0)/DAY/7)+1,wk=0,sel=today,S={},bad=false,
+      mon0=new Date(t0.getTime()-((t0.getUTCDay()+6)%7)*DAY),nW=Math.floor((last-mon0)/DAY/7)+1,wk=0,sel=today,S={},E={},bad=false,evK=JSON.parse(box.dataset.evk||'{}'),
       wd=en?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['월','화','수','목','금','토','일'],
       P=box.querySelector('.opcal-p'),N=box.querySelector('.opcal-n'),D=box.querySelector('.opcal-d'),L=box.querySelector('.opcal-l');
   var x=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
@@ -289,34 +290,51 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
   var lv=function(v){return en?lvEn(v):v};
   function week(){var m=new Date(mon0.getTime()+wk*7*DAY),a=[];for(var i=0;i<7;i++)a.push(new Date(m.getTime()+i*DAY));return a}
   // 오늘부터의 모임 있는 날 먼저, 지난주는 모임이 있던 가장 최근 날
-  function pick(){var a=week().map(ds).filter(function(s){return s>=from&&s<=end}),f=a.filter(function(s){return s>=today}),has=function(s){return S[s]};
-    var up=f.filter(function(s){return (S[s]||[]).some(can)})[0];
+  function pick(){var a=week().map(ds).filter(function(s){return s>=from&&s<=end}),f=a.filter(function(s){return s>=today}),has=function(s){return S[s]||E[s]};
+    var up=f.filter(function(s){return (S[s]||[]).some(can)})[0]||f.filter(function(s){return (E[s]||[]).some(evCan)})[0];
     sel=up||(f.length?f.filter(has)[0]||f[0]:a.filter(has).pop()||a[a.length-1]||today)}
   // 지금 신청할 수 있는 모임인지 (시작 전, 열림, 대기까지 차지 않음)
   function can(s){return s.status==='open'&&s.confirmed+s.waiting<s.capacity+s.wait_max&&new Date(s.play_date+'T'+s.start_time+'+09:00').getTime()>Date.now()}
-  // 처음 열 때: 이번 주에 신청할 모임이 없으면 있는 주로 넘김
-  function first(){for(wk=0;wk<nW;wk++){if(week().map(ds).some(function(s){return s>=today&&(S[s]||[]).some(can)}))return;}wk=0}
+  // 처음 열 때: 이번 주에 신청할 모임이 없으면 있는 주로 넘김. 모임이 하나도 없으면 신청할 이벤트가 있는 주
+  function first(){[[S,can],[E,evCan]].some(function(a){for(wk=0;wk<nW;wk++){if(week().map(ds).some(function(s){return s>=today&&(a[0][s]||[]).some(a[1])}))return true}wk=0;return false})}
+  // 이벤트 하루치 v: {e 이벤트, c 코트, d 날짜, s, t 시간(따로 안내면 null), n 그날 신청 수}. 다른 곳(인스타 등)에서 신청받는 이벤트는 인원을 모른다
+  function evAt(v,t,z){return new Date(v.d+'T'+(t||z)+':00+09:00').getTime()}
+  function evTag(v){var e=v.e,left=e.capacity-v.n,h=(/^https:\/\/([^\/?#]+)/i.exec(e.url||'')||[])[1]||'',go=en?'Apply':'신청';
+    return v.d<today||evAt(v,v.t,'23:59')<=Date.now()?[en?'Ended':'종료']:v.s&&evAt(v,v.s)<=Date.now()?[en?'Started':'시작함']:e.closed?[en?'Closed':'신청 마감']:
+      e.how==='site'?(left>0?[en?left+' spot'+(left>1?'s':'')+' left':left+'자리 남음',v.n+'/'+e.capacity+(en?'':'명'),1]:[en?'Full':'마감',v.n+'/'+e.capacity+(en?'':'명')]):
+      /(^|\.)instagram\.com$/i.test(h)?[en?'Instagram':'인스타',go,1]:/(^|\.)kakao\.com$/i.test(h)?[en?'KakaoTalk':'카톡',go,1]:/(^|\.)naver\.(com|me)$/i.test(h)?[en?'Naver':'네이버',go,1]:[en?'Open':'신청 받는 중','',1]}
+  function evCan(v){return !!evTag(v)[2]}
+  function evRow(v){var e=v.e,g=evTag(v),over=g[0]===(en?'Ended':'종료'),free=en?'Free':'무료',kind=en?evK[e.kind]||'Event':e.kind,
+      h='<b>'+(v.s?x(v.s)+'<small>~'+x(v.t)+'</small>':'<small>'+(en?'Time TBA':'시간은 따로 안내')+'</small>')+'</b><span><strong><mark>'+(en?'Event':'이벤트')+'</mark> '+x(v.c.name)+'</strong><small>'+x(kind)+
+        (e.fee_won?' | '+(en?e.fee_won.toLocaleString('en-US')+' won':e.fee_won.toLocaleString('ko-KR')+'원'):kind.indexOf(free)<0?' | '+free:'')+'</small></span><em'+(g[2]?' class="go"':'')+'>'+g[0]+(g[1]?'<small>'+g[1]+'</small>':'')+'</em>';
+    return '<li class="ev'+(g[2]?'':' dim')+'">'+(over?'<div class="r">'+h+'</div>':'<a class="r" href="'+x(e.how==='site'?v.c.url:'../courts/'+v.c.id+'.html')+'#e'+(+e.id)+'">'+h+'</a>')+'</li>'}
   function draw(){
     var a=week();box.querySelector('.opcal-w').textContent=md(a[0])+' ~ '+md(a[6]);P.disabled=wk<=-1;N.disabled=wk>=nW-1;
     D.innerHTML=a.map(function(d,i){var s=ds(d),n=(S[s]||[]).length,out=s<from||s>end;
       return '<button type="button" data-d="'+s+'" class="'+[s===sel?'on':'',s===today?'td':'',s<today?'past':'',n?'has':''].join(' ')+'" aria-pressed="'+(s===sel)+'"'+(out?' disabled':'')+
-        '>'+(s===today?'<em>'+(en?'Today':'오늘')+'</em>':'')+'<span>'+wd[i]+'</span><b>'+d.getUTCDate()+'</b><i>'+(n?n+(en?'':'개'):'')+'</i></button>'}).join('');
-    var d=new Date(sel+'T00:00:00Z'),l=S[sel]||[],hd='<h3>'+md(d)+(en?' '+wd[(d.getUTCDay()+6)%7]:' ('+wd[(d.getUTCDay()+6)%7]+')')+'</h3>';
+        '>'+(s===today?'<em>'+(en?'Today':'오늘')+'</em>':'')+'<span>'+wd[i]+'</span><b>'+d.getUTCDate()+'</b><i>'+(n?n+(en?'':'개'):'')+'</i>'+(E[s]&&!out?'<mark>'+(en?'Event':'이벤트')+'</mark>':'')+'</button>'}).join('');
+    var d=new Date(sel+'T00:00:00Z'),l=S[sel]||[],evs=E[sel]||[],hd='<h3>'+md(d)+(en?' '+wd[(d.getUTCDay()+6)%7]:' ('+wd[(d.getUTCDay()+6)%7]+')')+'</h3>';
     if(bad){L.innerHTML='<p>'+(en?'Could not load the open play schedule.':'일정을 불러오지 못했어요.')+'</p><button type="button" class="btn sm opcal-re">'+(en?'Try again':'다시 시도')+'</button>';return}
-    if(!l.length){L.innerHTML=hd+'<p class="small">'+(sel<today?(en?'No open play on this day.':'이 날은 오픈플레이가 없었어요.'):en?'No open play posted for this day yet.':'이 날은 아직 올라온 오픈플레이가 없어요.')+'</p>';return}
+    if(!l.length&&!evs.length){L.innerHTML=hd+'<p class="small">'+(sel<today?(en?'No open play on this day.':'이 날은 오픈플레이가 없었어요.'):en?'No open play posted for this day yet.':'이 날은 아직 올라온 오픈플레이가 없어요.')+'</p>';return}
     L.innerHTML=hd+'<ul>'+l.map(function(s){var c=by[s.court_id]||{},at=function(t){return new Date(s.play_date+'T'+t+'+09:00').getTime()},go=at(s.start_time)<=Date.now(),over=s.play_date<today||at(s.end_time)<=Date.now(),
       left=s.capacity-s.confirmed,wf=s.confirmed+s.waiting>=s.capacity+s.wait_max,
       tag=over?(en?'Ended':'종료'):go?(en?'Started':'시작함'):s.status!=='open'?(en?'Closed':'신청 마감'):wf?(en?'Full':'마감'):left<=0?(en?'Waitlist open':'대기 신청 가능'):(en?left+' spot'+(left>1?'s':'')+' left':left+'자리 남음');
       var live=can(s),h='<b>'+x(s.start_time.slice(0,5))+'<small>~'+x(s.end_time.slice(0,5))+'</small></b><span><strong>'+x(c.name||s.court_id)+'</strong><small>'+x(lv(s.level))+(s.fee_won!=null?' | '+(en?s.fee_won.toLocaleString('en-US')+' won':s.fee_won.toLocaleString('ko-KR')+'원'):'')+'</small></span>'+
         '<em'+(live?' class="go"':'')+'>'+tag+'<small>'+s.confirmed+'/'+s.capacity+(en?'':'명')+'</small></em>';
-      return '<li'+(live?'':' class="dim"')+'>'+(over?'<div class="r">'+h+'</div>':'<a class="r" href="'+x(c.url)+(live?'#s'+(+s.session_id):'')+'">'+h+'</a>')+'</li>'}).join('')+'</ul>';
+      return '<li'+(live?'':' class="dim"')+'>'+(over?'<div class="r">'+h+'</div>':'<a class="r" href="'+x(c.url)+(live?'#s'+(+s.session_id):'')+'">'+h+'</a>')+'</li>'}).join('')+evs.map(evRow).join('')+'</ul>';
   }
   P.onclick=function(){if(wk>-1){wk--;pick();draw()}};N.onclick=function(){if(wk<nW-1){wk++;pick();draw()}};
   D.onclick=function(ev){var b=ev.target.closest('button[data-d]');if(b&&!b.disabled){sel=b.dataset.d;draw()}};
   // 못 불러오면 '일정 없음'이 아니라 '불러오지 못했어요'와 다시 시도 버튼을 보여 줌
-  function load(){fetch(box.dataset.opUrl+'/rest/v1/op_session_counts?court_id=in.('+courts.map(function(c){return encodeURIComponent(c.id)}).join(',')+')&play_date=gte.'+from+'&play_date=lte.'+end+'&status=neq.cancelled&order=play_date,start_time',{headers:h})
+  // 이벤트를 못 불러오면 모임만 보여 준다. 모임이 온 뒤 1.2초 안에 안 오면 먼저 그리고, 오면 고른 날은 그대로 두고 표만 더한다
+  function evLoad(){return Promise.all(courts.map(function(c){return fetch(box.dataset.opUrl+'/rest/v1/rpc/op_events',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify({p_court:c.id})})
+    .then(function(r){return r.ok?r.json():[]}).then(function(a){return (Array.isArray(a)?a:[]).map(function(e){return {e:e,c:c}})}).catch(function(){return []})})).then(function(a){var M={};
+      [].concat.apply([],a).forEach(function(o){o.e.days.forEach(function(y){(y.dates||[]).forEach(function(d){var k=(o.e.slots||[]).filter(function(s){return s.day===y.id&&s.date===d})[0];
+        (M[d]=M[d]||[]).push({e:o.e,c:o.c,d:d,s:y.s,t:y.e,n:k?k.n:0})})})});
+      Object.keys(M).forEach(function(d){M[d].sort(function(a,b){return (a.s||'99').localeCompare(b.s||'99')})});E=M}).catch(function(){})}
+  function load(){var ev=evLoad(),got=false,drawn=false;ev.then(function(){got=true;if(drawn)draw()});fetch(box.dataset.opUrl+'/rest/v1/op_session_counts?court_id=in.('+courts.map(function(c){return encodeURIComponent(c.id)}).join(',')+')&play_date=gte.'+from+'&play_date=lte.'+end+'&status=neq.cancelled&order=play_date,start_time',{headers:h})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){bad=false;S={};a.forEach(function(s){(S[s.play_date]=S[s.play_date]||[]).push(s)})})
-  .catch(function(){bad=true}).then(function(){first();pick();draw();L.classList.remove('ld')})}
+  .catch(function(){bad=true}).then(function(){return got||Promise.race([ev,new Promise(function(k){setTimeout(k,1200)})])}).then(function(){drawn=true;first();pick();draw();L.classList.remove('ld')})}
   L.addEventListener('click',function(ev){var b=ev.target.closest('.opcal-re');if(b){b.disabled=true;load()}});
   load();
 });

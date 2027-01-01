@@ -1,5 +1,5 @@
-const V='pl-783f5c1a50',F='pl-font-72bfc3dc';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['/','/en/','/assets/site.css?v=1cf17726','/assets/site.js?v=8cfbd2df'])).catch(()=>{}))});
+const V='pl-d704bda1f4',F='pl-font-72bfc3dc';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['/','/en/','/assets/site.css?v=62b034de','/assets/site.js?v=8cfbd2df'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==F).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);

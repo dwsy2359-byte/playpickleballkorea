@@ -301,7 +301,7 @@ document.querySelectorAll('[data-opcal]').forEach(function(box){
     D.innerHTML=a.map(function(d,i){var s=ds(d),n=(S[s]||[]).length,out=s<from||s>end;
       return '<button type="button" data-d="'+s+'" class="'+[s===sel?'on':'',s===today?'td':'',s<today?'past':'',n?'has':''].join(' ')+'" aria-pressed="'+(s===sel)+'"'+(out?' disabled':'')+
         '>'+(s===today?'<em>'+(en?'Today':'오늘')+'</em>':'')+'<span>'+wd[i]+'</span><b>'+d.getUTCDate()+'</b><i>'+(n?n+(en?'':'개'):'')+'</i></button>'}).join('');
-    var d=new Date(sel+'T00:00:00Z'),l=S[sel]||[],hd='<h3>'+md(d)+' ('+wd[(d.getUTCDay()+6)%7]+')</h3>';
+    var d=new Date(sel+'T00:00:00Z'),l=S[sel]||[],hd='<h3>'+md(d)+(en?' '+wd[(d.getUTCDay()+6)%7]:' ('+wd[(d.getUTCDay()+6)%7]+')')+'</h3>';
     if(bad){L.innerHTML='<p>'+(en?'Could not load the open play schedule.':'일정을 불러오지 못했어요.')+'</p><button type="button" class="btn sm opcal-re">'+(en?'Try again':'다시 시도')+'</button>';return}
     if(!l.length){L.innerHTML=hd+'<p class="small">'+(sel<today?(en?'No open play on this day.':'이 날은 오픈플레이가 없었어요.'):en?'No open play posted for this day yet.':'이 날은 아직 올라온 오픈플레이가 없어요.')+'</p>';return}
     L.innerHTML=hd+'<ul>'+l.map(function(s){var c=by[s.court_id]||{},at=function(t){return new Date(s.play_date+'T'+t+'+09:00').getTime()},go=at(s.start_time)<=Date.now(),over=s.play_date<today||at(s.end_time)<=Date.now(),
@@ -334,7 +334,7 @@ document.querySelectorAll('[data-op-box]').forEach(function(b){
       pri.href=su.href;pri.textContent=en?'Sign up for open play':'오픈플레이 신청';['target','rel','data-ch'].forEach(function(n){pri.removeAttribute(n)})}
     var more=a.length-3;a=a.slice(0,3);if(!a.length)return;
     b.querySelector('ul').innerHTML=a.map(function(s){var d=new Date(s.play_date+'T00:00:00'),full=s.confirmed>=s.capacity;
-      return '<li><b>'+wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+s.start_time.slice(0,5)+'</b> '+String(en?lvEn(s.level):lvKo(s.level)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+
+      return '<li><b>'+(en?(d.getMonth()+1)+'/'+d.getDate()+' '+wd[(d.getDay()+6)%7]:wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate())+' '+s.start_time.slice(0,5)+'</b> '+String(en?lvEn(s.level):lvKo(s.level)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('')+
       (more>0&&su?'<li><a class="opbox-m" href="'+su.getAttribute('href')+'">'+(en?more+' more':'외 '+more+'개 더 보기')+'</a></li>':'');
     b.hidden=false}).catch(function(){});
 });

@@ -3,13 +3,12 @@
 window.EV = (function () {
   'use strict';
   var WK = ['월', '화', '수', '목', '금', '토', '일'], WE = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var ME = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var KE = { '무료 강습': 'Free lesson', '원데이 클래스': 'One-day class', '번개 모임': 'Casual meetup', '교류전': 'Friendly match' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function add(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
   function dow(d) { return (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7 + 1; }
   function dates(x) { return (x.dates || []).slice().sort(); }
-  function day(d, en) { var m = +d.slice(5, 7), n = +d.slice(8, 10); return en ? WE[dow(d) - 1] + ', ' + ME[m - 1] + ' ' + n : m + '월 ' + n + '일(' + WK[dow(d) - 1] + ')'; }
+  function day(d, en) { var m = +d.slice(5, 7), n = +d.slice(8, 10); return en ? m + '/' + n + ' ' + WE[dow(d) - 1] : m + '월 ' + n + '일(' + WK[dow(d) - 1] + ')'; }
   function time(x, en) { return x.s && x.e ? x.s + '~' + x.e : x.need ? '(시간을 골라 주세요)' : en ? 'time to be announced' : '시간은 따로 안내'; }
   // 고른 날짜가 빠짐없이 매주면(세 번 이상) "1월 8일(금) ~ 1월 29일(금)" + "매주 금 16:00~17:00", 아니면 날짜를 모두 적는다: "1월 8일(금), 15일(금), 2월 3일(수)"
   function weekly(L) {

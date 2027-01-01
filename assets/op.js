@@ -287,7 +287,8 @@
   function endOf(s) { var m = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }; return startOf(s) + (m(s.end_time) - m(s.start_time)) * 60000; }
   function slotName(s) {
     var d = new Date(s.play_date + 'T00:00:00'), wd = T.wd[(d.getDay() + 6) % 7];
-    return wd + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + lv(s.level) + ' ' + s.start_time.slice(0, 5) + '-' + s.end_time.slice(0, 5);
+    var md = (d.getMonth() + 1) + '/' + d.getDate();   // 영어 날짜는 어디서나 12/31 Thu (2026-12-31)
+    return (ko ? wd + ' ' + md : md + ' ' + wd) + ' ' + lv(s.level) + ' ' + s.start_time.slice(0, 5) + '-' + s.end_time.slice(0, 5);
   }
   function slotTitle(s) {   // 카드 제목: 시간(09:00-11:00)은 줄바꿈 없이 한 덩어리로
     var t = slotName(s), k = t.lastIndexOf(' ');
@@ -348,7 +349,7 @@
   }
   // ---------- 공유 (2026-12-23 소유자 요청): 모임 하나 또는 이 코트의 신청 받는 모임 전부를 글로 보낸다. 신청자 이름과 계좌는 절대 넣지 않는다 ----------
   function canShare(s) { return /^(open|wait|full)$/.test(state(s)) && !document.querySelector('.op-demo'); }   // 예시 화면은 진짜 일정처럼 퍼지지 않게 공유를 끔
-  function shDay(ds) { var d = new Date(ds + 'T00:00:00'), w = T.wd[(d.getDay() + 6) % 7], md = (d.getMonth() + 1) + '/' + d.getDate(); return ko ? md + '(' + w + ')' : w + ' ' + md; }
+  function shDay(ds) { var d = new Date(ds + 'T00:00:00'), w = T.wd[(d.getDay() + 6) % 7], md = (d.getMonth() + 1) + '/' + d.getDate(); return ko ? md + '(' + w + ')' : md + ' ' + w; }
   function shInfo(s) {
     var st = state(s);
     return [lv(s.level), s.fee_won != null ? T.won(s.fee_won) : '', st === 'full' ? T.full : st === 'wait' ? T.shWait : T.shN(s.confirmed, s.capacity)].filter(Boolean).join(', ');

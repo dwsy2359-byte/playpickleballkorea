@@ -43,7 +43,6 @@
   'use strict';
   var C = window.MTCFG || {}, en = C.lang === 'en', $ = function (i) { return document.getElementById(i); };
   var WD = en ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토'];
-  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var LV = { '처음': 'First time', '초급': 'Beginner', '중급': 'Intermediate', '상급': 'Advanced' };
   var ERR = en ? { phone: 'Please check the phone number (starts with 010).', name: 'Please enter a name of 2 to 12 letters.', chars: 'Please leave out symbols like / and phone numbers.', level: 'Please choose your level. Not sure? Tap First time.', consent: 'Please tick the privacy box.', member: 'The link has changed. Open the new link from the group chat.',
       already: 'You already signed up for this meet.', tail: 'Enter the last 4 digits of your phone number.', link_wrong: 'No sign-up found. Check the name and the 4 digits. If it still fails, ask the club.', locked: 'Too many wrong tries. Try again in 30 minutes, or ask the club.', dup: 'This name is already on the list, with a different number. If it is not you, add a letter, for example Kim B.', dupg: 'This name and phone number are already on the list.', closed: 'This meet is not taking sign-ups.', started: 'This meet has already started.',
@@ -65,7 +64,7 @@
       .then(function (j) { clearTimeout(w); return j; }, function (e) { clearTimeout(w); throw { code: e && typeof e.code === 'string' ? e.code : 'net' }; });
   }
   function day(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
-  function dstr(m) { var d = day(m.date); return en ? WD[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate() : (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WD[d.getDay()] + ')'; }
+  function dstr(m) { var d = day(m.date); return en ? (d.getMonth() + 1) + '/' + d.getDate() + ' ' + WD[d.getDay()] : (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WD[d.getDay()] + ')'; }
   function ap(h) { return en ? (h < 12 ? 'am' : 'pm') : h < 12 ? '오전' : h === 12 ? '낮' : '오후'; }
   function tstr(m) {   // 16:30~19:30 -> 오후 4:30~7:30 (24시간 표기는 안 씀)
     var a = m.start.split(':'), b = m.end.split(':'), x = ap(+a[0]), y = ap(+b[0]), f = function (t) { return (t[0] % 12 || 12) + ':' + t[1]; };

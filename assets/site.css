@@ -644,7 +644,7 @@ ul.list:not(.plain)>li>a:only-child::after{content:"";position:absolute;right:18
 /* ===== 2026-12-23 사용 편의 다듬기: 목록 한 모양, 휴대폰 대회 달력, 오픈플레이 줄 ===== */
 /* badge in front of the second line, so names never push it onto a line of its own */
 .list li span>.pill{display:inline-block;margin:0 7px 0 0;padding:0 7px;font-style:normal;line-height:1.6;vertical-align:1px}
-.list li .ln{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.55}
+.list li .ln{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;font-size:15px;line-height:1.55}
 .list li a:active,.nxt a:active,.cards a:active,.gl a:active,.gix>li:active{background:var(--court2)}
 /* long lists on PC: the area name stays on the left while its cards scroll by */
 @media(min-width:1001px){
@@ -918,7 +918,7 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .cp .vcl li>div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 .cp .vcl li>div>a{display:inline-block;padding:4px 0;font-size:17px;line-height:1.4}
 .cp .vcl p{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
-.cp .vcl p.cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
 .cp .vcl .btn{flex:none;margin:0}
 @media(max-width:600px){.cp .vcl .btn{flex:1 1 100%;justify-content:center;text-align:center}}
 /* 코트 이벤트 (2026-12-30): .oe 카드는 방문자 화면과 관리 화면 미리보기가 같이 쓴다. .oea 관리 화면 폼 */
@@ -1010,3 +1010,7 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .cp .int li{position:relative;padding:4px 0 4px 15px;font-size:16px;line-height:1.55}.cp .int li::before{content:"";position:absolute;left:2px;top:.95em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
 .cp .pbox dd>span,.cp .ipr>span{display:block}
 .cp dl.join dd>.ijo>li:first-child{padding-top:2px}
+/* 목록 카드 안의 안내 글: 이름과 값 두 칸, 값은 한 줄에 하나 (build.py card_rows) */
+.cdl{margin:6px 0 0;font-size:16px;line-height:1.5}.cdl>div{display:flex;gap:10px;padding:3px 0}
+.cdl dt{flex:none;width:5em;color:var(--muted);font-weight:500}.cdl dd{margin:0;min-width:0;flex:1;overflow-wrap:anywhere}.cdl dd span{display:block}.cdl dd span+span{margin-top:2px}
+:lang(en) .cdl dt{width:5.6em}

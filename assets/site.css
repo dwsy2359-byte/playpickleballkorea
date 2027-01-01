@@ -586,7 +586,7 @@ h2{font-size:21px}
 .cp .cta .sec:hover,.cp .cta .sq:hover,.cp .cpy:hover{background:var(--court2)}
 .cp-side>section>h2,.cp-main>section:first-child>h2{margin-top:24px}
 /* court photo: under the name on phones, top of the left column on PC */
-.cph{margin:0 0 16px}.cph img{display:block;width:100%;height:auto;background:var(--court2)}.cph figcaption{margin-top:6px;text-align:right;color:var(--muted);font-size:14px;line-height:1.4}
+.cph{margin:0 0 16px}.cph img{display:block;width:100%;height:auto;background:var(--court2)}.ab-ph{max-width:560px}.cph figcaption{margin-top:6px;text-align:right;color:var(--muted);font-size:14px;line-height:1.4}
 @media(min-width:1001px){
  .page:has(>.cp){max-width:1156px}
  .cp{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:32px;align-items:start}

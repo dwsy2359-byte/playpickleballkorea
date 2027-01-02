@@ -214,7 +214,6 @@ button.btn.ghost{border:2px solid var(--court)}
 .cp .addr{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .cp .cpy{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;min-height:38px;font:inherit;font-size:14px;cursor:pointer}
 .cp .two{display:flex;gap:8px;margin:12px 0 0}.cp .two .btn{flex:1;justify-content:center;min-height:44px;padding:0 10px}
-.cp .chs{display:flex;flex-direction:column;gap:10px;margin:12px 0 0}.cp .chs .btn{min-height:58px;padding:6px 18px 6px 20px;font-size:17px;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.cp .chs .btn small{margin-left:auto;font-size:13px;font-weight:500;opacity:.85}.cp .chs .btn::after{content:'\203A';font-size:24px;line-height:1;font-weight:400}
 .cp ul.cards{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 0 4px}
 .cp ul.cards::-webkit-scrollbar{display:none}
 .cp ul.cards li{flex:none;width:200px}.cp ul.cards a{height:100%;border-radius:14px}
@@ -1031,7 +1030,14 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .cp .pbox dd>span,.cp .ipr>span{display:block}
 .cp dl.join dd>.ijo>li:first-child{padding-top:2px}
 /* 글자를 크게 키운 좁은 휴대폰: 연락 버튼의 주소와 추가 날짜가 화면 밖으로 밀지 않게 줄을 바꾼다 */
-.cp .chs .btn b,.cp .chs .btn small{min-width:0;overflow-wrap:anywhere}.cp .hero .tag{white-space:normal}
+/* 클럽 페이지 참여 방법: 방법 이름과 설명, 바로 아래 큰 연락 버튼 (2027-01-02 소유자: 공개 연락 채널을 여기로 합침) */
+.cp .ijo.big li{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;min-height:0;padding:6px 0}.cp .ijo.big li>div{flex:none}.cp .ijo.big li+li{margin-top:6px}
+.cp .gin>.w .ijo.big .no{color:var(--muted);font-weight:400}
+.cp .ijo.big li>.btn{display:flex;position:relative;flex-wrap:wrap;align-content:center;justify-content:flex-start;gap:0 10px;min-height:54px;padding:6px 34px 6px 18px;font-size:17px;border-color:var(--court);border-radius:var(--btn-r,10px)}
+.cp .ijo.big li>.btn:not(.ghost){background:var(--court)}.cp .ijo.big li>.btn.ghost{background:var(--card)}
+.cp .ijo.big .btn small{margin-left:auto;font-size:14px;font-weight:500;color:inherit;text-align:right}.cp .ijo.big .btn::after{content:'\203A';position:absolute;right:14px;top:50%;transform:translateY(-54%);font-size:24px;line-height:1;font-weight:400}
+.cp .ijo.big .btn b,.cp .ijo.big .btn small{min-width:0;overflow-wrap:anywhere}
+@media(max-width:359px){.cp .ijo.big .btn small{margin-left:0}}.cp .hero .tag{white-space:normal}
 /* 목록 카드 안의 안내 글: 이름과 값 두 칸, 값은 한 줄에 하나 (build.py card_rows) */
 .cdl{margin:6px 0 0;font-size:16px;line-height:1.5}.cdl>div{display:flex;gap:10px;padding:3px 0}
 .cdl dt{flex:none;width:5em;color:var(--muted);font-weight:500}.cdl dd{margin:0;min-width:0;flex:1;overflow-wrap:anywhere}.cdl dd span{display:block}.cdl dd span+span{margin-top:2px}

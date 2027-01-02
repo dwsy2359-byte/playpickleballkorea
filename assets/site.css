@@ -991,15 +991,35 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .opcal-d button.on mark{background:#fff;color:#14213d}.opcal-d button.past:not(.on) mark{background:var(--muted);color:var(--card)}
 .opcal-l li.ev .r>b>small:only-child{width:min-content;min-width:64px;white-space:normal;word-break:keep-all}.opcal-l li.ev .r>span{min-width:min(100%,9em);overflow-wrap:anywhere}
 /* 안내 글 규격 (2027-01-02 소유자: 정리되고 알아보기 쉽게): 시간은 요일과 시각 두 칸, 프로그램은 이름과 세부, 예약은 방법마다 버튼 하나. build.py info_* */
-.cp .ihrs{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;box-shadow:var(--up)}
-.cp .ihrs h3,.cp .join h3{font:700 15px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--muted);margin:12px 0 2px}
-.cp .ihrs h3{color:var(--ink);font-size:16px}
-.cp .ihrs ul+h3{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
-.cp .ihrs ul,.cp .ido,.cp .idt,.cp .ijo,.cp .int{list-style:none;margin:0;padding:0}
-.cp .ihrs li{display:flex;gap:12px;padding:6px 0;font-size:16px;line-height:1.5}
-.cp .ihrs li>b{flex:none;width:6.6em;font-weight:500;color:var(--muted)}
-.cp .ihrs li>span{min-width:0;flex:1;font-weight:700;font-variant-numeric:tabular-nums}
-.cp .ihrs small,.cp .ijo small,.cp .pbox dd small,.cp .ipr small{display:block;font-size:14.5px;font-weight:400;line-height:1.5;color:var(--muted)}
+.cp .ihrs{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--up)}
+.cp .join h3,.cp .know h3{font:700 15px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--muted);margin:12px 0 2px}
+/* 장소 이름은 옅은 남색 띠, 요일은 한 칸씩, 시각은 크게 (2027-01-02 소유자: 디자인을 더 신경 써서) */
+.cp .ihrs h3{margin:0;padding:9px 16px;background:var(--court2);color:var(--ink);font:700 16px/1.45 "Noto Sans KR",system-ui,sans-serif}
+.cp .ihrs ul{padding:7px 16px}
+.cp .ihrs ul,.cp .ido,.cp .idt,.cp .ijo,.cp .int{list-style:none;margin:0}
+.cp .ido,.cp .idt,.cp .ijo,.cp .int{padding:0}
+.cp .ihrs li{display:flex;gap:14px;padding:7px 0;font-size:17px;line-height:30px}
+.cp .ihrs li>b{flex:none;width:100px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px}
+.cp .ihrs li>b>i{box-sizing:border-box;min-width:30px;padding:3px 6px;background:var(--court);color:#fff;font-size:15px;font-style:normal;font-weight:700;line-height:24px;text-align:center}
+.cp .ihrs li>b>s{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.cp .ihrs li>span{min-width:0;flex:1;padding-top:2px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.cp .ihrs em{font-size:16px;font-style:normal;font-weight:400;color:var(--muted)}
+:lang(en) .cp .ihrs li>b{width:130px}:lang(en) .cp .ihrs li>b>i{min-width:40px;padding:3px 4px;font-size:14px}
+@media(max-width:359px){:lang(en) .cp .ihrs li>b{width:85px}}
+.cp .ihrs small,.cp .ijo small,.cp .pbox dd small,.cp .ipr small,.cp .gin small{display:block;font-size:14.5px;font-weight:400;line-height:1.5;color:var(--muted)}
+/* 클럽 페이지: 알아둘 점은 상자 없이 가볍게, 게스트 참가는 맨 위 띠와 이름, 값 두 칸 */
+.cp .know{margin:14px 0 0;padding:0 2px}.cp .know h3{margin-top:0}
+.cp .gin{margin:0;background:var(--card);border:1px solid var(--line);box-shadow:var(--up)}
+.cp .gin>div{display:flex;gap:12px;margin:0 16px;padding:12px 0}.cp .gin>div+div:not(.g+div){border-top:1px solid var(--line)}
+.cp .gin dt{flex:none;width:5em;color:var(--muted);font-size:15px;font-weight:500;line-height:25px}
+.cp .gin dd{margin:0;min-width:0;flex:1;font-size:16px;font-weight:700;line-height:25px;overflow-wrap:anywhere}
+.cp .gin>.g{display:block;margin:0;padding:12px 16px;background:var(--court2)}.cp .gin>.g.y{background:var(--go)}
+.cp .gin>.g dt{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.cp .gin>.g dd{font-size:18px;line-height:1.5}.cp .gin>.g.y dd,.cp .gin>.g.y small{color:var(--goi)}
+.cp .gin>.w{display:block;padding-bottom:7px}.cp .gin>.w .ijo li>div{font-weight:700}
+.cp .gin .ipr>span+span{margin-top:6px}
+.cp .gin>.u dd{font-weight:400;color:var(--muted)}
+:lang(en) .cp .gin dt{width:6.4em}
 .cp div.join{margin-top:12px;padding:4px 16px 10px}.cp div.join>h3:not(:first-child){border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
 .cp .ido{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
 .cp .ido li{background:var(--court2);border-radius:8px;padding:4px 11px;font-size:16px;font-weight:500;line-height:1.5}
@@ -1010,6 +1030,8 @@ html[lang=en] .mt-dg fieldset{grid-template-columns:1fr 1fr}
 .cp .int li{position:relative;padding:4px 0 4px 15px;font-size:16px;line-height:1.55}.cp .int li::before{content:"";position:absolute;left:2px;top:.95em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
 .cp .pbox dd>span,.cp .ipr>span{display:block}
 .cp dl.join dd>.ijo>li:first-child{padding-top:2px}
+/* 글자를 크게 키운 좁은 휴대폰: 연락 버튼의 주소와 추가 날짜가 화면 밖으로 밀지 않게 줄을 바꾼다 */
+.cp .chs .btn b,.cp .chs .btn small{min-width:0;overflow-wrap:anywhere}.cp .hero .tag{white-space:normal}
 /* 목록 카드 안의 안내 글: 이름과 값 두 칸, 값은 한 줄에 하나 (build.py card_rows) */
 .cdl{margin:6px 0 0;font-size:16px;line-height:1.5}.cdl>div{display:flex;gap:10px;padding:3px 0}
 .cdl dt{flex:none;width:5em;color:var(--muted);font-weight:500}.cdl dd{margin:0;min-width:0;flex:1;overflow-wrap:anywhere}.cdl dd span{display:block}.cdl dd span+span{margin-top:2px}

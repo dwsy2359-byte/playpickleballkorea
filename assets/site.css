@@ -472,6 +472,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .gst b{display:block;font-size:16px}.gst b::before{counter-increment:s;content:counter(s) ". "}
 .guide .gst .ok{background:var(--court2)}
 .gsc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.gsc div{min-width:0;overflow-wrap:anywhere}
 .gsc div{padding:10px 6px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .gsc b{display:block;font-size:38px;line-height:1.1;color:var(--acc)}
 .gsc small{display:block;color:var(--muted);font-size:13px;font-weight:400}

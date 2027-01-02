@@ -1612,7 +1612,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!rpanel.hidden){ope
 addEventListener('resize',()=>{if(!rpanel.hidden)placePanel()});
 addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
 $('#chips').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
-/* PC left panel: the same filters as the chip row, in groups; under them the promoted places, one at a time, sliding every 4 seconds (owner 2026-12-30), whatever the filters */
+/* PC left panel: the same filters as the chip row, in groups; under them the promoted places, one at a time, sliding every 3 seconds (owner 2026-12-30), whatever the filters */
 let spA=spFirst(DATA).filter(isSp);
 const spBox=()=>`<div class="psps">${spA.map((d,i)=>{const e=isSpe(d)&&d.spe;return `<a class="psp${i?'':' on'}" href="${e?esc(speU(d)):`${d.k==='club'?'clubs':'courts'}/${esc(d.id)}.html`}">${adT(d)}<b>${esc(e?e.t:d.name.split(' (')[0])}</b><small>${esc(e?`${d.name.split(' (')[0]} | ${e.w}`:d.spt||[d.ar,d.iot].filter(Boolean).join(' | '))}</small><em>${esc(T.details)} →</em></a>`}).join('')}</div>${spA.length>1?`<div class="pdots">${spA.map((d,i)=>`<button type="button" data-spi="${i}" aria-pressed="${!i}" aria-label="${esc(isSpe(d)?d.spe.t:d.name.split(' (')[0])}"></button>`).join('')}</div>`:''}`;
 const grp=(h,x,c)=>`<h2>${esc(h)}</h2><div class="chips${c?' '+c:''}">${x}</div>`;
@@ -1626,8 +1626,8 @@ $('#fside').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{pass
 $('#fside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.spi)return spGo(+b.dataset.spi);
   chipAct(b)});
-/* two or more promoted places: slide to the next one every 4 seconds; waits while pointed at, focused or in a background tab. Reduced motion: only the dots change it */
-const SPT=4000,still=matchMedia('(prefers-reduced-motion:reduce)');let spI=0;
+/* two or more promoted places: slide to the next one every 3 seconds; waits while pointed at, focused or in a background tab. Reduced motion: only the dots change it */
+const SPT=3000,still=matchMedia('(prefers-reduced-motion:reduce)');let spI=0;
 function spGo(i){if(i===spI)return;const a=$('#fside').querySelectorAll('.psp'),o=a[spI],w=a[i];spI=i;
   o.classList.remove('on');w.classList.add('on');$('#fside').querySelectorAll('.pdots button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   if(still.matches||!w.animate)return;const op={duration:450,easing:'ease'};
